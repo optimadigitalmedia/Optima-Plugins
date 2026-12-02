@@ -602,7 +602,7 @@ final class Optima_Reviews_Requests {
 						<?php if ( Optima_Reviews_Brand::designed() ) : ?>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Colors and fonts', 'optima-reviews' ); ?></th>
-							<td><p class="description" style="margin:0"><?php esc_html_e( 'From the theme\'s design, the same as every feature on the site:', 'optima-reviews' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=optima-design' ) ); ?>"><?php esc_html_e( 'Build, Design', 'optima-reviews' ); ?></a>.</p></td>
+							<td><p class="description" style="margin:0"><?php esc_html_e( 'From the theme\'s design, the same as every feature on the site:', 'optima-reviews' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=optima-design' ) ); ?>"><?php esc_html_e( 'Optima tools, Design', 'optima-reviews' ); ?></a>.</p></td>
 						</tr>
 						<?php else : ?>
 						<tr>

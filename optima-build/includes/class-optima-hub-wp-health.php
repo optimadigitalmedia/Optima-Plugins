@@ -131,7 +131,7 @@ final class Optima_Hub_WP_Health {
 	/** Plain advice for the items people can act on, keyed by test. */
 	public static function advice( string $test ): string {
 		$map = array(
-			'plugin_version'   => __( 'Delete plugins that are switched off, on the Plugins screen. Build, Features can put an Optima one back.', 'optima-build' ),
+			'plugin_version'   => __( 'Delete plugins that are switched off, on the Plugins screen. Optima tools, Features can put an Optima one back.', 'optima-build' ),
 			'theme_version'    => __( 'Delete themes you do not use, on Appearance, Themes. Keep the active theme and its parent.', 'optima-build' ),
 			'wordpress_version' => __( 'Update WordPress on Dashboard, Updates.', 'optima-build' ),
 		);

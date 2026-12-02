@@ -18,7 +18,10 @@
  * screens, read live from WordPress's own menu. The WordPress sidebar is the
  * only group navigation (plugin-first rule 49; release 2); no screen repeats
  * the eight groups (Overview, People, Your business, Content, Search and AI,
- * Site health, Inbox, Build). Each screen's group comes from its address in
+ * Site health, Inbox, Optima tools). Optima tools is for operators only: its
+ * sidebar link sits under an "Optima team" label, and on its own screens the
+ * group's screens are a list on the left instead of a tab row (kit 1.9.0.0,
+ * the upstream tools layout). Each screen's group comes from its address in
  * SCREENS, so a label change never moves a screen; a new screen is added to
  * SCREENS (tools/uniform-check.sh fails until it is), and the
  * optima_admin_nav_group filter can still move one.
@@ -44,7 +47,7 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 
 	final class Optima_Admin_UI {
 
-		const VERSION = '1.8.0.0';
+		const VERSION = '1.9.0.0';
 
 		/** Show the Optima mark and sign-off. */
 		public static function branded(): bool {
@@ -148,9 +151,17 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 			// Inside the Optima menu the eyebrow names the screen's group, the word the sidebar shows.
 			$group = self::screen_group( $nav );
 			if ( '' !== $group ) {
-				$section = self::GROUPS[ $group ];
+				$section = self::label( $group );
 			}
-			echo '<div class="wrap sh">';
+			// Optima tools lists its screens on the left, as the upstream tools screens do
+			// (kit 1.9.0.0). The list is drawn first so it can sit beside the title.
+			$side = '';
+			if ( 'build' === $group && ! self::$nav_printed ) {
+				ob_start();
+				self::nav( $nav, true );
+				$side = (string) ob_get_clean();
+			}
+			echo '<div class="wrap sh' . ( '' !== $side ? ' has-side' : '' ) . '">';
 			echo '<div class="sh-top">';
 			self::lockup();
 			self::finder();
@@ -158,11 +169,13 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				echo '<p class="sh-brand"><span class="sh-mark" aria-hidden="true"></span>Optima</p>';
 			}
 			echo '</div>';
+			echo $side; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- printed by nav(), escaped there.
 			echo '<header class="sh-head"><div>';
 			// A group's home screen (Overview, People, Site health, Inbox) has the group's
-			// own name as its title, so an eyebrow there would only repeat it.
+			// own name as its title, so an eyebrow there would only repeat it. The left
+			// list already names its group, so a screen with one needs no eyebrow either.
 			$eyebrow = '' !== $section ? $section : $title;
-			if ( 0 !== strcasecmp( $eyebrow, $title ) ) {
+			if ( 0 !== strcasecmp( $eyebrow, $title ) && '' === $side ) {
 				echo '<p class="sh-eyebrow">' . esc_html( $brand . ' · ' . $eyebrow ) . '</p>';
 			}
 			echo '<h1>' . esc_html( $title ) . '</h1>';
@@ -219,8 +232,25 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 			'search'   => 'Search and AI',
 			'health'   => 'Site health',
 			'inbox'    => 'Inbox',
-			'build'    => 'Build',
+			'build'    => 'Optima tools',
 		);
+
+		/**
+		 * A group's name on this site. The key stays "build" so filters and
+		 * SCREENS keep working; a white-label site (OPTIMA_HUB_BRAND false)
+		 * reads "Build tools", since its dashboard never names Optima.
+		 */
+		public static function label( string $group ): string {
+			if ( 'build' === $group && ! self::branded() ) {
+				return 'Build tools';
+			}
+			return self::GROUPS[ $group ] ?? '';
+		}
+
+		/** The operators-only label above Optima tools in the sidebar. */
+		public static function team_label(): string {
+			return self::branded() ? 'Optima team' : 'Web team';
+		}
 
 		/**
 		 * Every Optima screen, by address, in the group it belongs to. Inside a
@@ -335,9 +365,10 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 
 		/**
 		 * Shorten the Optima sidebar menu to one link per group (Overview, People, Your
-		 * business, Content, Search and AI, Site health, Inbox, Build). Every screen stays registered and
+		 * business, Content, Search and AI, Site health, Inbox, Optima tools). Every screen stays registered and
 		 * reachable; the others are hidden from the sidebar only, and the
-		 * section nav on each screen leads to them.
+		 * section nav on each screen leads to them. The Optima tools link carries the
+		 * "Optima team" label above it; only operators see the group at all.
 		 */
 		public static function compact_menu(): void {
 			global $submenu;
@@ -377,7 +408,10 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 					}
 					$item[3] = $item[3] ?? self::$labels[ $slug ];
 					if ( $lead[ $group ] === $i ) {
-						$item[0] = esc_html( self::GROUPS[ $group ] ) . ( $bubble[ $group ] ?? '' );
+						$item[0] = esc_html( self::label( $group ) ) . ( $bubble[ $group ] ?? '' );
+						if ( 'build' === $group ) {
+							$item[4] = trim( ( $item[4] ?? '' ) . ' sh-menu-team' ); // The "Optima team" label above it.
+						}
 					} else {
 						$item[4] = trim( ( $item[4] ?? '' ) . ' sh-menu-hidden' );
 					}
@@ -467,7 +501,11 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 		/** Hide the grouped screens' sidebar links. */
 		public static function menu_css(): void {
 			if ( self::$leaders ) {
-				echo '<style>#adminmenu .sh-menu-hidden{display:none}</style>';
+				// The team label sits inside the Optima tools link, so it takes the sidebar's
+				// own link color in every admin color scheme; no color is set here.
+				echo '<style>#adminmenu .sh-menu-hidden{display:none}'
+					. '#adminmenu a.sh-menu-team::before{content:"' . esc_attr( self::team_label() ) . '";display:block;margin:6px 0 6px;padding-top:10px;border-top:1px solid currentColor;opacity:.6;font:500 11px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:1.2px;text-transform:uppercase}'
+					. '</style>';
 			}
 		}
 
@@ -541,8 +579,8 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				}
 				echo '</div>';
 				echo '<header class="sh-head"><div>';
-				if ( 0 !== strcasecmp( self::GROUPS[ $group ], $head[0] ) ) {
-					echo '<p class="sh-eyebrow">' . esc_html( ( self::branded() ? 'Optima' : 'Site Build' ) . ' · ' . self::GROUPS[ $group ] ) . '</p>';
+				if ( 0 !== strcasecmp( self::label( $group ), $head[0] ) ) {
+					echo '<p class="sh-eyebrow">' . esc_html( ( self::branded() ? 'Optima' : 'Site Build' ) . ' · ' . self::label( $group ) ) . '</p>';
 				}
 				echo '<h1>' . esc_html( $head[0] ) . '</h1>';
 				echo '<p class="sh-lede">' . esc_html( $head[1] ) . '</p>';
@@ -643,8 +681,9 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 		 * here repeats them. A group with one screen shows no tabs.
 		 *
 		 * @param string $current Sidebar slug to highlight; defaults to the screen being viewed.
+		 * @param bool   $side    Draw Optima tools' screens as a list for the left of the screen (open() asks for it).
 		 */
-		public static function nav( string $current = '' ): void {
+		public static function nav( string $current = '', bool $side = false ): void {
 			global $submenu;
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reading the screen address only.
 			$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
@@ -733,7 +772,18 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 			if ( count( $groups[ $open ] ?? array() ) < 2 ) {
 				return;
 			}
-			echo '<nav class="sh-nav" aria-label="' . esc_attr( self::GROUPS[ $open ] ?? ( self::branded() ? 'Optima' : 'Site Build' ) ) . '">';
+			$name = '' !== self::label( $open ) ? self::label( $open ) : ( self::branded() ? 'Optima' : 'Site Build' );
+			if ( $side && 'build' === $open && in_array( $parent, self::MENUS, true ) ) {
+				// Optima tools: the group's name, then one link per screen, down the left.
+				echo '<nav class="sh-nav sh-side" aria-label="' . esc_attr( $name ) . '">';
+				echo '<p class="sh-eyebrow">' . esc_html( $name ) . '</p>';
+				foreach ( $groups[ $open ] as $entry ) {
+					$link( $entry, $entry['label'], $entry['on'], $entry['hint'] );
+				}
+				echo '</nav>';
+				return;
+			}
+			echo '<nav class="sh-nav" aria-label="' . esc_attr( $name ) . '">';
 			echo '<div class="sh-nav-sub">';
 			foreach ( $groups[ $open ] as $entry ) {
 				$link( $entry, $entry['label'], $entry['on'], $entry['hint'] );

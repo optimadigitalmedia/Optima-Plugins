@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5.1 (2026-12-02)
+
+- Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".
+- The Reviewed by screen says to turn Team credentials on under Optima tools, Features (was Build).
+
 ## 0.4.5.0 (2026-11-20)
 
 First Optima release, ported from the upstream law-firm tools 0.4.5 (features from 0.1 to 0.4) into Optima's shape: Optima names, the eight-item Optima menu, the shared admin kit and updater, and Optima's Inbox.

@@ -71,7 +71,7 @@ schedule: pages not reviewed in the review period (6 months by default; 3 or
 Inbox. The privacy page is left out. Without Optima Team the screen asks to turn
 it on. Filter `optima_law_review_types`.
 
-## Form entries (Optima → Build → Form entries, operators only)
+## Form entries (Optima → Optima tools → Form entries, operators only)
 
 **Off by default** until the decision is made. When on: each night, Gravity
 Forms entries older than 90 days (30, 60, 180 or 365) are deleted with their

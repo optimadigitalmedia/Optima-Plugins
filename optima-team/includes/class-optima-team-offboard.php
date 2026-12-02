@@ -617,7 +617,7 @@ final class Optima_Team_Offboard {
 
 		if ( 'send' === $do && 2 === $state['step'] ) {
 			if ( ! self::send_link( $person, $state ) ) {
-				self::notice( 'error', __( 'The confirmation email could not be sent. Check Build, Email, then try again.', 'optima-team' ) );
+				self::notice( 'error', __( 'The confirmation email could not be sent. Check Optima tools, Email, then try again.', 'optima-team' ) );
 				wp_safe_redirect( self::url( $person ) );
 				exit;
 			}
@@ -632,7 +632,7 @@ final class Optima_Team_Offboard {
 				self::save( $person, $state );
 				self::notice( 'success', __( 'A new link went to every operator. The old one no longer works.', 'optima-team' ) );
 			} else {
-				self::notice( 'error', __( 'The confirmation email could not be sent. Check Build, Email, then try again.', 'optima-team' ) );
+				self::notice( 'error', __( 'The confirmation email could not be sent. Check Optima tools, Email, then try again.', 'optima-team' ) );
 			}
 			wp_safe_redirect( self::url( $person ) );
 			exit;

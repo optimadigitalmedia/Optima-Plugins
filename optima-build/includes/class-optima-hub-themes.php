@@ -15,11 +15,11 @@
  * <release>-v<version> with a <release>.zip asset (tools/theme-release.yml in
  * the Optima Plugins repo is the workflow that does it). WordPress then asks
  * here on its normal update checks through update_themes_github.com, shows
- * "Update available" on Themes and on Optima → Build, and auto-updates the
+ * "Update available" on Themes and on Optima tools, Updates, and auto-updates the
  * theme like the Optima plugins.
  *
  * The key is a GitHub fine-grained token with read access to that one repo's
- * contents. It is entered once on Optima → Build and stored encrypted with
+ * contents. It is entered once on Optima tools, Updates and stored encrypted with
  * the site's own salts, or set in wp-config.php as OPTIMA_THEME_TOKEN. It is
  * sent to api.github.com only, never to the file download that follows.
  *
@@ -254,7 +254,7 @@ final class Optima_Hub_Themes {
 		}
 		$token = self::token();
 		if ( '' === $token ) {
-			return new WP_Error( 'optima_theme_key', __( 'This site has no key for its theme updates. Add it on Optima → Build.', 'optima-build' ) );
+			return new WP_Error( 'optima_theme_key', __( 'This site has no key for its theme updates. Add it on Optima tools, Updates.', 'optima-build' ) );
 		}
 		if ( $upgrader instanceof WP_Upgrader && isset( $upgrader->skin ) ) {
 			$upgrader->skin->feedback( 'downloading_package', $package );
@@ -283,7 +283,7 @@ final class Optima_Hub_Themes {
 			}
 		}
 		/* translators: %d: HTTP status code. */
-		return new WP_Error( 'optima_theme_download', sprintf( __( 'GitHub would not hand over the theme file (status %d). Check the key on Optima → Build.', 'optima-build' ), $code ) );
+		return new WP_Error( 'optima_theme_download', sprintf( __( 'GitHub would not hand over the theme file (status %d). Check the key on Optima tools, Updates.', 'optima-build' ), $code ) );
 	}
 
 	private static function api_headers( string $token, string $accept ): array {
@@ -295,7 +295,7 @@ final class Optima_Hub_Themes {
 		);
 	}
 
-	/* ---------- Optima → Build ---------- */
+	/* ---------- Optima tools, Updates ---------- */
 
 	/** The Theme box on the Features screen. */
 	public static function panel( bool $operator ): void {

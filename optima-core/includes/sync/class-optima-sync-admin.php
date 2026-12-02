@@ -85,7 +85,7 @@ final class Optima_Sync_Admin {
 			echo '<section class="sh-box"><h2>No approved copy in this theme yet</h2>';
 			echo '<p>This theme carries no approved copy yet. Approved words reach the site with the next theme release: approve the page in the site repo\'s content folder, release the theme, then apply it here.</p>';
 			if ( class_exists( 'Optima_Hub_Admin' ) ) {
-				echo '<p><a class="button" href="' . esc_url( Optima_Hub_Admin::url( 'updates' ) . '#sh-theme' ) . '">The theme and its repo on Build, Updates</a></p>';
+				echo '<p><a class="button" href="' . esc_url( Optima_Hub_Admin::url( 'updates' ) . '#sh-theme' ) . '">The theme and its repo on Optima tools, Updates</a></p>';
 			}
 			echo '</section>';
 			return;

@@ -101,7 +101,8 @@ final class Optima_Hub_Requests {
 				array(
 					'parent' => 'optima-hub',
 					'id'     => 'optima-hub-features',
-					'title'  => __( 'Build', 'optima-build' ),
+					// An older kit copy loaded first has no label(); the words are the same.
+					'title'  => method_exists( 'Optima_Admin_UI', 'label' ) ? Optima_Admin_UI::label( 'build' ) : __( 'Optima tools', 'optima-build' ),
 					'href'   => Optima_Hub_Admin::url( 'updates' ),
 				)
 			);

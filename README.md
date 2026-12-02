@@ -9,32 +9,32 @@ a theme never orphans content.
 
 | Plugin | Version |
 |---|---|
-| `optima-accessibility` | 0.1.22.0 |
-| `optima-aeo` | 0.2.14.0 |
-| `optima-analytics` | 0.1.24.0 |
-| `optima-build` | 0.7.11.9 |
-| `optima-cards` | 1.2.1.0 |
-| `optima-chat` | 0.3.7.0 |
-| `optima-contact` | 0.1.11.14 |
-| `optima-core` | 1.15.0.4 |
+| `optima-accessibility` | 0.1.22.1 |
+| `optima-aeo` | 0.2.14.1 |
+| `optima-analytics` | 0.1.24.1 |
+| `optima-build` | 0.7.11.10 |
+| `optima-cards` | 1.2.1.1 |
+| `optima-chat` | 0.3.7.1 |
+| `optima-contact` | 0.1.11.15 |
+| `optima-core` | 1.15.0.5 |
 | `optima-crm` | 0.1.1.6 |
-| `optima-events` | 0.14.3.13 |
-| `optima-forms-guard` | 0.3.7.2 |
-| `optima-hours` | 0.1.16.0 |
-| `optima-law` | 0.4.5.0 |
-| `optima-members` | 0.3.3.13 |
-| `optima-optimize` | 0.9.11.0 |
-| `optima-partners` | 0.1.2.14 |
-| `optima-redirects` | 0.2.2.0 |
-| `optima-results` | 0.1.17.0 |
-| `optima-reviews` | 0.8.1.0 |
-| `optima-sitecheck` | 0.2.13.0 |
-| `optima-team` | 0.4.3.0 |
+| `optima-events` | 0.14.3.14 |
+| `optima-forms-guard` | 0.3.7.3 |
+| `optima-hours` | 0.1.16.1 |
+| `optima-law` | 0.4.5.1 |
+| `optima-members` | 0.3.3.14 |
+| `optima-optimize` | 0.9.11.1 |
+| `optima-partners` | 0.1.2.15 |
+| `optima-redirects` | 0.2.2.1 |
+| `optima-results` | 0.1.17.1 |
+| `optima-reviews` | 0.8.1.1 |
+| `optima-sitecheck` | 0.2.13.1 |
+| `optima-team` | 0.4.3.1 |
 
 ## Install
 
 1. Upload and activate `optima-build` (the hub). It installs and updates the rest.
-2. Open **Optima → Build → Features**, set the site's plan, turn on what the site needs.
+2. Open **Optima → Optima tools → Features**, set the site's plan, turn on what the site needs.
 3. Fill the business details once in **Optima → Your business → Details**.
    Every plugin reads them from there.
 
