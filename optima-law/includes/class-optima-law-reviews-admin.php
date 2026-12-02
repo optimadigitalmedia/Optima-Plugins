@@ -65,7 +65,7 @@ final class Optima_Law_Reviews_Admin {
 		Optima_Law_Admin::message( array( 'saved' => array( 'success', __( 'Saved.', 'optima-law' ) ) ) );
 
 		if ( ! Optima_Law_Reviews::available() ) {
-			Optima_Law_Admin::status_line( 'warn', __( 'Turn on Team credentials to sign pages.', 'optima-law' ), __( 'Reviews are recorded on People profiles, in each page\'s Reviewed by box. Turn it on under Build, Features.', 'optima-law' ) );
+			Optima_Law_Admin::status_line( 'warn', __( 'Turn on Team credentials to sign pages.', 'optima-law' ), __( 'Reviews are recorded on People profiles, in each page\'s Reviewed by box. Turn it on under Optima tools, Features.', 'optima-law' ) );
 			Optima_Admin_UI::close();
 			return;
 		}

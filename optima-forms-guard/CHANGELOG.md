@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7.3 (2026-12-02)
+
+- Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".
+
 ## 0.3.7.2 (2026-11-23)
 
 - New, optional and off by default: Cloudflare Turnstile as an extra check on Gravity Forms. Set `OPTIMA_TURNSTILE_SITE_KEY` and `OPTIMA_TURNSTILE_SECRET` in wp-config.php to turn it on.

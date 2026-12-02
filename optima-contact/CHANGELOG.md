@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11.15 (2026-12-02)
+
+- Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".
+
 ## 0.1.11.14 (2026-11-20)
 
 - Ships visitor-data.json, so Optima Core's privacy draft says the call bar stores nothing and sets no cookies, and lists the button taps it passes to Optima Analytics (never the phone number).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0.5 (2026-12-02)
+
+- Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".
+- Spam protection and Approved copy name the menu as Optima tools (was Build).
+
 ## 1.15.0.4 (2026-11-24)
 
 - Fixed: the real visitor address behind a host's own proxy. On WP Engine (and most managed hosts) the request reaches WordPress from an internal address, so Cloudflare's header was ignored and every visitor counted as one address. Now, when the server's address is internal (private or loopback) and the address that reached the host, the right-most public entry in X-Forwarded-For, is one of Cloudflare's, CF-Connecting-IP is trusted. A visitor who reaches the host directly still cannot fake it. Found on Collier staging, 2026-11-24.

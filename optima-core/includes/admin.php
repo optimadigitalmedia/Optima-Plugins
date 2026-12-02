@@ -461,7 +461,7 @@ final class Optima_Core_Admin {
 				echo '<p class="sh-note"><strong>' . esc_html( (string) ( $turnstile['label'] ?? '' ) . ': ' . (string) ( $turnstile['value'] ?? '' ) ) . '.</strong> ' . esc_html( (string) ( $turnstile['note'] ?? '' ) ) . '</p>';
 			}
 		} else {
-			echo '<div class="sh-status is-off"><span class="sh-dot" aria-hidden="true"></span><p class="sh-value">Off. Turn on Spam protection for forms on Build, Features.</p></div>';
+			echo '<div class="sh-status is-off"><span class="sh-dot" aria-hidden="true"></span><p class="sh-value">Off. Turn on Spam protection for forms on Optima tools, Features.</p></div>';
 		}
 		echo '</section>';
 	}

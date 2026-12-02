@@ -601,3 +601,26 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
 .sh .sh-section-head .sh-eyebrow:has(+ h2) { font-family: var(--sh-mono); font-size: 11px; font-weight: 500; letter-spacing: 1.4px; text-transform: uppercase; color: var(--sh-accent-text); margin: 0 0 2px; }
 .sh .srk-pill.is-ok { color: var(--sh-good); }
 .sh .srk-pill.is-private { color: #6B4700; }
+
+/* ---- Optima tools (kit 1.9.0.0): the group's screens down the left, as the
+   upstream tools screens show them, with the title and content beside the list.
+   The list sits in the wrap's left padding, so a screen's own markup is untouched.
+   Below 960px it folds back into one scrolling row under the top bar. ---- */
+.wrap.sh.has-side { position: relative; padding-left: 252px; min-height: 560px; }
+.wrap.sh.has-side > .sh-top { margin-left: -252px; }
+.sh .sh-side { position: absolute; left: 0; width: 224px; margin: 22px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.sh .sh-side .sh-eyebrow { margin: 4px 0 10px 2px; text-transform: uppercase; }
+.sh .sh-side a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 12px; color: var(--sh-text-2); font-family: var(--sh-display); font-size: 14px; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.sh .sh-side a:hover { background: var(--sh-surface-2); color: var(--sh-navy); }
+.sh .sh-side a.is-active { background: var(--sh-surface); color: var(--sh-navy); font-weight: 700; box-shadow: inset 3px 0 0 var(--sh-accent), var(--sh-shadow); }
+.sh .sh-side a:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; }
+.sh .sh-side .sh-nav-hint { flex: none; font-family: var(--sh-body); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 2px 8px; background: var(--sh-surface-2); color: var(--sh-text-3); }
+.sh .sh-side a.is-active .sh-nav-hint { background: var(--sh-glow); color: var(--sh-accent-text); }
+@media (max-width: 960px) {
+	.wrap.sh.has-side { padding-left: 0; min-height: 0; }
+	.wrap.sh.has-side > .sh-top { margin-left: 0; }
+	.sh .sh-side { position: static; width: auto; margin: 14px 0 0; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+	.sh .sh-side::-webkit-scrollbar { display: none; }
+	.sh .sh-side .sh-eyebrow { display: none; }
+	.sh .sh-side a { flex: none; min-height: 40px; padding: 8px 12px; white-space: nowrap; }
+}

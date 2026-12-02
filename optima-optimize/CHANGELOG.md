@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.11.1 (2026-12-02)
+
+- Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".
+
 ## 0.9.11.0 (2026-11-23)
 
 Brought in from 0.9.3 to 0.9.11:

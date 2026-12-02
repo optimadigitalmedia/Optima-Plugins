@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Optima Law Firm Tools
  * Description:       The pieces a law firm's website needs to stay careful: the firm's disclaimer lines set once and shown everywhere they belong, approval before publishing for chosen pages and posts, with every approval kept as the firm's advertising record, a list of pages due for an attorney's review, and (off until it is decided) form entries that delete themselves after 90 days.
- * Version:           0.4.5.0
+ * Version:           0.4.5.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            Optima Digital
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPTIMA_LAW_VERSION', '0.4.5.0' );
+define( 'OPTIMA_LAW_VERSION', '0.4.5.1' );
 define( 'OPTIMA_LAW_FILE', __FILE__ );
 define( 'OPTIMA_LAW_URL', plugin_dir_url( __FILE__ ) );
 

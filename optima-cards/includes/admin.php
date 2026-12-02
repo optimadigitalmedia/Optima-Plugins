@@ -151,7 +151,7 @@ final class Optima_Cards_Admin {
 
 		echo '<h2>Look</h2><table class="form-table" role="presentation">';
 		echo '<tr><th scope="row">Mode</th><td><label><input type="radio" name="' . esc_attr( $n ) . '[mode]" value="dark"' . checked( $s['mode'], 'dark', false ) . '> Dark</label> &nbsp; <label><input type="radio" name="' . esc_attr( $n ) . '[mode]" value="light"' . checked( $s['mode'], 'light', false ) . '> Light</label></td></tr>';
-		echo '<tr><th scope="row">Color and font</th><td><p class="description" style="margin:0">From the theme\'s design, the same as every feature on the site' . ( class_exists( 'Optima_Hub_Design' ) ? ': <a href="' . esc_url( admin_url( 'admin.php?page=optima-design' ) ) . '">Build, Design</a>' : '' ) . '.</p></td></tr>';
+		echo '<tr><th scope="row">Color and font</th><td><p class="description" style="margin:0">From the theme\'s design, the same as every feature on the site' . ( class_exists( 'Optima_Hub_Design' ) ? ': <a href="' . esc_url( admin_url( 'admin.php?page=optima-design' ) ) . '">Optima tools, Design</a>' : '' ) . '.</p></td></tr>';
 		self::photo( "{$n}[share_card_id]", (int) $s['share_card_id'], 'Share picture: card', 'Shows when someone texts or posts the card link. 1200 by 630 pixels.' );
 		self::photo( "{$n}[share_links_id]", (int) $s['share_links_id'], 'Share picture: links page', 'Shows when the links page is shared. Blank uses the card\'s.' );
 		echo '</table>';
@@ -222,7 +222,7 @@ final class Optima_Cards_Admin {
 				echo '</ul></div>';
 			}
 		} else {
-			echo '<p class="description">Turn on People (Team credentials) on Build, Features to give each person a card from their profile. Cards set up before stay as they are.</p>';
+			echo '<p class="description">Turn on People (Team credentials) on Optima tools, Features to give each person a card from their profile. Cards set up before stay as they are.</p>';
 		}
 
 		echo '<h2>Links page</h2><table class="form-table" role="presentation">';
