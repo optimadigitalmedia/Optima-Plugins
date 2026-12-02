@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.11.10 (2026-12-02)
+
+Brought in from upstream Build 0.13.0 and 0.14.0 (the Updates screen), with Optima's words and look:
+- The Build menu item is now Optima tools, under an "Optima team" label that only operators see (shared admin kit 1.9.0.0). On its screens, its screens (Updates, Features, Design, Email and the rest) are a list on the left instead of a row of tabs.
+- Optima tools, Updates is calm when nothing needs doing. On top, one status line says what needs doing first, with the one button for it, or "Everything is up to date. Checked 3 hours ago." with Check again.
+- Copy the update report, under the status line and again at the bottom, copies one plain-text block for the chat: the site, WordPress, PHP and theme versions, the release channel, each of the six steps, then the Site health report word for word. Never a key or an email address.
+- The six steps: Check for new versions, Plugins, Theme (name, version and whether its key is saved), Page copy, Bring changes back, Check the site. Each is a check mark and one line; a row opens its full section under it. A step that needs someone opens on top with everything it needs.
+- Plugins lists every installed Optima plugin and Optima Build itself, waiting updates on top with Optima Core first.
+- Page copy counts what Apply now writes (updates and pages to create) and what is missing. Bring changes back counts pages edited in WordPress since the approved copy, so the words go back to the site repo (rule 31).
+- Fill from theme again, Release channel, Email, Site lock and Last update sit in one closed Other tools fold; one that needs someone opens on top instead.
+- Every button posts to the same action as before and comes back to Updates: Check for new versions, Update now, Update theme, the theme key form, Apply now, Fill again, the release channel switch, the Email test and the Site lock switch. Theme updates work exactly as before. Old links (#sh-theme, #sh-up-copy, #sh-up-fill, #sh-up-mail, #sh-lock) open their section.
+- The admin bar, the theme key errors and Site health name the menu as Optima tools (was Build). "Back to Build" on the Plugins screen reads "Back to Optima tools".
+
 ## 0.7.11.9 (2026-11-24)
 
 - Site health, Visitor address: when Cloudflare's header is not trusted, the note now says which addresses this visit came through (the server's, and the one that reached the host, and whether each is Cloudflare's), so the report shows what sits in between. Needs Optima Core 1.15.0.4.

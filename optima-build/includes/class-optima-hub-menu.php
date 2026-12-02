@@ -4,8 +4,9 @@
  *
  * Every Optima plugin adds its screen under the Optima menu. This class runs
  * last and tidies that menu: one fixed order that follows the eight groups
- * (Overview, People, Your business, Content, Search and AI, Site health, Inbox, Build),
- * plain names ("Team", not "Team settings"), and Build only for operators.
+ * (Overview, People, Your business, Content, Search and AI, Site health, Inbox, Optima tools),
+ * plain names ("Team", not "Team settings"), and Optima tools only for operators, under an
+ * "Optima team" label.
  * The shared admin kit then shows one sidebar link per group. Every screen
  * keeps its own address; no plugin has to change for this.
  *
@@ -64,7 +65,7 @@ final class Optima_Hub_Menu {
 		'{hub}&tab=requests',
 		'edit.php?post_type=optima_chat_q',
 		'optima-reviews-inbox',
-		// Build: the update queue first.
+		// Optima tools: the update queue first.
 		'{hub}&tab=updates',
 		'{hub}',
 		'optima-design',
@@ -81,7 +82,7 @@ final class Optima_Hub_Menu {
 
 	public static function boot(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'tidy' ), 999 ); // Before the admin kit picks each group's link (1000).
-		// After WordPress has checked access to the screen, Build's screens leave the
+		// After WordPress has checked access to the screen, Optima tools' screens leave the
 		// menu list for anyone who is not an operator, so neither the sidebar nor the
 		// shared tab row shows them.
 		add_action( 'admin_head', array( __CLASS__, 'drop_build' ), 999 );
@@ -91,12 +92,12 @@ final class Optima_Hub_Menu {
 		add_filter( 'optima_admin_show_foot', static fn( $show ) => $show && ! Optima_Hub_Access::is_operator() );
 	}
 
-	/** Is this menu entry one of Build's screens? */
+	/** Is this menu entry one of Optima tools' screens? */
 	public static function is_build( string $slug ): bool {
 		return 'build' === Optima_Admin_UI::listed( $slug );
 	}
 
-	/** Remove Build's screens from the menu list for anyone who is not an operator. */
+	/** Remove Optima tools' screens from the menu list for anyone who is not an operator. */
 	public static function drop_build(): void {
 		global $submenu;
 		$parent = Optima_Hub_Admin::parent();

@@ -11,7 +11,7 @@ The plugin suite behind every Optima client site. Before changing any plugin, re
 - **Plugins dress from the theme's `DESIGN.md`.** CSS uses only `--optima-*` variables;
   no hard-coded colors, fonts or radii; plugins never load fonts.
 - **Same everywhere.** One Optima menu with eight items (Overview, People, Your business, Content,
-  Search and AI, Site health, Inbox, Build), for operators only; each feature's settings on its tab
+  Search and AI, Site health, Inbox, Optima tools under an operators-only "Optima team" label), for operators only; each feature's settings on its tab
   inside one of them; the sidebar is the only group nav; blocks render through `optima_slot()` in fixed spots.
 - **Prove it.** `tools/uniform-check.sh` passes, head-and-schema diff for every move,
   staging first, version bump and changelog line every release (`RELEASING.md`).
@@ -21,5 +21,5 @@ The plugin suite behind every Optima client site. Before changing any plugin, re
   script; same plugin skeleton and admin kit.
 - **One home, one path for content.** One repo per site (`optimadigitalmedia/<Client>`), the
   same folders in every repo, words only in `content/*.md`, delivered only through the theme
-  release plus Optima → Build → Approved copy. Same SOP for every site, any size.
+  release plus Optima → Optima tools → Updates, Page copy. Same SOP for every site, any size.
 - Optima names only in code, comments and docs.

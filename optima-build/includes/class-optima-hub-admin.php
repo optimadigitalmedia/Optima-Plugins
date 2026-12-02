@@ -120,7 +120,7 @@ final class Optima_Hub_Admin {
 	/** After a theme or plugin update from Build, the way back is to Build. */
 	public static function back_to_build( $actions ) {
 		if ( Optima_Hub_Access::is_operator() && is_array( $actions ) ) {
-			$actions['optima_build'] = '<a href="' . esc_url( self::url( 'updates' ) ) . '">' . esc_html__( 'Back to Build', 'optima-build' ) . '</a>';
+			$actions['optima_build'] = '<a href="' . esc_url( self::url( 'updates' ) ) . '">' . esc_html__( 'Back to Optima tools', 'optima-build' ) . '</a>';
 		}
 		return $actions;
 	}
@@ -228,9 +228,9 @@ final class Optima_Hub_Admin {
 				? __( 'Every change request for this site and where it stands. Log one that came in by email so it is tracked here too.', 'optima-build' )
 				: __( 'Tell the web team what you would like changed. Each request shows here with its status.', 'optima-build' ),
 			'health'   => __( 'Every check on this site, scored by group. Copy the whole report for a chat in one click.', 'optima-build' ),
-			'updates'  => __( 'Everything to do for an update, top to bottom. Every button comes back to this screen.', 'optima-build' ),
+			'updates'  => __( 'Every update to this site in one place: plugins, theme, page copy and the site check. Every button comes back here.', 'optima-build' ),
 		);
-		// The eyebrow names the screen's group (Build, Inbox, Site health), as the sidebar does.
+		// The eyebrow names the screen's group (Optima tools, Inbox, Site health), as the sidebar does.
 		Optima_Admin_UI::open( $tabs[ $tab ], $ledes[ $tab ] );
 		?>
 			<?php self::notice(); ?>
@@ -675,7 +675,7 @@ final class Optima_Hub_Admin {
 
 	/**
 	 * The Copy for Claude button: the whole Site health report as plain text,
-	 * one click. Used on Site health and on Build, Updates.
+	 * one click. Used on Site health and on Optima tools, Updates.
 	 */
 	public static function copy_button( string $class = 'button' ): void {
 		static $n = 0;

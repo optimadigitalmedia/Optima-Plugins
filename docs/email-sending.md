@@ -2,7 +2,7 @@
 
 How an Optima site sends its own email (form notices, chat and review alerts,
 site checks, password resets) so it lands in the inbox and comes from the
-site's own domain. Optima Build's **Email** screen (Optima, Build, Email) does
+site's own domain. Optima Build's **Email** screen (Optima, Optima tools, Email) does
 the sending; this page is the one-time setup around it.
 
 ## Why

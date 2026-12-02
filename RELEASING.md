@@ -11,7 +11,7 @@ site gets it.
 | Test | The agency's own staging site | Test releases (GitHub pre-releases) and normal releases, whichever is newest |
 | Stable (default) | Every other site | Normal releases only |
 
-A site's channel is set on **Optima → Build → Updates → Release channel**
+A site's channel is set on **Optima → Optima tools → Updates → Other tools → Release channel**
 (operators only), stored in the `optima_hub_channel` option. To fix it in
 `wp-config.php` instead (the card then only shows it):
 
@@ -31,10 +31,11 @@ this: each theme still updates from its own repo.
    rewrites the version list sites read (`releases.json` on the
    `version-list` branch). `optima-core` always ships first; other plugins
    call it.
-4. **Check it on the agency's own staging site.** Open Build → Updates and
-   press Check for new versions; the update is labeled "Test release". Press
-   its Update now (it updates in place and comes back to Updates), then look at
-   the pages and screens the release touches and at the Site health block.
+4. **Check it on the agency's own staging site.** Open Optima tools → Updates and
+   press Check again; the status line names what is waiting and the Plugins
+   step labels it "Test release". Press its Update now (it updates in place and
+   comes back to Updates), then look at the pages and screens the release
+   touches and at the Check the site step.
    Client sites do not see it.
 5. **Promote it.** Actions tab → Promote → Run workflow. Leave "Plugins" empty
    to promote the newest test release of every plugin, or name plugins
@@ -65,7 +66,7 @@ channels (Optima Build 0.7.9.14, Optima Core 1.6.0.10 and every plugin's
 matching bump) ships with the file set to `stable`, so every site gets the
 channel-aware updater as a normal release. After every site runs it:
 
-1. On the agency's own staging site, Build → Updates → Release channel →
+1. On the agency's own staging site, Optima tools → Updates → Other tools → Release channel →
    Switch to Test. Site health shows a Release channel row; it must read Test,
    with no warning.
 2. In a pull request, change `.github/release-channel` to `test` and merge.
