@@ -125,6 +125,27 @@ ok( $r['step'] === $p['step'] && array() === $lines, 'adding a step leaves a pos
 list( $r ) = $F::reorder( $y, true, $now, $two, $hours );
 ok( 'approved' === $r['state'], 'an approved post stays approved' );
 
+// A second look on some posts only.
+ok( array( 1 ) === $F::order_for( $two, true, false ) && $two === $F::order_for( $two, true, true ) && $two === $F::order_for( $two, false, false ), 'step 2 on marked posts only: an unmarked post takes step 1 alone' );
+ok( array( 2 ) === $F::order_for( array( 2 ), true, false ) && array() === $F::order_for( array(), true, true ), 'nobody on step 1: the rule changes nothing, so a post is never left with nobody to ask' );
+list( $m ) = $F::incoming( null, $h1, true, false, $now, $F::order_for( $two, true, false ), $hours );
+list( $m ) = $F::answer( $m, $dana, 'yes', '', $now, $F::order_for( $two, true, false ), $hours );
+ok( 'approved' === $m['state'], 'an unmarked post is ready after step 1 says yes' );
+ok( 'not_yours' === $F::answer( $m, $pat, 'yes', '', $now, $F::order_for( $two, true, false ), $hours ), 'and step 2 cannot answer a post that is not theirs' );
+list( $on, $lines ) = $F::second( $m, true, $now + 60, $two, $hours );
+ok( 'waiting' === $on['state'] && 2 === $on['step'] && $now + 60 + 24 * 3600 === $on['due'] && 'yes' === $on['answers'][1]['kind'] && 'second_on' === $lines[0]['kind'], 'marked after the yes: it waits at step 2 and the first yes stands' );
+list( $done ) = $F::answer( $on, $pat, 'yes', '', $now + 120, $two, $hours );
+ok( 'approved' === $done['state'] && 2 === count( $done['answers'] ), 'step 2 says yes: ready, with both names on it' );
+list( $same, $lines ) = $F::second( $done, true, $now + 180, $two, $hours );
+ok( 'approved' === $same['state'] && 'second_on' === $lines[0]['kind'], 'marking a post step 2 already answered asks nobody twice' );
+list( $off, $lines ) = $F::second( $on, false, $now + 180, $two, $hours );
+ok( 'approved' === $off['state'] && 0 === $off['due'] && 'second_off' === $lines[0]['kind'], 'the mark comes off while step 2 has it: step 1 said yes to this version, so it is ready' );
+list( $early ) = $F::incoming( null, $h1, true, false, $now, $two, $hours );
+list( $kept )  = $F::second( $early, false, $now, $two, $hours );
+ok( 'waiting' === $kept['state'] && 1 === $kept['step'], 'the mark comes off before step 1 answers: still waiting at step 1, nothing approves itself' );
+list( $solo ) = $F::second( $m, true, $now, $one, $hours );
+ok( 'approved' === $solo['state'], 'a mark with nobody on step 2 holds nothing up' );
+
 // Results under the firm's line.
 ok( array( 250000 ) === $F::amounts( 'We won $250,000 for a client' ), '$250,000' );
 ok( array( 1200000 ) === $F::amounts( 'a $1.2 million verdict' ) && array( 750000 ) === $F::amounts( 'settled for $750k' ) && array( 2000000 ) === $F::amounts( 'a 2 million dollar result' ), 'million, k and dollars' );

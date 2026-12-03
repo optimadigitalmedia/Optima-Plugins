@@ -25,6 +25,13 @@ Optima menu under **Content → Social**, for operators only.
 - **Nothing approves itself.** Not a time limit, not an email, not a bulk
   button. An unanswered post has no yes, and the routine must never schedule
   one.
+- **A second look on every post, or only on some.** A firm with people on
+  step 2 chooses: step 2 looks at every post, or only at posts marked for a
+  second look (a post about one named attorney, a result, an announcement).
+  An unmarked post is ready after step 1 says yes, and step 2's people never
+  see it. A post is marked on the firm's screen under Posts, or by the routine.
+  Marked after step 1 said yes, it goes back to waiting, at step 2, and the
+  first yes stands. Every mark and unmark is a line in the approval record.
 - **Every answer carries a name.** Each person has their own link. The
   approval record keeps who, when, which version and its checksum, is only
   ever added to, and can be downloaded per firm. It is not deleted with the
@@ -110,9 +117,9 @@ with the key from the Social screen as `Authorization: Bearer <key>` (or
 
 | Call | What it does |
 |---|---|
-| `GET firms` | The firms that are set up: `ref` (the firm's id in the scheduling tool), `on`, `steps`, `floor` |
-| `POST posts` `{ref, posts[]}` | Posts, new or changed. Each: `ext` (its id in the scheduling tool), `title`, `caption`, `when` (Y-m-d), `channels[]`, `ready`, `posted`, `posted_on`, `review_by`, `request`, `metrics[]` (`channel`, `n`, `unit` people or views), `media[]` (`url` over https or `data` as base64, with `name`; send `sum` to reuse a copy already here). Returns each post's `state`, `version` and `event` |
-| `GET changes?ref=&since=` | Posts and requests changed since a time: each post's `state`, `version`, `hash`, `note`, `answers`, change files and `alarm`; each request with its files, flags (`hold`, `below`) and questions. Pass the reply's `now` as the next `since` |
+| `GET firms` | The firms that are set up: `ref` (the firm's id in the scheduling tool), `on`, `steps`, `floor`, `second` (`all`: step 2 looks at every post; `some`: only at posts sent with `second` true) |
+| `POST posts` `{ref, posts[]}` | Posts, new or changed. Each: `ext` (its id in the scheduling tool), `title`, `caption`, `when` (Y-m-d), `channels[]`, `ready`, `posted`, `posted_on`, `review_by`, `request`, `second` (true marks the post for a second look; left out, the post keeps the mark it has), `metrics[]` (`channel`, `n`, `unit` people or views), `media[]` (`url` over https or `data` as base64, with `name`; send `sum` to reuse a copy already here). Returns each post's `state`, `version` and `event` |
+| `GET changes?ref=&since=` | Posts and requests changed since a time: each post's `state`, `version`, `hash`, `note`, `answers`, change files, `second` and `alarm`; each request with its files, flags (`hold`, `below`) and questions. Pass the reply's `now` as the next `since` |
 | `POST requests` `{ref, requests[]}` | What was done about a request: `state` (new, working, closed), `say`, `desk` (a Desk task exists), `answered` |
 
 The routine schedules a post only when its `state` here is `approved` at the

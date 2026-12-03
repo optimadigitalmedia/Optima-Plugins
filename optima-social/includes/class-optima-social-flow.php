@@ -73,6 +73,48 @@ final class Optima_Social_Flow {
 		return $order;
 	}
 
+	/**
+	 * The steps one post takes. A firm can keep its second step for some posts
+	 * only ($some): then a post goes to step 2 only when it is marked for a
+	 * second look, and every other post is done after step 1.
+	 *
+	 * @param int[] $order  The firm's steps (see order()).
+	 * @param bool  $some   True when step 2 looks at marked posts only.
+	 * @param bool  $second True when this post is marked for a second look.
+	 * @return int[]
+	 */
+	public static function order_for( array $order, bool $some, bool $second ): array {
+		if ( $some && ! $second && in_array( 1, $order, true ) ) {
+			return array( 1 );
+		}
+		return $order;
+	}
+
+	/**
+	 * A post's second look is switched on or off (only matters where the firm
+	 * keeps step 2 for some posts). Switched on after step 1 said yes, the post
+	 * goes back to waiting, at step 2, and step 1's yes stands. Switched off
+	 * while step 2 has it, step 1's yes is enough and the post is ready.
+	 *
+	 * @param int[] $order The firm's steps, all of them.
+	 * @return array array( post, log lines ).
+	 */
+	public static function second( array $post, bool $on, int $now, array $order, array $hours ): array {
+		$post  = self::shape( $post );
+		$both  = in_array( 1, $order, true ) && in_array( 2, $order, true );
+		$blank = array( 'id' => 0, 'name' => '', 'email' => '', 'step' => 0 );
+		$line  = self::line( $on ? 'second_on' : 'second_off', $post, $blank, $now );
+		if ( $both && $on && 'approved' === $post['state'] && empty( $post['answers'][2] ) ) {
+			$post['state'] = 'waiting';
+			$post['step']  = 2;
+			$post['due']   = $now + self::limit( $hours, 2 );
+		} elseif ( $both && ! $on && 'waiting' === $post['state'] && 2 === $post['step'] && ! empty( $post['answers'][1] ) ) {
+			$post['state'] = 'approved';
+			$post['due']   = 0;
+		}
+		return array( $post, array( $line ) );
+	}
+
 	/** The time limit for a step, in seconds. */
 	private static function limit( array $hours, int $step ): int {
 		$h = (int) ( $hours[ $step ] ?? self::HOURS );

@@ -114,6 +114,8 @@ final class Optima_Social_Admin {
 			'void'               => __( 'Yes no longer counts (the post changed)', 'optima-social' ),
 			'version'            => __( 'New version arrived', 'optima-social' ),
 			'reset'              => __( 'Asked again (the approval order changed)', 'optima-social' ),
+			'second_on'          => __( 'Marked for a second look', 'optima-social' ),
+			'second_off'         => __( 'Second look taken off', 'optima-social' ),
 			'posted'             => __( 'Went out', 'optima-social' ),
 			'posted_unseen'      => __( 'Already out when first seen here', 'optima-social' ),
 			'posted_without_yes' => __( 'Went out WITHOUT the firm’s yes', 'optima-social' ),
@@ -338,6 +340,8 @@ final class Optima_Social_Admin {
 		echo '<section class="sh-box"><h2 class="sh-title">' . esc_html__( 'Posts', 'optima-social' ) . '</h2>';
 		if ( $posts ) {
 			$states = self::states();
+			// Step 2 looks at marked posts only, and someone is on each step: each post gets its own switch.
+			$pick = ! $firm['sample'] && 'some' === $firm['second'] && array( 1, 2 ) === Optima_Social_Store::order( $id );
 			usort( $posts, static fn( $a, $b ) => strcmp( $b['when'], $a['when'] ) );
 			echo '<table class="sh-table"><thead><tr><th>' . esc_html__( 'Post', 'optima-social' ) . '</th><th>' . esc_html__( 'Goes out', 'optima-social' ) . '</th><th>' . esc_html__( 'Where it stands', 'optima-social' ) . '</th><th>' . esc_html__( 'Version', 'optima-social' ) . '</th><th>' . esc_html__( 'Firm’s note', 'optima-social' ) . '</th></tr></thead><tbody>';
 			foreach ( array_slice( $posts, 0, 40 ) as $post ) {
@@ -346,7 +350,12 @@ final class Optima_Social_Admin {
 					/* translators: 1: step number, 2: date. */
 					$stand .= ' ' . sprintf( __( '(step %1$d, look by %2$s)', 'optima-social' ), $post['step'], Optima_Social::day( Optima_Social::ymd( $post['due'] ) ) );
 				}
-				echo '<tr><td>' . esc_html( $post['title'] ) . '</td><td>' . esc_html( Optima_Social::day( $post['when'] ) ) . '</td><td>' . esc_html( $stand ) . '</td><td>' . esc_html( (string) $post['version'] ) . '</td><td>' . esc_html( $post['note'] );
+				$look = '';
+				if ( $pick && 'posted' !== $post['state'] ) {
+					$look  = '<br>' . ( $post['second'] ? '<strong>' . esc_html__( 'Marked for a second look.', 'optima-social' ) . '</strong> ' : '' );
+					$look .= self::button( 'post_second', array_merge( $mine, array( 'id' => $post['id'], 'on' => $post['second'] ? 0 : 1 ) ), $post['second'] ? __( 'Take the second look off', 'optima-social' ) : __( 'Add a second look', 'optima-social' ) );
+				}
+				echo '<tr><td>' . esc_html( $post['title'] ) . '</td><td>' . esc_html( Optima_Social::day( $post['when'] ) ) . '</td><td>' . esc_html( $stand ) . $look . '</td><td>' . esc_html( (string) $post['version'] ) . '</td><td>' . esc_html( $post['note'] );
 				foreach ( $post['files'] as $file ) {
 					$url = Optima_Social_Files::url( $file );
 					echo '' !== $url ? ' <a href="' . esc_url( $url ) . '">' . esc_html( (string) $file['name'] ) . '</a>' : ' ' . esc_html__( '(file removed)', 'optima-social' );
@@ -431,6 +440,7 @@ final class Optima_Social_Admin {
 			echo '<tr><th scope="row"><label for="os-name">' . esc_html__( 'Name', 'optima-social' ) . '</label></th><td><input type="text" id="os-name" name="name" value="' . esc_attr( $firm['name'] ) . '" class="regular-text" required></td></tr>';
 			echo '<tr><th scope="row"><label for="os-ref">' . esc_html__( 'Its id in the scheduling tool', 'optima-social' ) . '</label></th><td><input type="text" id="os-ref" name="ref" value="' . esc_attr( $firm['ref'] ) . '" class="regular-text"><p class="description">' . esc_html__( 'How the routine knows which posts are this firm’s. Letters, numbers, dots, dashes.', 'optima-social' ) . '</p></td></tr>';
 			echo '<tr><th scope="row">' . esc_html__( 'Time to answer', 'optima-social' ) . '</th><td><label>' . esc_html__( 'Step 1:', 'optima-social' ) . ' <input type="number" name="hours1" min="1" max="720" value="' . esc_attr( (string) $firm['hours'][1] ) . '" class="small-text"></label> <label>' . esc_html__( 'Step 2:', 'optima-social' ) . ' <input type="number" name="hours2" min="1" max="720" value="' . esc_attr( (string) $firm['hours'][2] ) . '" class="small-text"></label> ' . esc_html__( 'hours', 'optima-social' ) . '<p class="description">' . esc_html__( 'Sets the look-by date and the reminder. A post never approves itself when the time runs out.', 'optima-social' ) . '</p></td></tr>';
+			echo '<tr><th scope="row"><label for="os-second">' . esc_html__( 'Step 2 looks at', 'optima-social' ) . '</label></th><td><select id="os-second" name="second"><option value="all" ' . selected( $firm['second'], 'all', false ) . '>' . esc_html__( 'Every post', 'optima-social' ) . '</option><option value="some" ' . selected( $firm['second'], 'some', false ) . '>' . esc_html__( 'Only posts marked for a second look', 'optima-social' ) . '</option></select><p class="description">' . esc_html__( 'Only matters when someone is on step 2. With the second choice, a post is done after step 1 unless it is marked, here under Posts or by the routine.', 'optima-social' ) . '</p></td></tr>';
 			echo '<tr><th scope="row"><label for="os-floor">' . esc_html__( 'Results line', 'optima-social' ) . '</label></th><td>$ <input type="text" id="os-floor" name="floor" value="' . esc_attr( $firm['floor'] ? number_format( $firm['floor'] ) : '' ) . '" class="regular-text" style="max-width:10em" inputmode="numeric"><p class="description">' . esc_html__( 'A request that names a result under this amount is flagged and never drafted. Leave empty for no line.', 'optima-social' ) . '</p></td></tr>';
 			echo '<tr><th scope="row"><label for="os-recon">' . esc_html__( 'Recon address', 'optima-social' ) . '</label></th><td><input type="url" id="os-recon" name="recon" value="' . esc_attr( $firm['recon'] ) . '" class="regular-text" placeholder="https://"><p class="description">' . esc_html__( 'Shown on the results page as a link to the full numbers. Leave empty where Recon is not on.', 'optima-social' ) . '</p></td></tr>';
 			echo '</tbody></table><p><button type="submit" class="button button-primary">' . esc_html__( 'Save', 'optima-social' ) . '</button></p></form>';
@@ -485,6 +495,7 @@ final class Optima_Social_Admin {
 						'name'  => (string) ( $in['name'] ?? '' ),
 						'ref'   => (string) ( $in['ref'] ?? '' ),
 						'floor' => (string) ( $in['floor'] ?? '' ),
+						'second' => sanitize_key( (string) ( $in['second'] ?? 'all' ) ),
 						'recon' => (string) ( $in['recon'] ?? '' ),
 						'hours' => array( 1 => (int) ( $in['hours1'] ?? 48 ), 2 => (int) ( $in['hours2'] ?? 48 ) ),
 					)
@@ -552,6 +563,12 @@ final class Optima_Social_Admin {
 						list( $subject, $html ) = Optima_Social_Mail::daily( $f, $person, $wait );
 						$done                   = Optima_Social_Mail::deliver( $f, $person, $subject, $html ) ? 'mailed' : 'nomail';
 					}
+				}
+				break;
+			case 'post_second':
+				$post = Optima_Social_Store::post( $id );
+				if ( ! $post || $post['firm'] !== $firm || ! Optima_Social_Store::post_second( $id, ! empty( $in['on'] ) ) ) {
+					$done = 'bad';
 				}
 				break;
 			case 'handled':

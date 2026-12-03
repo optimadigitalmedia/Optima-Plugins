@@ -102,6 +102,8 @@ final class Optima_Social_Sync {
 				'on'    => $firm['on'],
 				'steps' => Optima_Social_Store::order( $firm['id'] ),
 				'floor' => $firm['floor'],
+				// 'all': the second step looks at every post. 'some': only at posts sent with second = true.
+				'second' => $firm['second'],
 			);
 		}
 		return new WP_REST_Response( array( 'now' => time(), 'firms' => $out ), 200 );
@@ -198,6 +200,9 @@ final class Optima_Social_Sync {
 			if ( isset( $in['metrics'] ) ) {
 				$set['metrics'] = $metrics;
 			}
+			if ( array_key_exists( 'second', $in ) ) {
+				$set['second'] = ! empty( $in['second'] ); // Left out, the post keeps the mark it has.
+			}
 			if ( '' === $set['title'] ) {
 				$one          = trim( (string) preg_replace( '/\s+/', ' ', $set['caption'] ) );
 				$set['title'] = strlen( $one ) > 60 ? rtrim( substr( $one, 0, 57 ) ) . '...' : $one;
@@ -235,6 +240,7 @@ final class Optima_Social_Sync {
 				'answers' => $answers,
 				'files'   => self::files( $post['files'] ),
 				'alarm'   => $post['alarm'],
+				'second'  => $post['second'],
 				'changed' => $post['changed'],
 			);
 		}

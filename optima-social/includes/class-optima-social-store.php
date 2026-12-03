@@ -126,6 +126,8 @@ final class Optima_Social_Store {
 				2 => max( 1, (int) ( $m['hours'][2] ?? Optima_Social_Flow::HOURS ) ),
 			),
 			'sample' => ! empty( $m['sample'] ),
+			// 'all': step 2 looks at every post. 'some': only at posts marked for a second look.
+			'second' => 'some' === ( $m['second'] ?? '' ) ? 'some' : 'all',
 		);
 	}
 
@@ -174,6 +176,9 @@ final class Optima_Social_Store {
 		}
 		if ( array_key_exists( 'recon', $in ) ) {
 			$m['recon'] = esc_url_raw( (string) $in['recon'], array( 'https' ) );
+		}
+		if ( array_key_exists( 'second', $in ) ) {
+			$m['second'] = 'some' === $in['second'] ? 'some' : 'all';
 		}
 		if ( array_key_exists( 'floor', $in ) ) {
 			$m['floor'] = max( 0, (int) preg_replace( '/\D+/', '', (string) $in['floor'] ) );
@@ -311,14 +316,39 @@ final class Optima_Social_Store {
 	}
 
 	/** The firm's approval steps that have someone to answer them. */
-	public static function order( int $firm ): array {
+	/**
+	 * The firm's steps. With a post, the steps that post takes: where the firm
+	 * keeps step 2 for some posts, an unmarked post stops after step 1.
+	 *
+	 * @param array|null $post A post record, or only array( 'second' => bool ).
+	 */
+	public static function order( int $firm, ?array $post = null ): array {
 		$steps = array();
 		foreach ( self::people( $firm ) as $person ) {
 			if ( ! $person['off'] ) {
 				$steps[] = $person['step'];
 			}
 		}
-		return Optima_Social_Flow::order( $steps );
+		$order = Optima_Social_Flow::order( $steps );
+		if ( null === $post ) {
+			return $order;
+		}
+		$row = self::firm( $firm );
+		return Optima_Social_Flow::order_for( $order, (bool) $row && 'some' === $row['second'], ! empty( $post['second'] ) );
+	}
+
+	/** Mark a post for a second look, or take the mark off. */
+	public static function post_second( int $id, bool $on ): bool {
+		$post = self::post( $id );
+		$firm = $post ? self::firm( $post['firm'] ) : null;
+		if ( ! $post || ! $firm || 'posted' === $post['state'] || $on === $post['second'] ) {
+			return false;
+		}
+		list( $flow, $lines ) = Optima_Social_Flow::second( $post, $on, time(), self::order( $firm['id'] ), $firm['hours'] );
+		$flow['second']       = $on ? 1 : 0;
+		self::post_set( $id, $flow );
+		self::post_log( $id, $lines );
+		return true;
 	}
 
 	/** After the firm's people change, put every post at a step someone holds. */
@@ -327,12 +357,11 @@ final class Optima_Social_Store {
 		if ( ! $firm ) {
 			return;
 		}
-		$order = self::order( $firm_id );
 		foreach ( self::posts( $firm_id ) as $post ) {
 			if ( ! in_array( $post['state'], array( 'waiting', 'writing' ), true ) ) {
 				continue;
 			}
-			list( $flow, $lines ) = Optima_Social_Flow::reorder( $post, $post['ready'], time(), $order, $firm['hours'] );
+			list( $flow, $lines ) = Optima_Social_Flow::reorder( $post, $post['ready'], time(), self::order( $firm_id, $post ), $firm['hours'] );
 			if ( $flow['state'] !== $post['state'] || $flow['step'] !== $post['step'] ) {
 				self::post_set( $post['id'], $flow );
 				self::post_log( $post['id'], $lines );
@@ -362,6 +391,7 @@ final class Optima_Social_Store {
 				'ready'    => ! empty( $m['ready'] ),
 				'handled'  => ! empty( $m['handled'] ),
 				'alarm'    => ! empty( $m['alarm'] ),
+				'second'   => ! empty( $m['second'] ),
 				'files'    => array_values( (array) ( $m['files'] ?? array() ) ),
 				'changed'  => (int) get_post_meta( $row->ID, '_os_changed', true ),
 			)
@@ -396,7 +426,7 @@ final class Optima_Social_Store {
 			return;
 		}
 		$m    = self::meta( $id );
-		$keys = array( 'state', 'step', 'due', 'answers', 'version', 'hash', 'note', 'ext', 'when', 'channels', 'media', 'art', 'metrics', 'posted', 'request', 'ready', 'handled', 'alarm', 'files' );
+		$keys = array( 'state', 'step', 'due', 'answers', 'version', 'hash', 'note', 'ext', 'when', 'channels', 'media', 'art', 'metrics', 'posted', 'request', 'ready', 'handled', 'alarm', 'second', 'files' );
 		foreach ( $keys as $key ) {
 			if ( array_key_exists( $key, $in ) ) {
 				$m[ $key ] = $in[ $key ];
@@ -442,7 +472,7 @@ final class Optima_Social_Store {
 		if ( ! $post || ! $firm || $post['firm'] !== $person['firm'] ) {
 			return 'gone';
 		}
-		$result = Optima_Social_Flow::answer( $post, $person, $kind, self::text( $note, 2000 ), time(), self::order( $firm['id'] ), $firm['hours'] );
+		$result = Optima_Social_Flow::answer( $post, $person, $kind, self::text( $note, 2000 ), time(), self::order( $firm['id'], $post ), $firm['hours'] );
 		if ( is_string( $result ) ) {
 			return $result;
 		}
@@ -479,7 +509,14 @@ final class Optima_Social_Store {
 		$hash  = Optima_Social_Flow::hash( (string) $in['caption'], array_column( $media, 'sum' ) );
 		$ready = ! empty( $in['ready'] );
 
-		list( $flow, $lines, $event ) = Optima_Social_Flow::incoming( $old, $hash, $ready, ! empty( $in['posted'] ), $now, self::order( $firm['id'] ), $firm['hours'] );
+		// Marked for a second look: what arrived says so, or the post keeps the mark it had.
+		$second = array_key_exists( 'second', $in ) ? ! empty( $in['second'] ) : ( $old ? $old['second'] : false );
+
+		list( $flow, $lines, $event ) = Optima_Social_Flow::incoming( $old, $hash, $ready, ! empty( $in['posted'] ), $now, self::order( $firm['id'], array( 'second' => $second ) ), $firm['hours'] );
+		if ( $old && $second !== $old['second'] && 'posted' !== $flow['state'] ) {
+			list( $flow, $more ) = Optima_Social_Flow::second( $flow, $second, $now, self::order( $firm['id'] ), $firm['hours'] );
+			$lines               = array_merge( $lines, $more );
+		}
 
 		if ( $old ) {
 			$id = $old['id'];
@@ -506,6 +543,7 @@ final class Optima_Social_Store {
 				'media'    => $media,
 				'art'      => (string) ( $in['art'] ?? '' ),
 				'ready'    => $ready ? 1 : 0,
+				'second'   => $second ? 1 : 0,
 			)
 		);
 		if ( isset( $in['metrics'] ) ) {

@@ -106,7 +106,12 @@ final class Optima_Social_View {
 			if ( 'changes' === $post['state'] ) {
 				++$writing; // Back with us for a fix.
 			}
-			$posts[] = self::post( $post, $person, $order );
+			// The steps this post takes. A post that skips this person's step is not theirs to see.
+			$steps = Optima_Social_Store::order( $firm['id'], $post );
+			if ( $order && ! in_array( $person['step'], $steps, true ) && in_array( $person['step'], $order, true ) ) {
+				continue;
+			}
+			$posts[] = self::post( $post, $person, $steps );
 		}
 
 		$requests = array();
