@@ -67,6 +67,11 @@ only its hash.
 A signed-in operator who opens a link sees a **preview**: read-only on a real
 firm, fully working on the sample firm.
 
+**Decided 2026-12-03 (spec decision D2):** a firm gets in with a private link per
+person plus the emailed code on a new device. No shared firm password and no
+sign-in accounts: every answer has to carry one person's name, and a firm never
+has a password to forget. The code stays on for every firm.
+
 ## Operators: Optima → Content → Social
 
 The screen opens on what waits on us, then the firms. A firm's view:
