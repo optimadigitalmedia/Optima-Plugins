@@ -141,8 +141,20 @@ final class Optima_Social_Mail {
 		return '<p style="margin:24px 0"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:' . esc_attr( self::color( 'accent', '#1272C4' ) ) . ';color:' . esc_attr( self::color( 'accent-ink', '#FFFFFF' ) ) . ';font-weight:700;font-size:18px;text-decoration:none;padding:16px 28px;border-radius:12px">' . esc_html( $label ) . '</a></p>';
 	}
 
+	/**
+	 * The official Optima logo at the top of every email (a PNG: most mail
+	 * apps do not show SVG). '' on a white-label site.
+	 */
+	private static function logo(): string {
+		if ( class_exists( 'Optima_Admin_UI' ) && ! Optima_Admin_UI::branded() ) {
+			return '';
+		}
+		$url = (string) apply_filters( 'optima_social_mail_logo', OPTIMA_SOCIAL_URL . 'assets/logo-fullcolor-lightbg@2x.png' );
+		return '' === $url ? '' : '<p style="margin:0 0 20px"><img src="' . esc_url( $url ) . '" alt="Optima Digital" width="127" height="48" style="display:block;border:0;width:127px;height:48px"></p>';
+	}
+
 	private static function wrap( string $body ): string {
 		$ink = self::color( 'ink', '#12163A' );
-		return '<div style="background:' . esc_attr( self::color( 'canvas', '#F4F7FB' ) ) . ';padding:24px 12px"><div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid ' . esc_attr( self::color( 'line', '#DDE4EE' ) ) . ';border-radius:16px;padding:28px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.6;color:' . esc_attr( $ink ) . '">' . $body . '</div></div>';
+		return '<div style="background:' . esc_attr( self::color( 'canvas', '#F4F7FB' ) ) . ';padding:24px 12px"><div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid ' . esc_attr( self::color( 'line', '#DDE4EE' ) ) . ';border-radius:16px;padding:28px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.6;color:' . esc_attr( $ink ) . '">' . self::logo() . $body . '</div></div>';
 	}
 }

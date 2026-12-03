@@ -145,12 +145,27 @@ final class Optima_Social_Page {
 		echo '</head><body>';
 	}
 
-	/** The top band: the site's logo when it has one, and whose page this is. */
+	/**
+	 * The logo in the top band. The official Optima logo file (the ring and
+	 * arrow with the name) ships with the plugin and is never retyped as text.
+	 * A white-label site (OPTIMA_HUB_BRAND false) gets '' and shows its own
+	 * name, or its own image through the optima_social_logo filter.
+	 *
+	 * @return array{0:string,1:string} Image address and its alt text.
+	 */
+	public static function logo(): array {
+		$own = ! class_exists( 'Optima_Admin_UI' ) || Optima_Admin_UI::branded();
+		$url = $own ? OPTIMA_SOCIAL_URL . 'assets/optima-logo-white-text.svg' : '';
+		$alt = $own ? 'Optima Digital' : (string) get_bloginfo( 'name' );
+		return array( (string) apply_filters( 'optima_social_logo', $url ), $alt );
+	}
+
+	/** The top band: the logo, and whose page this is. */
 	private static function band(): void {
-		$logo = (string) apply_filters( 'optima_social_logo', '' );
+		list( $logo, $alt ) = self::logo();
 		echo '<div class="dark"><header class="bar"><div class="wrap">';
 		if ( '' !== $logo ) {
-			echo '<span class="logo"><img src="' . esc_url( $logo ) . '" alt="' . esc_attr( get_bloginfo( 'name' ) ) . '"></span>';
+			echo '<span class="logo"><img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $alt ) . '" width="126" height="40"></span>';
 		} else {
 			echo '<span class="logo name">' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
 		}

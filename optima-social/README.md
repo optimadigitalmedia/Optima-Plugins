@@ -45,9 +45,13 @@ Optima menu under **Content → Social**, for operators only.
 `/social/<private link>` (the first part is a setting). It renders by itself,
 without the theme's header, menu or footer, and dresses from the theme's
 DESIGN.md through the `--optima-*` variables. Because it renders without the
-theme, it loads the DESIGN.md fonts itself (plugin-first rule 8). A theme can
-put its logo in the top band with the `optima_social_logo` filter (an image
-address made for a dark background).
+theme, it loads the DESIGN.md fonts itself (plugin-first rule 8). The top band
+always shows the official Optima logo file (the ring and arrow with the name,
+`assets/optima-logo-white-text.svg`), never the name typed as text, and every
+email opens with the same logo (`assets/logo-fullcolor-lightbg@2x.png`). Both
+files are copies of the design system's own. A white-label site shows its own
+name instead, or its own image through the `optima_social_logo` and
+`optima_social_mail_logo` filters.
 
 One question per screen. Phone: one column. Desktop from 1000px: the post on
 the left and the answer on the right.
