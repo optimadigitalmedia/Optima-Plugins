@@ -34,6 +34,7 @@ final class Optima_Hub_Owns {
 		'forms-guard'   => 'optima-forms-guard',
 		'chat'          => 'optima-chat',
 		'law'           => 'optima-law',
+		'social'        => 'optima-social',
 		'account-privacy' => 'optima-build',
 	);
 

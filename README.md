@@ -9,27 +9,28 @@ a theme never orphans content.
 
 | Plugin | Version |
 |---|---|
-| `optima-accessibility` | 0.1.22.1 |
-| `optima-aeo` | 0.2.14.1 |
-| `optima-analytics` | 0.1.24.1 |
-| `optima-build` | 0.7.11.10 |
-| `optima-cards` | 1.2.1.1 |
-| `optima-chat` | 0.3.7.1 |
-| `optima-contact` | 0.1.11.15 |
-| `optima-core` | 1.15.0.5 |
+| `optima-accessibility` | 0.1.22.2 |
+| `optima-aeo` | 0.2.14.2 |
+| `optima-analytics` | 0.1.24.2 |
+| `optima-build` | 0.7.11.11 |
+| `optima-cards` | 1.2.1.2 |
+| `optima-chat` | 0.3.7.2 |
+| `optima-contact` | 0.1.11.16 |
+| `optima-core` | 1.15.0.6 |
 | `optima-crm` | 0.1.1.6 |
-| `optima-events` | 0.14.3.14 |
-| `optima-forms-guard` | 0.3.7.3 |
-| `optima-hours` | 0.1.16.1 |
-| `optima-law` | 0.4.5.1 |
-| `optima-members` | 0.3.3.14 |
-| `optima-optimize` | 0.9.11.1 |
-| `optima-partners` | 0.1.2.15 |
-| `optima-redirects` | 0.2.2.1 |
-| `optima-results` | 0.1.17.1 |
-| `optima-reviews` | 0.8.1.1 |
-| `optima-sitecheck` | 0.2.13.1 |
-| `optima-team` | 0.4.3.1 |
+| `optima-events` | 0.14.3.15 |
+| `optima-forms-guard` | 0.3.7.4 |
+| `optima-hours` | 0.1.16.2 |
+| `optima-law` | 0.4.5.2 |
+| `optima-members` | 0.3.3.15 |
+| `optima-optimize` | 0.9.11.2 |
+| `optima-partners` | 0.1.2.16 |
+| `optima-redirects` | 0.2.2.2 |
+| `optima-results` | 0.1.17.2 |
+| `optima-reviews` | 0.8.1.2 |
+| `optima-sitecheck` | 0.2.13.2 |
+| `optima-social` | 0.1.0.0 |
+| `optima-team` | 0.4.3.2 |
 
 ## Install
 
