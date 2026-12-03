@@ -64,6 +64,7 @@ on:
           - optima-results
           - optima-reviews
           - optima-sitecheck
+          - optima-social
           - optima-team
 
 permissions:

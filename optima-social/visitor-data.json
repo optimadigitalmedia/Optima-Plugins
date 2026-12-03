@@ -1,0 +1,41 @@
+{
+  "plugin": "optima-social",
+  "items": [
+    {
+      "what": "Name and work email of each person a firm asks us to add",
+      "where": "This site's database, on the firm's record",
+      "kept": "Until the person or the firm is removed on the Social screen",
+      "shared": "No one",
+      "when": "An Optima operator adds the person"
+    },
+    {
+      "what": "Each answer on a post (yes, a change, do not post, undo) with the person's name, the time and the exact version",
+      "where": "This site's database, as the firm's approval record",
+      "kept": "Until the firm is removed. It is the firm's advertising record",
+      "shared": "Optima's scheduled routine reads the answer so the post can be scheduled or fixed",
+      "when": "A person presses an answer on their private page"
+    },
+    {
+      "what": "Requests for a post, questions about a request, and the pictures, PDFs or Word files added to them",
+      "where": "This site's database; files in a private folder under uploads, under random names",
+      "kept": "Files are removed 30 days (the default) after the post goes out; the request text stays with the firm's record",
+      "shared": "Optima's scheduled routine reads them so the request can be worked on",
+      "when": "A person sends a request or a question"
+    },
+    {
+      "what": "A hashed marker for each phone or computer that passed the emailed code, and the time a link was last opened",
+      "where": "This site's database, on the person's record",
+      "kept": "180 days per device, or until a new link is made",
+      "shared": "No one",
+      "when": "A person types the emailed code"
+    }
+  ],
+  "cookies": [
+    {
+      "name": "optima_social_device",
+      "why": "Remembers that this phone or computer passed the emailed code on the private social page, so the person is not asked again. Set only there, never for the public.",
+      "lasts": "180 days"
+    }
+  ],
+  "notes": "Optima Social Center collects nothing from the public. Its pages open only from a private link sent to a named person at a partner firm. They are never indexed or cached and send no referrer. Visitor addresses are used only as short-lived hashed counters that stop a link or a code from being guessed; no address is stored."
+}

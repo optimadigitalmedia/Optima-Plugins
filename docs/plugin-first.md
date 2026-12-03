@@ -130,6 +130,7 @@ This reverses today's rule. Today `catalog.json` uses `not_with_themes` to make 
 | `images` (upload compression, WebP/AVIF delivery, jQuery placement; paused under NitroPack) | optima-optimize |
 | `consent` (consent mode, cookie notice, Global Privacy Control) | optima-analytics |
 | `law` (state disclaimers, approval before publishing, review-due list, form-entry deletion) | optima-law |
+| `social` (the Social Center: one private page per firm to see, approve and ask for social posts, with the approval record; on the agency's hub site only, never on a client site) | optima-social |
 | `attribution` (form attribution to Recon) | outside this suite: the GF Attribution plugin, listed in each site's `approved_plugins` (rule 51) |
 | `account-privacy` | optima-build (on every site: author pages, the public users list and the users sitemap closed to visitors) |
 

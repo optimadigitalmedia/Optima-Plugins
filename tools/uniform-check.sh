@@ -54,7 +54,7 @@ check_plugins() {
     if [ "$hex" -eq 0 ]; then ok "$slug: visitor CSS uses only --optima-* variables"; else bad "$slug: $hex hard-coded colors in visitor CSS (use --optima-* variables)"; fi
     local fl
     # Allowed: pages that render without the theme (rule 8 exception) load the DESIGN.md fonts themselves.
-    fl=$(grep -rlE "fonts\.googleapis|fonts\.gstatic" "$dir" --include=*.php 2>/dev/null | grep -v -E "optima-reviews/includes/class-optima-reviews-brand\.php" || true)
+    fl=$(grep -rlE "fonts\.googleapis|fonts\.gstatic" "$dir" --include=*.php 2>/dev/null | grep -v -E "optima-reviews/includes/class-optima-reviews-brand\.php|optima-social/includes/class-optima-social-page\.php" || true)
     [ -z "$fl" ] && ok "$slug: loads no fonts" || bad "$slug: loads fonts in $fl"
   done
 }

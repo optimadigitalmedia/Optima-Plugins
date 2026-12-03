@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11.16 (2026-12-03)
+
+- Optima admin kit 1.9.1.0: the Social Center screen (Optima Social, on the hub site only) is filed in the menu under Content.
+
 ## 0.1.11.15 (2026-12-02)
 
 - Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".

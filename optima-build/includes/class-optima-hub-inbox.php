@@ -260,6 +260,11 @@ final class Optima_Hub_Inbox {
 			$kinds = array_merge( $kinds, Optima_Law_Inbox::kinds() );
 		}
 
+		// The Social Center (hub site only): what is waiting on Optima.
+		if ( class_exists( 'Optima_Social_Inbox' ) ) {
+			$kinds = array_merge( $kinds, Optima_Social_Inbox::kinds() );
+		}
+
 		// Forms the nightly test found not sending, two nights or more in a row.
 		if ( class_exists( 'Optima_Hub_Form_Test' ) ) {
 			$failing = Optima_Hub_Form_Test::failing();

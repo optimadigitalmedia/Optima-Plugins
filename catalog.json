@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-20",
+  "updated": "2026-12-03",
   "about": "The feature list the Site Build hub (optima-build) shows on every site. Fetched from this repo's version-list branch for the site's release channel (catalog-test.json on test, catalog.json on stable), so a catalog change passes the test site first; optima-build/catalog.json is the offline copy. Keep the two identical. Tiers: core, growth, portfolio, addon. client_specific features only appear on sites that already have them installed. not_with_themes lists theme folders that already do the job; the hub will not turn the feature on there. jobs lists what each feature owns under the plugin-first rule (docs/plugin-first.md): when the feature is on, optima_owns( job ) is true and the theme skips its own version. not_with_themes stays until each listed theme is converted to plugin-first.",
   "features": [
     {
@@ -217,6 +217,18 @@
       "tier": "addon",
       "law": false,
       "requires": []
+    },
+    {
+      "slug": "optima-social",
+      "name": "Social Center",
+      "summary": "One private page per firm for its social posts: see what is going out and when, say yes or ask for a change, ask for a post, and see how last month's posts did. Runs on the agency's own hub site only, with a record of every answer.",
+      "tier": "addon",
+      "law": false,
+      "requires": [],
+      "client_specific": true,
+      "jobs": [
+        "social"
+      ]
     }
   ]
 }

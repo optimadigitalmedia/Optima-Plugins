@@ -47,7 +47,7 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 
 	final class Optima_Admin_UI {
 
-		const VERSION = '1.9.0.0';
+		const VERSION = '1.9.1.0';
 
 		/** Show the Optima mark and sign-off. */
 		public static function branded(): bool {
@@ -284,6 +284,7 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				'optima-law-disclaimers',
 				'optima-law-approvals',
 				'optima-law-reviews',
+				'optima-social',
 			),
 			'search'   => array( 'optima&tab=seo', 'optima-ai-search', 'optima-analytics', 'optima-accessibility', 'optima&tab=protect', 'optima-forms-guard' ),
 			'health'   => array( 'site-build-features&tab=health', 'site-build&tab=health', 'optima&tab=dashboard', 'site-build-robots' ),

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.11.11 (2026-12-03)
+
+- Optima admin kit 1.9.1.0: the Social Center screen (Optima Social, on the hub site only) is filed in the menu under Content.
+- Optima Social is in the job table (`social`), so `optima_owns( 'social' )` is true on the site that runs the Social Center.
+- Inbox: on that site, a Social line lists what is waiting on Optima (a post that went out without a yes, a new request, a question, a change asked for), newest need first.
+- The feature list has Social Center as an add-on that only shows on a site that already has it.
+
 ## 0.7.11.10 (2026-12-02)
 
 Brought in from upstream Build 0.13.0 and 0.14.0 (the Updates screen), with Optima's words and look:
