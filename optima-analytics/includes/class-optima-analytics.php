@@ -15,6 +15,12 @@
  * notice with a "No thanks" button; "opt-in" waits for a yes. A visitor's
  * browser sending Global Privacy Control counts as "no" either way. Ad signals
  * stay denied unless the site turns them on (only sites running paid ads).
+ * Ad personalization (remarketing) is always off: the notice promises visits are
+ * never used for ads, and ad signals are for measuring ads only. Consent mode
+ * denies it and allow_ad_personalization_signals is set to false here, before
+ * Tag Manager loads. A setting inside the container is too late: the Google
+ * tag's first request on each page goes out before a container tag's gtag()
+ * call is processed.
  *
  * Clicks: any link with data-optima-track="event_name" (and optionally
  * data-optima-label and data-optima-location) is reported, any element with
@@ -208,8 +214,8 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);
 window.optimaConsentConfig=<?php echo wp_json_encode( $cfg ); ?>;
 (function(c){var m=document.cookie.match(new RegExp('(?:^|; )'+c.cookie+'=(granted|denied)'));var gpc=navigator.globalPrivacyControl===true;
 var a=m?m[1]:((c.mode==='optin'||gpc)?'denied':'granted');var ad=c.ads?a:'denied';
-gtag('consent','default',{analytics_storage:a,ad_storage:ad,ad_user_data:ad,ad_personalization:ad,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});
-gtag('set','ads_data_redaction',ad==='denied');})(window.optimaConsentConfig);
+gtag('consent','default',{analytics_storage:a,ad_storage:ad,ad_user_data:ad,ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});
+gtag('set','ads_data_redaction',ad==='denied');gtag('set','allow_ad_personalization_signals',false);})(window.optimaConsentConfig);
 </script>
 		<?php
 		if ( 'gtm' === self::tag() ) {
@@ -302,7 +308,7 @@ function has(){return new RegExp('(?:^|; )'+c.cookie+'=(granted|denied)').test(d
 /* Focus moves into the notice only when the visitor opens it (Privacy choices), never on page load (WCAG 2.2), and goes back to the link that opened it. */
 var opener=null;function hide(){if(!box)return;var back=box.contains(document.activeElement)?opener:null;box.hidden=true;opener=null;if(back&&back.focus)back.focus({preventScroll:true});}
 function set(v){document.cookie=c.cookie+'='+v+'; Max-Age=15552000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
-var ad=c.ads?v:'denied';gtag('consent','update',{analytics_storage:v,ad_storage:ad,ad_user_data:ad,ad_personalization:ad});
+var ad=c.ads?v:'denied';gtag('consent','update',{analytics_storage:v,ad_storage:ad,ad_user_data:ad,ad_personalization:'denied'});
 window.dataLayer.push({event:'optima_consent_update',consent:v});hide();}
 function show(from){if(box){opener=from||null;box.hidden=false;var b=box.querySelector('.optima-consent-yes');if(b)b.focus({preventScroll:true});}}
 if(box){box.addEventListener('click',function(e){var b=e.target.closest('[data-optima-consent]');if(b)set(b.getAttribute('data-optima-consent'));});
