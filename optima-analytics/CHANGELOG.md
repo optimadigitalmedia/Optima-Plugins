@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.24.2 (2026-12-07)
+
+- Ad personalization (remarketing) is always off. Consent mode now denies ad_personalization in the default and in the cookie notice's answer, and the consent script sets allow_ad_personalization_signals to false before Tag Manager loads. Ad measurement is unchanged: ad_storage and ad_user_data still follow the site's ad setting and the visitor's choice. Before this, a site with ad signals on granted personalization, so a Google Ads tag in the container added visitors to remarketing lists, against the notice ("never use it for ads"). A setting inside the container cannot fix it: the Google tag's first request on each page goes out before a container tag's gtag() call is processed (checked on a live site, 2026-12-07).
+
 ## 0.1.24.1 (2026-12-02)
 
 - Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".

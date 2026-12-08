@@ -52,5 +52,5 @@
       "lasts": "Set by Google"
     }
   ],
-  "notes": "Google's analytics cookies are only set when counting is allowed, and ad cookies stay off unless the site turns on ad signals in Analytics settings and the visitor allows counting. Nothing loads on staging or local copies of the site. Anything else the Tag Manager container sends is set inside the container by whoever manages it, so check it too."
+  "notes": "Google's analytics cookies are only set when counting is allowed, and ad cookies stay off unless the site turns on ad signals in Analytics settings and the visitor allows counting. Google is always told not to use visits for ad personalization or remarketing. Nothing loads on staging or local copies of the site. Anything else the Tag Manager container sends is set inside the container by whoever manages it, so check it too."
 }
