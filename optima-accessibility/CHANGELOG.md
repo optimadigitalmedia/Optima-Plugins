@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.23.0 (2026-12-09)
+
+- Accessibility sits under Site health. The rarely changed statement fields and the footer link options are folded under More settings; the footer options open by themselves after a save there.
+- Optima admin kit 1.11.0.0 (Joy, 2026-12-09): each group's screens open with one line on what is in that group; Spam protection and Accessibility sit under Site health, Privacy and terms under Content, Change log and the law approvals in the Inbox; Events sit under Content and Members and Partners under People, with their own small row of screens; Optima tools opens on Updates, with its screens under Keep it updated, Set up and Data; a calmer look (white cards on the light canvas, fewer borders, status as a colored dot and a word).
+
 ## 0.1.22.1 (2026-12-02)
 
 - Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".

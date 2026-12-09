@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.15.1.0 (2026-12-09)
+
+- **Optima login screen** (Joy, 2026-12-09): the official logo on navy with an azure button. A white-label site (OPTIMA_HUB_BRAND false) keeps the plain WordPress login, and sites with Optima Members keep the members login look. No other stock WordPress screen changes.
+- Moved: Spam protection to Site health, Privacy and terms to Content, Change log to the Inbox. Without Optima Build, Search health is now Site health.
+- Renamed: Approved copy is Page copy; Search listing is How Google describes the business.
+- Optima admin kit 1.11.0.0 (Joy, 2026-12-09): each group's screens open with one line on what is in that group; Spam protection and Accessibility sit under Site health, Privacy and terms under Content, Change log and the law approvals in the Inbox; Events sit under Content and Members and Partners under People, with their own small row of screens; Optima tools opens on Updates, with its screens under Keep it updated, Set up and Data; a calmer look (white cards on the light canvas, fewer borders, status as a colored dot and a word).
+
 ## 1.15.0.7 (2026-12-09)
 
 - Fix: an office with no "Phones answered" hours no longer stops the page with a critical error. The office card skipped the check and read an empty value as a list of hours; it now prints no hour lines instead. Found on the FHLG dev homepage.

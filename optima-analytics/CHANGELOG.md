@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.24.3 (2026-12-09)
+
+- Optima admin kit 1.11.0.0 (Joy, 2026-12-09): each group's screens open with one line on what is in that group; Spam protection and Accessibility sit under Site health, Privacy and terms under Content, Change log and the law approvals in the Inbox; Events sit under Content and Members and Partners under People, with their own small row of screens; Optima tools opens on Updates, with its screens under Keep it updated, Set up and Data; a calmer look (white cards on the light canvas, fewer borders, status as a colored dot and a word).
+
 ## 0.1.24.2 (2026-12-07)
 
 - Ad personalization (remarketing) is always off. Consent mode now denies ad_personalization in the default and in the cookie notice's answer, and the consent script sets allow_ad_personalization_signals to false before Tag Manager loads. Ad measurement is unchanged: ad_storage and ad_user_data still follow the site's ad setting and the visitor's choice. Before this, a site with ad signals on granted personalization, so a Google Ads tag in the container added visitors to remarketing lists, against the notice ("never use it for ads"). A setting inside the container cannot fix it: the Google tag's first request on each page goes out before a container tag's gtag() call is processed (checked on a live site, 2026-12-07).

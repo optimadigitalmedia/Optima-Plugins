@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.12.0 (2026-12-09)
+
+- **Overview, simpler** (Joy, 2026-12-09, rules 46 and 49): one Do this next card (the same first step as Updates, then the Inbox, then the first open setup item, else "All good, nothing to do."), one status sentence with a big Updates button, a Finish setting up checklist (business details, dashboards, theme key, email, site lock) that hides once done, only the linked dashboards with one line for the rest, and Find a setting: every screen by group, with a search box.
+- Removed from Overview: the queue lists and the row of site facts (the Inbox and Updates carry them).
+- **Inbox, one count** for everything in its tabs: requests, approvals, new reviews, chat questions, profiles waiting, and site edits from the Change log.
+- **Optima tools**: Updates is the first screen; Site setup and Content updates always show for operators.
+- Renamed so the title matches the tab: Page copy, Get test versions, Refill blank fields from setup file, Save site edits to the repo, AI reading guide (llms.txt), Pages that answer questions, How Google describes the business, Copy report.
+- Optima admin kit 1.11.0.0 (Joy, 2026-12-09): each group's screens open with one line on what is in that group; Spam protection and Accessibility sit under Site health, Privacy and terms under Content, Change log and the law approvals in the Inbox; Events sit under Content and Members and Partners under People, with their own small row of screens; Optima tools opens on Updates, with its screens under Keep it updated, Set up and Data; a calmer look (white cards on the light canvas, fewer borders, status as a colored dot and a word).
+
 ## 0.7.11.11 (2026-12-09)
 
 - Optima tools, Updates has an Update all button when two or more Optima plugins are waiting: in the status line on top and above the Plugins list. It updates every waiting plugin in one pass, Optima Core first, the other features next, Optima Build itself last, keeps active plugins active, logs each one in Recent changes and comes back to Updates with one line naming what updated and what did not. (Joy asked for it, 2026-12-09.)
