@@ -62,8 +62,8 @@ check_plugins() {
 # Every Optima admin screen sits in one of the eight groups of the Optima menu
 # (plugin-first rules 9 and 44; dashboard release 1). Reads each add_submenu_page()
 # address from the plugins and checks it against Optima_Admin_UI::SCREENS in the
-# shared admin kit. Screens in a plugin's own top-level menu (Events, Members,
-# Partners) are not in the Optima menu and are skipped.
+# shared admin kit. Events, Members and Partners fold under the Optima menu
+# (Joy, 2026-12-09), so their screens are checked like every other.
 check_screens() {
   local root="${1:-.}"
   local kit="$root/tools/admin-kit/class-optima-admin-ui.php"
@@ -188,7 +188,7 @@ seen = {}
 for path, src in sorted(files.items()):
     for m in re.finditer(r"\badd_submenu_page\s*\(", src):
         args = call_args(src, m.end() - 1)
-        if len(args) < 5 or "SLUG" in args[0]:
+        if len(args) < 5:
             continue
         for slug in resolve(args[4], path, m.start()):
             seen.setdefault(slug, os.path.relpath(path, root))

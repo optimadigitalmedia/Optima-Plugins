@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap");
-/* Optima admin kit: one look for every Optima screen in the WordPress
+/* Optima admin kit 1.11.0.0: one look for every Optima screen in the WordPress
    dashboard (Site Build hub, AI search, Reviews, Cards, Core, Optimize, and
    the theme's Build screens). Every plugin ships an identical copy, loaded
    once under the handle "optima-admin"; tools/admin-kit holds the source and
@@ -645,3 +645,76 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
 	.sh .sh-top.is-optima { padding: 10px 12px; }
 	.sh .sh-top.is-optima .sh-brand { width: 82px; height: 26px; }
 }
+
+/* ---- Calm (kit 1.11.0.0; Sean's wish via Joy, 2026-12-09) -------------------
+   Very simple and clean: white cards on the light canvas with no outline, more
+   room between them, status as a small dot beside plain words instead of a
+   coloured pill. Optima tokens only: azure for "needs you", green for done,
+   red only for a real failure, navy text. Only Optima's own screens wear this;
+   WordPress's own screens (Posts, Pages, Media, Plugins) are left as they are. */
+.sh { --sh-canvas: #F4F7FB; --sh-done: #2BA24B; --sh-alert: #B32419; }
+html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, body:has(.wrap.sh) #wpfooter { background: #F4F7FB; }
+.sh .sh-box, .sh .sh-card, .sh > form > .form-table, .sh > .form-table, .sh .sh-sections .form-table, .sh .widefat { border-color: transparent; box-shadow: 0 1px 2px rgba(27, 33, 80, .04), 0 6px 20px rgba(27, 33, 80, .05); }
+.sh .sh-box { padding: 24px 26px; margin-top: 20px; }
+.sh .sh-grid { gap: 18px; margin-top: 20px; }
+.sh .sh-card:hover { transform: none; }
+.sh .sh-pill, .sh .sh-pill.is-on, .sh .sh-pill.is-done, .sh .sh-pill.is-progress, .sh .sh-pill.is-received, .sh .sh-pill.is-needs, .sh .sh-pill.is-bad { background: transparent; padding: 0; color: var(--sh-text-2); }
+.sh .sh-pill::before { width: 8px; height: 8px; background: var(--sh-accent); }
+.sh .sh-pill.is-on::before, .sh .sh-pill.is-done::before { background: var(--sh-done); }
+.sh .sh-pill.is-bad::before { background: var(--sh-alert); }
+.sh .sh-pill.is-bad { color: var(--sh-alert); }
+.sh .sh-dot { background: var(--sh-done); }
+.sh .sh-check.is-warn .sh-dot, .sh .is-warn > .sh-dot, .sh .is-needs .sh-dot { background: var(--sh-accent); }
+.sh .sh-check.is-bad .sh-dot, .sh .is-bad > .sh-dot { background: var(--sh-alert); }
+.sh .sh-tag.is-held { background: var(--sh-glow); color: var(--sh-accent-text); }
+
+/* Each group's one-line hint, under the lede (plugin-first rule 49). */
+.sh .sh-group-hint { margin: 4px 0 0; max-width: 72ch; font-size: 13px; color: var(--sh-text-3); }
+.sh .sh-group-hint strong { color: var(--sh-text-2); font-weight: 600; }
+
+/* A feature's own screens (Events, Members, Partners): a second, smaller row. */
+.sh .sh-nav-family { margin-top: 0; }
+.sh .sh-nav-family .sh-nav-sub { height: 40px; gap: 22px; margin-top: 6px; border-bottom: 0; }
+.sh .sh-nav-family .sh-nav-sub a { padding: 8px 0 9px; font-family: var(--sh-body); font-size: 13px; font-weight: 500; }
+.sh .sh-nav-family .sh-nav-sub a.is-active { font-weight: 600; }
+
+/* Optima tools' list: small headings over each part (Keep it updated, Set up, Data). */
+.sh .sh-side .sh-side-head { margin: 14px 0 2px 14px; font-family: var(--sh-mono); font-size: 10px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--sh-text-3); }
+.sh .sh-side .sh-eyebrow + .sh-side-head { margin-top: 0; }
+@media (max-width: 960px) { .sh .sh-side .sh-side-head { display: none; } }
+
+/* Overview: Do this next, the one sentence with the Updates button, the setup checklist, Find a setting. */
+.sh .sh-next { padding: 26px 28px; }
+.sh .sh-next .sh-label { margin-bottom: 12px; color: var(--sh-accent-text); }
+.sh .sh-next-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.sh .sh-next-mark { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--sh-accent); }
+.sh .sh-next.is-good .sh-next-mark { background: var(--sh-done); }
+.sh .sh-next.is-bad .sh-next-mark { background: var(--sh-alert); }
+.sh .sh-next-text { flex: 1 1 320px; min-width: 0; }
+.sh .sh-next-text h2 { margin: 0; font-family: var(--sh-display); font-size: 22px; font-weight: 700; line-height: 1.25; color: var(--sh-navy); }
+.sh .sh-next-text p { margin: 4px 0 0; font-size: 15px; color: var(--sh-text-2); }
+.sh .button.button-hero { min-height: 48px; padding: 10px 24px; font-size: 15px; font-weight: 600; line-height: 1.6; }
+.sh .sh-glance-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
+.sh .sh-glance-say { flex: 1 1 320px; min-width: 0; }
+.sh .sh-glance-say .sh-value { margin: 0; font-size: 16px; color: var(--sh-navy); }
+.sh .sh-updates-button .sh-count { margin-left: 8px; padding: 1px 8px; border-radius: 980px; background: var(--sh-glow); font-size: 13px; }
+.sh .sh-checklist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 2px; }
+.sh .sh-checklist li { display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0; }
+.sh .sh-check-mark { flex: none; position: relative; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--sh-border-strong); }
+.sh .sh-checklist li.is-done .sh-check-mark { border-color: var(--sh-done); background: var(--sh-done); }
+.sh .sh-checklist li.is-done .sh-check-mark::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sh .sh-checklist li.is-done .sh-check-text { color: var(--sh-text-3); }
+.sh .sh-check-text { flex: 1; color: var(--sh-navy); font-size: 15px; }
+.sh .sh-checklist a { font-weight: 600; text-decoration: none; }
+.sh .sh-unlinked { margin-top: 12px; }
+.sh .sh-unlinked a { margin: 0 6px; font-weight: 600; text-decoration: none; }
+.sh .sh-dir-q { width: 100%; max-width: 520px; min-height: 44px; margin-top: 14px; font-size: 15px; }
+.sh .sh-dir-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 22px 28px; margin-top: 20px; }
+.sh .sh-dir-group h3 { margin: 0; font-family: var(--sh-display); font-size: 15px; font-weight: 700; color: var(--sh-navy); }
+.sh .sh-dir-group .sh-note { margin: 2px 0 8px; }
+.sh .sh-dir-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sh .sh-dir-group li { margin: 0; }
+.sh .sh-dir-group a { text-decoration: none; font-weight: 500; }
+.sh .sh-dir-group a:hover { text-decoration: underline; }
+.sh .sh-dir-group[hidden], .sh .sh-dir-group li[hidden], .sh .sh-dir-none[hidden] { display: none; }
+@media (max-width: 782px) { .sh .sh-next-text h2 { font-size: 19px; } .sh .button.button-hero { width: 100%; text-align: center; } }
