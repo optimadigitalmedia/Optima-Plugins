@@ -3,7 +3,7 @@
  * Plugin Name:       Optima Core
  * Plugin URI:        https://optimadigitalmedia.com
  * Description:       The Optima engine for a client site: business identity, content model (post types, fields, Block Bindings), the JSON-LD schema graph, and the in-house SEO head tags and sitemap tuning. One plugin, one Optima dashboard. The Yoast replacement, built to survive any future redesign.
- * Version:           1.15.0.7
+ * Version:           1.15.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            Optima Digital
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPTIMA_CORE_VERSION', '1.15.0.7' );
+define( 'OPTIMA_CORE_VERSION', '1.15.1.0' );
 define( 'OPTIMA_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OPTIMA_CORE_FILE', __FILE__ );
 
@@ -67,6 +67,8 @@ Optima_Core_Protection::init();
 /* Failed logins: 5 in 15 minutes lock that address or username out for 15 minutes (switch login_limit). */
 require_once OPTIMA_CORE_DIR . 'includes/login-limit.php';
 Optima_Core_Login_Limit::init();
+/* The login screen wears the Optima look (logo on navy); white-label sites and Optima Members keep their own. */
+require_once OPTIMA_CORE_DIR . 'includes/login-screen.php';
 /* Staging copies email only operators and the admin email, and call no outside services. */
 require_once OPTIMA_CORE_DIR . 'includes/staging-guard.php';
 Optima_Core_Staging::init();
