@@ -152,7 +152,10 @@ final class Optima_Hub_Design {
 		foreach ( self::vars() as $name => $value ) {
 			$css .= $name . ':' . $value . ';';
 		}
-		echo '<style id="optima-tokens">:root{' . esc_html( $css ) . '}</style>' . "\n"; // Values are sanitized above.
+		// Every value is sanitized in vars() (hex colors, letters-only font names, whole
+		// numbers). esc_html() would turn the font names' quotes into &#039;, which CSS
+		// does not decode inside <style>, so browsers dropped the font (0.7.11.12).
+		echo '<style id="optima-tokens">:root{' . str_replace( array( '<', '>' ), '', $css ) . '}</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitized in vars().
 	}
 
 	public static function menu(): void {
