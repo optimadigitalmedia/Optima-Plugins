@@ -3,7 +3,7 @@
  * Content -> Pages and posts: every page and post with its dates, newest
  * change first (plugin-first section 4a: Content holds pages and posts with
  * dates). Read-only: each row opens WordPress's own editor. Words still come
- * from the site repo through Approved copy (rule 31); this is where to see
+ * from the site repo through Page copy (rule 31); this is where to see
  * what is on the site and how fresh it is.
  *
  * @package Optima_Build
@@ -50,7 +50,7 @@ final class Optima_Hub_Pages {
 			'page' => (int) ( wp_count_posts( 'page' )->publish ?? 0 ),
 			'post' => (int) ( wp_count_posts( 'post' )->publish ?? 0 ),
 		);
-		Optima_Admin_UI::open( __( 'Pages and posts', 'optima-build' ), __( 'Every page and post on the site with its dates, the newest change first. New words come from the site repo through Approved copy.', 'optima-build' ) );
+		Optima_Admin_UI::open( __( 'Pages and posts', 'optima-build' ), __( 'Every page and post on the site with its dates, the newest change first. New words come from the site repo through Page copy.', 'optima-build' ) );
 		echo '<section class="sh-box">';
 		/* translators: 1: published pages, 2: published posts */
 		echo '<p class="sh-value" style="margin:0 0 12px">' . esc_html( sprintf( __( '%1$d pages and %2$d posts published.', 'optima-build' ), $counts['page'], $counts['post'] ) ) . '</p>';

@@ -171,7 +171,7 @@ final class Optima_Hub_Update_Report {
 			);
 		}
 
-		// 4. Page copy (Optima Core's Approved copy).
+		// 4. Page copy (Optima Core's Page copy).
 		$copy = $f['copy'];
 		if ( ! $copy['used'] ) {
 			$line = '' !== $copy['note'] ? self::plain( $copy['note'] ) : __( 'no approved copy on this site yet', 'optima-build' );
@@ -187,10 +187,10 @@ final class Optima_Hub_Update_Report {
 		$needs  = $copy['used'] && ( $copy['waiting'] || $copy['problems'] );
 		$out[4] = array( 'title' => __( 'Page copy', 'optima-build' ), 'line' => $line, 'needs' => $needs, 'mark' => ! $copy['used'] ? 'off' : ( $needs ? 'warn' : 'good' ) );
 
-		// 5. Bring changes back: words edited in WordPress go back to the site repo (rule 31).
+		// 5. Save site edits to the repo: words edited in WordPress go back to the site repo (rule 31).
 		$n      = $f['changes'];
 		$out[5] = array(
-			'title' => __( 'Bring changes back', 'optima-build' ),
+			'title' => __( 'Save site edits to the repo', 'optima-build' ),
 			/* translators: %d: pages and posts */
 			'line'  => ! $copy['used'] ? __( 'not used here', 'optima-build' ) : ( $n ? sprintf( _n( '%d edited in WordPress', '%d edited in WordPress', $n, 'optima-build' ), $n ) : __( 'nothing waiting', 'optima-build' ) ),
 			'needs' => $copy['used'] && $n > 0,
@@ -258,7 +258,7 @@ final class Optima_Hub_Update_Report {
 				'state'  => 'warn',
 				/* translators: %d: pages and posts */
 				'head'   => sprintf( _n( '%d page edited in WordPress.', '%d pages edited in WordPress.', $f['changes'], 'optima-build' ), $f['changes'] ),
-				'detail' => __( 'Bring the words back to the site repo in step 5.', 'optima-build' ),
+				'detail' => __( 'Save the edits to the site repo in step 5.', 'optima-build' ),
 				'go'     => 'changes',
 			);
 		}
@@ -297,7 +297,7 @@ final class Optima_Hub_Update_Report {
 	 *     @type bool   $offline  True when GitHub could not be reached.
 	 *     @type array  $plugins  Rows: slug, name, installed, available, on, status.
 	 *     @type string $copy     Page copy state, one line.
-	 *     @type string $changes  Bring changes back state, one line.
+	 *     @type string $changes  Save site edits to the repo state, one line.
 	 *     @type array  $checks   From counts().
 	 *     @type string $health   The Site health report text, word for word.
 	 * }
@@ -352,7 +352,7 @@ final class Optima_Hub_Update_Report {
 		$lines[] = (string) ( $d['copy'] ?? '' );
 
 		$lines[] = '';
-		$lines[] = '5. BRING CHANGES BACK';
+		$lines[] = '5. SAVE SITE EDITS TO THE REPO';
 		$lines[] = (string) ( $d['changes'] ?? '' );
 
 		$lines[] = '';
@@ -362,7 +362,7 @@ final class Optima_Hub_Update_Report {
 		// Everything above is ours, so it never carries an address or a key.
 		$text = self::scrub( implode( "\n", $lines ) );
 
-		// The Site health copy, unchanged, so it reads the same as Copy for Claude there.
+		// The Site health copy, unchanged, so it reads the same as Copy report there.
 		$health = trim( (string) ( $d['health'] ?? '' ) );
 		if ( '' !== $health ) {
 			$text .= "\n\nSITE HEALTH\n" . $health;

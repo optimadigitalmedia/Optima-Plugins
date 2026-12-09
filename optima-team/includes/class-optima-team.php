@@ -439,7 +439,7 @@ final class Optima_Team {
 	public static function look_reasons( array $p, bool $photo, string $status, bool $alt = true, bool $pending = false ): array {
 		$out = array();
 		if ( $pending ) {
-			$out['pending'] = __( 'Sent their details, waiting for your OK', 'optima-team' );
+			$out['pending'] = __( 'Profile waiting for an OK', 'optima-team' );
 		}
 		if ( ! $photo ) {
 			$out['photo'] = __( 'No photo', 'optima-team' );

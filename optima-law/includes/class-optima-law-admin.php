@@ -25,8 +25,8 @@ final class Optima_Law_Admin {
 	/** Each Law screen and the Optima menu item it files under (plugin-first rules 10 and 53). */
 	const GROUPS = array(
 		'optima-law-disclaimers' => 'content',
-		'optima-law-approvals'   => 'content',
-		'optima-law-reviews'     => 'content',
+		'optima-law-approvals'   => 'inbox',
+		'optima-law-reviews'     => 'inbox',
 		'optima-law-entries'     => 'build',
 	);
 

@@ -215,7 +215,7 @@ final class Optima_Sync {
 			$path = isset( $o['key'] ) ? self::path( (string) $o['key'] ) : '';
 			$ok   = '' === $path ? in_array( $name, self::ALLOWED_OPTIONS, true ) : in_array( $name, self::option_keys(), true );
 			if ( ! $ok || ( isset( $o['key'] ) && '' === $path ) ) {
-				$errors[] = 'Option "' . $name . ( isset( $o['key'] ) ? '.' . $o['key'] : '' ) . '" is not one Approved copy may set.';
+				$errors[] = 'Option "' . $name . ( isset( $o['key'] ) ? '.' . $o['key'] : '' ) . '" is not one Page copy may set.';
 				continue;
 			}
 			$items[] = array( 'kind' => 'option', 'option' => $name, 'key' => $path, 'value' => $o['value'] ?? null, 'source' => $o['source'] ?? null, 'previous' => $o['previous'] ?? array() );
@@ -224,7 +224,7 @@ final class Optima_Sync {
 			$email = sanitize_email( (string) ( $u['email'] ?? '' ) );
 			$field = (string) ( $u['field'] ?? 'description' );
 			if ( ! is_email( $email ) || ! in_array( $field, self::ALLOWED_USER_FIELDS, true ) ) {
-				$errors[] = 'User entry "' . ( $u['email'] ?? '' ) . '" needs an email and a field Approved copy may set (description).';
+				$errors[] = 'User entry "' . ( $u['email'] ?? '' ) . '" needs an email and a field Page copy may set (description).';
 				continue;
 			}
 			$items[] = array( 'kind' => 'user', 'email' => strtolower( $email ), 'field' => $field, 'value' => $u['value'] ?? null, 'source' => $u['source'] ?? null, 'previous' => $u['previous'] ?? array() );
@@ -822,7 +822,7 @@ final class Optima_Sync {
 					$journal['state'] = 'failed';
 					self::save_journal( $journal );
 					self::summary( true );
-					return new WP_Error( 'write', 'Sync stopped at ' . self::label( $row ) . ', because it changed while syncing. Undo the last sync from the Approved copy screen, then review again.' );
+					return new WP_Error( 'write', 'Sync stopped at ' . self::label( $row ) . ', because it changed while syncing. Undo the last sync from the Page copy screen, then review again.' );
 				}
 				$bases[ $row['id'] ] = array( 't' => $row['t'], 'd' => $row['t'] );
 				++$written;

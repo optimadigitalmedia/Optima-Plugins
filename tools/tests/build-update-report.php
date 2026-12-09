@@ -60,7 +60,7 @@ $parts = array(
 	'Theme key: saved',
 	'4. PAGE COPY',
 	'2 waiting to apply.',
-	'5. BRING CHANGES BACK',
+	'5. SAVE SITE EDITS TO THE REPO',
 	'3 edited in WordPress.',
 	'6. CHECK THE SITE',
 	'2 ok, 1 look, 1 fix. Fix: Secure connection (HTTPS).',
@@ -129,7 +129,7 @@ $calm    = array(
 );
 $steps = $R::steps( $calm );
 ok( array( 1, 2, 3, 4, 5, 6 ) === array_keys( $steps ), 'six steps, numbered 1 to 6' );
-ok( array( 'Check for new versions', 'Plugins', 'Theme', 'Page copy', 'Bring changes back', 'Check the site' ) === array_column( $steps, 'title' ), 'the steps are named as upstream: Check for new versions, Plugins, Theme, Page copy, Bring changes back, Check the site' );
+ok( array( 'Check for new versions', 'Plugins', 'Theme', 'Page copy', 'Save site edits to the repo', 'Check the site' ) === array_column( $steps, 'title' ), 'the steps read plainly (Joy, 2026-12-09): Check for new versions, Plugins, Theme, Page copy, Save site edits to the repo, Check the site' );
 $want = array(
 	1 => 'checked 3 hours ago',
 	2 => '5 up to date',

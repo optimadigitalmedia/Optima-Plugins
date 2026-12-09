@@ -50,13 +50,13 @@ final class Optima_Reviews_Inbox {
 	public static function menu(): void {
 		$count = self::counts()['all'];
 		$build = Optima_Reviews_Menu::build();
-		$label = '' !== $build ? __( 'Review inbox', 'optima-reviews' ) : __( 'Inbox', 'optima-reviews' );
+		$label = '' !== $build ? __( 'New reviews', 'optima-reviews' ) : __( 'Inbox', 'optima-reviews' );
 		if ( $count ) {
 			$label .= ' <span class="awaiting-mod"><span class="pending-count">' . (int) $count . '</span></span>';
 		}
 		add_submenu_page(
 			Optima_Reviews_Menu::parent(),
-			__( 'Review inbox', 'optima-reviews' ),
+			'' !== $build ? __( 'New reviews', 'optima-reviews' ) : __( 'Inbox', 'optima-reviews' ),
 			$label,
 			'edit_posts',
 			self::PAGE,
@@ -89,7 +89,7 @@ final class Optima_Reviews_Inbox {
 		$items  = self::items();
 		$topics = Optima_Reviews_Topics::all();
 		?>
-		<?php Optima_Admin_UI::open( __( 'Review inbox', 'optima-reviews' ), __( 'New Google reviews and notes from the review page wait here. Check the pages each one belongs on (the matching ones are pre-checked), then Add to site. Skipped items stay as hidden drafts under Reviews.', 'optima-reviews' ) ); ?>
+		<?php Optima_Admin_UI::open( '' !== Optima_Reviews_Menu::build() ? __( 'New reviews', 'optima-reviews' ) : __( 'Inbox', 'optima-reviews' ), __( 'New Google reviews and notes from the review page wait here. Check the pages each one belongs on (the matching ones are pre-checked), then Add to site. Skipped items stay as hidden drafts under Reviews.', 'optima-reviews' ) ); ?>
 		<div class="srk recon-theme" data-theme="light">
 
 			<?php if ( ! $items ) : ?>

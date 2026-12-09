@@ -1,6 +1,6 @@
 <?php
 /**
- * Events, Customer list: whether the sync is on, and one button that brings
+ * Optima tools, Import past customers (was Customer list): whether the sync is on, and one button that brings
  * in everyone from before it was switched on (sign-ups, volunteers, vendors,
  * presenters, members and paid shop tickets), tagged the same way. Running it
  * twice changes nothing: each person is matched by email.
@@ -22,7 +22,7 @@ final class Optima_CRM_Backfill {
 	}
 
 	public static function menu( $parent ): void {
-		add_submenu_page( (string) $parent, __( 'Customer list', 'optima-crm' ), __( 'Customer list', 'optima-crm' ), 'manage_options', self::PAGE, array( __CLASS__, 'render' ) );
+		add_submenu_page( (string) $parent, __( 'Import past customers', 'optima-crm' ), __( 'Import past customers', 'optima-crm' ), 'manage_options', self::PAGE, array( __CLASS__, 'render' ) );
 	}
 
 	public static function render(): void {
@@ -31,9 +31,9 @@ final class Optima_CRM_Backfill {
 		}
 		$ui = class_exists( 'Optima_Admin_UI' );
 		if ( $ui ) {
-			Optima_Admin_UI::open( __( 'Customer list', 'optima-crm' ), __( 'Everyone who buys, signs up, volunteers, applies or joins, in one list in FluentCRM, tagged by what they did, the event and its region.', 'optima-crm' ), __( 'Events', 'optima-crm' ) );
+			Optima_Admin_UI::open( __( 'Import past customers', 'optima-crm' ), __( 'Everyone who buys, signs up, volunteers, applies or joins, in one list in FluentCRM, tagged by what they did, the event and its region.', 'optima-crm' ), __( 'Events', 'optima-crm' ) );
 		} else {
-			echo '<div class="wrap"><h1>' . esc_html__( 'Customer list', 'optima-crm' ) . '</h1>';
+			echo '<div class="wrap"><h1>' . esc_html__( 'Import past customers', 'optima-crm' ) . '</h1>';
 		}
 		$done = get_transient( 'optima_crm_backfill_' . get_current_user_id() );
 		if ( is_array( $done ) ) {

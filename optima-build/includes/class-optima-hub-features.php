@@ -224,8 +224,8 @@ final class Optima_Hub_Features {
 			self::refresh();
 			self::back(
 				'test' === $to
-					? __( 'Release channel: Test. This site now gets each release first, before the client sites.', 'optima-build' )
-					: __( 'Release channel: Stable. This site now gets releases after they are checked on the test site.', 'optima-build' ),
+					? __( 'Get test versions: on. This site now gets each release first, before the client sites.', 'optima-build' )
+					: __( 'Get test versions: off. This site now gets releases after they are checked on the test site.', 'optima-build' ),
 				'success',
 				'updates'
 			);

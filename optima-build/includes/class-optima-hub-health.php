@@ -505,7 +505,7 @@ final class Optima_Hub_Health {
 		}
 		$aware = class_exists( 'Optima_Plugin_Updater', false ) && defined( 'Optima_Plugin_Updater::CHANNELS' );
 		return array(
-			'label' => __( 'Release channel', 'optima-build' ),
+			'label' => __( 'Get test versions', 'optima-build' ),
 			'value' => __( 'Test', 'optima-build' ),
 			'state' => $aware ? 'good' : 'warn',
 			'note'  => $aware
@@ -1003,7 +1003,7 @@ final class Optima_Hub_Health {
 		// 2. The plain-text guide.
 		$llms  = ( $aeo && Optima_AEO::settings()['llms'] ) || function_exists( 'optima_llms_txt' ) || file_exists( ABSPATH . 'llms.txt' );
 		$out[] = array(
-			'label' => __( 'Guide for AI tools', 'optima-build' ),
+			'label' => __( 'AI reading guide (llms.txt)', 'optima-build' ),
 			'value' => $llms ? __( 'Published', 'optima-build' ) : __( 'Missing', 'optima-build' ),
 			'state' => $llms ? 'good' : 'warn',
 			'note'  => $llms ? __( 'A plain-text summary of the site is at /llms.txt.', 'optima-build' ) : __( 'There is no /llms.txt for AI tools to read.', 'optima-build' ),
@@ -1036,9 +1036,9 @@ final class Optima_Hub_Health {
 		$scan = self::answer_scan();
 		$hub  = post_type_exists( 'faq' ) ? (int) ( wp_count_posts( 'faq' )->publish ?? 0 ) : 0;
 		if ( null === $scan ) {
-			$out[] = array( 'label' => __( 'Direct answers', 'optima-build' ), 'value' => __( 'Checking', 'optima-build' ), 'state' => 'warn', 'note' => __( 'Looking through the main pages for questions and answers. Refresh in a minute.', 'optima-build' ) );
+			$out[] = array( 'label' => __( 'Pages that answer questions', 'optima-build' ), 'value' => __( 'Checking', 'optima-build' ), 'state' => 'warn', 'note' => __( 'Looking through the main pages for questions and answers. Refresh in a minute.', 'optima-build' ) );
 		} elseif ( ! $scan['checked'] ) {
-			$out[] = array( 'label' => __( 'Direct answers', 'optima-build' ), 'value' => __( 'Could not check', 'optima-build' ), 'state' => 'warn', 'note' => __( 'The site could not load its own pages (a password or firewall on staging does this). It tries again in 30 minutes.', 'optima-build' ) );
+			$out[] = array( 'label' => __( 'Pages that answer questions', 'optima-build' ), 'value' => __( 'Could not check', 'optima-build' ), 'state' => 'warn', 'note' => __( 'The site could not load its own pages (a password or firewall on staging does this). It tries again in 30 minutes.', 'optima-build' ) );
 		} else {
 			$good  = $scan['found'] >= min( 3, $scan['checked'] ) || $hub >= 5;
 			$bits  = array(
@@ -1066,7 +1066,7 @@ final class Optima_Hub_Health {
 				$again = ' ' . sprintf( _n( '%d page changed. The site can\'t load its own pages, so it is checked again the next time someone opens it.', '%d pages changed. The site can\'t load its own pages, so each is checked again the next time someone opens it.', $redo, 'optima-build' ), $redo );
 			}
 			$out[]  = array(
-				'label' => __( 'Direct answers', 'optima-build' ),
+				'label' => __( 'Pages that answer questions', 'optima-build' ),
 				/* translators: 1: pages with answers, 2: pages checked */
 				'value' => sprintf( __( '%1$d of %2$d pages', 'optima-build' ), $scan['found'], $scan['checked'] ),
 				'state' => $good ? 'good' : 'warn',
