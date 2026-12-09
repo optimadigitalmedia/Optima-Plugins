@@ -396,12 +396,22 @@ final class Optima_Members_Invitations {
 	/** Invitations sits after All members, with a count while some wait to be read. */
 	public static function menu_order(): void {
 		global $submenu;
-		$slug = Optima_Members_Admin::SLUG;
+		$slug = Optima_Members_Admin::parent();
+		$link = 'edit.php?post_type=' . self::TYPE;
+		// Inside the Optima menu (Joy, 2026-12-09): WordPress put the list under the
+		// Members slug, which has no menu of its own there, so it moves to the Optima menu.
+		if ( Optima_Members_Admin::SLUG !== $slug && ! empty( $submenu[ Optima_Members_Admin::SLUG ] ) ) {
+			foreach ( (array) $submenu[ Optima_Members_Admin::SLUG ] as $item ) {
+				if ( $link === ( $item[2] ?? '' ) ) {
+					$submenu[ $slug ][] = $item; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- moving our own item.
+				}
+			}
+			unset( $submenu[ Optima_Members_Admin::SLUG ] );
+		}
 		if ( empty( $submenu[ $slug ] ) ) {
 			return;
 		}
 		$items = array_values( $submenu[ $slug ] );
-		$link  = 'edit.php?post_type=' . self::TYPE;
 		$mine  = array_values( array_filter( $items, static fn( $i ) => $link === ( $i[2] ?? '' ) ) );
 		if ( ! $mine ) {
 			return;
@@ -413,7 +423,7 @@ final class Optima_Members_Invitations {
 		}
 		$at = 0;
 		foreach ( $items as $i => $item ) {
-			if ( $slug . '-members' === ( $item[2] ?? '' ) ) {
+			if ( Optima_Members_Admin::SLUG . '-members' === ( $item[2] ?? '' ) ) {
 				$at = $i + 1;
 			}
 		}
