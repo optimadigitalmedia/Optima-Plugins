@@ -2,7 +2,7 @@
 
 ## 0.7.12.0 (2026-12-09)
 
-- **Overview, simpler** (Joy, 2026-12-09, rules 46 and 49): one Do this next card (the same first step as Updates, then the Inbox, then the first open setup item, else "All good, nothing to do."), one status sentence with a big Updates button, a Finish setting up checklist (business details, dashboards, theme key, email, site lock) that hides once done, only the linked dashboards with one line for the rest, and Find a setting: every screen by group, with a search box.
+- **Overview, simpler** (Joy, 2026-12-09, rules 46 and 49): one Do this next card (the same first step as Updates, then the Inbox, then the first open setup item, else "All good, nothing to do."), one small grey status line under it (with an Updates link only when the card is not already Updates, so Updates never shows twice), a Finish setting up checklist (business details, dashboards, theme key, email, site lock) that hides once done, only the linked dashboards with one line for the rest, and Find a setting: every screen by group, with a search box.
 - Removed from Overview: the queue lists and the row of site facts (the Inbox and Updates carry them).
 - **Inbox, one count** for everything in its tabs: requests, approvals, new reviews, chat questions, profiles waiting, and site edits from the Change log.
 - **Optima tools**: Updates is the first screen; Site setup and Content updates always show for operators.

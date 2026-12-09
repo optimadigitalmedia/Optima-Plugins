@@ -199,7 +199,7 @@ what came next. The eight items and their order stay as they are.
 
 | Area | What changed |
 |---|---|
-| Overview (rule 46) | One **Do this next** card (`Optima_Hub_Glance::do_next()`: the Updates status line's first step, then the Inbox, then the first open setup item, else "All good, nothing to do."), one status sentence and a big Updates button, a **Finish setting up** checklist that hides once done, only linked dashboards plus "N dashboards not linked". Removed: the queue lists and the site facts row. |
+| Overview (rule 46) | One **Do this next** card (`Optima_Hub_Glance::do_next()`: the Updates status line's first step, then the Inbox, then the first open setup item, else "All good, nothing to do."), one small grey status line (Updates linked only when the card is not already Updates), a **Finish setting up** checklist that hides once done, only linked dashboards plus "N dashboards not linked". Removed: the queue lists and the site facts row. |
 | Find a setting (rule 49) | On Overview: every screen by group with the group's one-line hint, and a search box (plain JS). Built from `Optima_Admin_UI::directory()` / `sort_screens()`. |
 | Group hints | `HINTS`: one line under the lede on every screen of a group. |
 | Moves | Spam protection and Accessibility to Site health; Privacy and terms to Content; Change log, Firm approvals and Attorney sign-offs to the Inbox; Search health (no Build) is Site health; Events to Content, Members and Partners to People (their top-level menus go, with a small row of their own screens, kit `FAMILY`). |

@@ -5,8 +5,8 @@
  * One screen an operator reads in a glance and leaves from, built for someone
  * who mostly comes in to run updates (Joy, 2026-12-09). Top to bottom: one
  * "Do this next" card (the Updates status line's next step, else the Inbox,
- * else the first open setup item, else "All good, nothing to do."); one status
- * sentence with a big Updates button; a short setup checklist (Details, the
+ * else the first open setup item, else "All good, nothing to do."); one small
+ * grey status line (Updates linked only when the card is not Updates); a short setup checklist (Details, the
  * dashboards, the theme key, email, the site lock), hidden once it is done;
  * the dashboards that are linked, with one line counting the rest; and Find a
  * setting, every screen by menu item with each item's one-line hint and a
@@ -252,19 +252,21 @@ final class Optima_Hub_Overview {
 			</div>
 		</section>
 
-		<section class="sh-box sh-glance-line">
-			<div class="sh-glance-say">
-				<p class="sh-value"><?php echo esc_html( $line ); ?></p>
-				<p class="sh-note">
-					<?php echo esc_html( Optima_Hub_Features::checked_words() ); ?>
-					· <a href="<?php echo esc_url( $s['url'] ); ?>"><?php esc_html_e( 'Site health', 'optima-build' ); ?> &rsaquo;</a>
-					· <a href="<?php echo esc_url( Optima_Hub_Inbox::url() ); ?>"><?php esc_html_e( 'Inbox', 'optima-build' ); ?> &rsaquo;</a>
-				</p>
-			</div>
-			<?php if ( $operator ) : ?>
-				<a class="button button-hero sh-updates-button" href="<?php echo esc_url( Optima_Hub_Admin::url( 'updates' ) ); ?>"><?php esc_html_e( 'Updates', 'optima-build' ); ?><?php echo $v['waiting'] ? ' <span class="sh-count">' . esc_html( (string) $v['waiting'] ) . '</span>' : ''; ?></a>
+		<?php
+		// One small grey line under the card (Joy, 2026-12-09): the status, where it was
+		// checked, and links. Updates is linked here only when the card is not already Updates.
+		$updates_url = Optima_Hub_Admin::url( 'updates' );
+		$card_is_up  = '' !== $card['url'] && 0 === strpos( $card['url'], strtok( $updates_url, '#' ) );
+		?>
+		<p class="sh-note sh-glance-small">
+			<?php echo esc_html( $line ); ?>
+			· <?php echo esc_html( Optima_Hub_Features::checked_words() ); ?>
+			· <a href="<?php echo esc_url( $s['url'] ); ?>"><?php esc_html_e( 'Site health', 'optima-build' ); ?> &rsaquo;</a>
+			· <a href="<?php echo esc_url( Optima_Hub_Inbox::url() ); ?>"><?php esc_html_e( 'Inbox', 'optima-build' ); ?> &rsaquo;</a>
+			<?php if ( $operator && ! $card_is_up ) : ?>
+				· <a href="<?php echo esc_url( $updates_url ); ?>"><?php esc_html_e( 'Updates', 'optima-build' ); ?><?php echo $v['waiting'] ? ' (' . esc_html( (string) $v['waiting'] ) . ')' : ''; ?> &rsaquo;</a>
 			<?php endif; ?>
-		</section>
+		</p>
 
 		<?php if ( $list && ! Optima_Hub_Glance::complete( $list ) ) : ?>
 			<?php $done = count( array_filter( $list, static fn( $row ) => $row['done'] ) ); ?>
