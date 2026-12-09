@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.11.12 (2026-12-09)
+
+- Fix: the brand font shows again on every site. The design tokens printed the font names with their quotes escaped (`&#039;Gotham&#039;`), which CSS does not read inside a style tag, so every page fell back to the browser's serif font. The values are already cleaned (hex colors, letters-only font names, whole numbers); only `<` and `>` are stripped now. Found on the FHLG dev site.
+
 ## 0.7.11.11 (2026-12-09)
 
 - Optima tools, Updates has an Update all button when two or more Optima plugins are waiting: in the status line on top and above the Plugins list. It updates every waiting plugin in one pass, Optima Core first, the other features next, Optima Build itself last, keeps active plugins active, logs each one in Recent changes and comes back to Updates with one line naming what updated and what did not. (Joy asked for it, 2026-12-09.)

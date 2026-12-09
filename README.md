@@ -12,7 +12,7 @@ a theme never orphans content.
 | `optima-accessibility` | 0.1.22.1 |
 | `optima-aeo` | 0.2.14.1 |
 | `optima-analytics` | 0.1.24.2 |
-| `optima-build` | 0.7.11.11 |
+| `optima-build` | 0.7.11.12 |
 | `optima-cards` | 1.2.1.1 |
 | `optima-chat` | 0.3.7.1 |
 | `optima-contact` | 0.1.11.15 |
