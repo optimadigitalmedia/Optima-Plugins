@@ -60,13 +60,26 @@ final class Optima_Hub_Admin {
 		return add_query_arg( array_merge( array( 'page' => self::page_slug(), 'tab' => $tab ), $args ), admin_url( 'admin.php' ) );
 	}
 
+	/**
+	 * The Optima mark beside the menu name: the ring and arrow cut from the
+	 * official logo file (design-system/assets/optima-logo-white-text.svg, paths
+	 * unchanged) on a white tile, so its colors read on any sidebar color.
+	 */
+	public static function menu_icon(): void {
+		echo '<style>#adminmenu #toplevel_page_site-build div.wp-menu-image{background:url(' . esc_url( OPTIMA_HUB_URL . 'assets/optima-mark.svg' ) . ') no-repeat center / 20px 20px;}</style>';
+	}
+
 	public static function menu(): void {
 		$parent = self::parent();
 		if ( 'site-build' === $parent ) {
 			$label = self::branded() ? __( 'Optima', 'optima-build' ) : __( 'Site Build', 'optima-build' );
-			$icon  = self::branded()
-				? 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#1272C4" d="M7.2 0H24v16.8l-5.28-5.28L5.28 24 0 18.72 12.48 5.28Z"/></svg>' ) // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-				: 'dashicons-admin-generic';
+			// The real Optima mark in full color (Joy, 2026-12-09: "just use the real logo").
+			// WordPress repaints SVG menu icons in one color, so the icon is 'none' and
+			// menu_icon() draws the mark from assets/optima-mark.svg instead.
+			$icon = self::branded() ? 'none' : 'dashicons-admin-generic';
+			if ( self::branded() ) {
+				add_action( 'admin_head', array( __CLASS__, 'menu_icon' ) );
+			}
 			add_menu_page( $label, $label, Optima_Hub_Lock::VIEW, 'site-build', array( __CLASS__, 'render' ), $icon, 3 );
 			add_submenu_page( 'site-build', __( 'Features', 'optima-build' ), __( 'Features', 'optima-build' ), Optima_Hub_Lock::VIEW, 'site-build', array( __CLASS__, 'render' ) );
 		}

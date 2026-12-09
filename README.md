@@ -16,7 +16,7 @@ a theme never orphans content.
 | `optima-cards` | 1.2.1.1 |
 | `optima-chat` | 0.3.7.1 |
 | `optima-contact` | 0.1.11.15 |
-| `optima-core` | 1.15.0.5 |
+| `optima-core` | 1.15.0.6 |
 | `optima-crm` | 0.1.1.6 |
 | `optima-events` | 0.14.3.14 |
 | `optima-forms-guard` | 0.3.7.3 |
