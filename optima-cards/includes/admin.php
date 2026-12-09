@@ -149,13 +149,6 @@ final class Optima_Cards_Admin {
 		wp_nonce_field( 'optima_cards_save' );
 		echo '<input type="hidden" name="action" value="optima_cards_save">';
 
-		echo '<h2>Look</h2><table class="form-table" role="presentation">';
-		echo '<tr><th scope="row">Mode</th><td><label><input type="radio" name="' . esc_attr( $n ) . '[mode]" value="dark"' . checked( $s['mode'], 'dark', false ) . '> Dark</label> &nbsp; <label><input type="radio" name="' . esc_attr( $n ) . '[mode]" value="light"' . checked( $s['mode'], 'light', false ) . '> Light</label></td></tr>';
-		echo '<tr><th scope="row">Color and font</th><td><p class="description" style="margin:0">From the theme\'s design, the same as every feature on the site' . ( class_exists( 'Optima_Hub_Design' ) ? ': <a href="' . esc_url( admin_url( 'admin.php?page=optima-design' ) ) . '">Optima tools, Design</a>' : '' ) . '.</p></td></tr>';
-		self::photo( "{$n}[share_card_id]", (int) $s['share_card_id'], 'Share picture: card', 'Shows when someone texts or posts the card link. 1200 by 630 pixels.' );
-		self::photo( "{$n}[share_links_id]", (int) $s['share_links_id'], 'Share picture: links page', 'Shows when the links page is shared. Blank uses the card\'s.' );
-		echo '</table>';
-
 		// The business facts are typed once, on Your business, Details (rule 45).
 		$id = Optima_Cards_Settings::identity();
 		echo '<h2>Business details</h2><div class="sh-box">';
@@ -225,6 +218,15 @@ final class Optima_Cards_Admin {
 			echo '<p class="description">Turn on People (Team credentials) on Optima tools, Features to give each person a card from their profile. Cards set up before stay as they are.</p>';
 		}
 
+		// Everything past the people stays folded until needed (Joy, 2026-12-09: three to five fields in view).
+		Optima_Admin_UI::dev_open( 'More settings: look, links page, addresses' );
+		echo '<h2>Look</h2><table class="form-table" role="presentation">';
+		echo '<tr><th scope="row">Mode</th><td><label><input type="radio" name="' . esc_attr( $n ) . '[mode]" value="dark"' . checked( $s['mode'], 'dark', false ) . '> Dark</label> &nbsp; <label><input type="radio" name="' . esc_attr( $n ) . '[mode]" value="light"' . checked( $s['mode'], 'light', false ) . '> Light</label></td></tr>';
+		echo '<tr><th scope="row">Color and font</th><td><p class="description" style="margin:0">From the theme\'s design, the same as every feature on the site' . ( class_exists( 'Optima_Hub_Design' ) ? ': <a href="' . esc_url( admin_url( 'admin.php?page=optima-design' ) ) . '">Optima tools, Design</a>' : '' ) . '.</p></td></tr>';
+		self::photo( "{$n}[share_card_id]", (int) $s['share_card_id'], 'Share picture: card', 'Shows when someone texts or posts the card link. 1200 by 630 pixels.' );
+		self::photo( "{$n}[share_links_id]", (int) $s['share_links_id'], 'Share picture: links page', 'Shows when the links page is shared. Blank uses the card\'s.' );
+		echo '</table>';
+
 		echo '<h2>Links page</h2><table class="form-table" role="presentation">';
 		self::field( "{$n}[links_intro]", $s['links_intro'], 'Intro', 'textarea' );
 		echo '<tr><th scope="row">Newest blog post</th><td><label><input type="hidden" name="' . esc_attr( $n ) . '[links_latest]" value="0"><input type="checkbox" name="' . esc_attr( $n ) . '[links_latest]" value="1"' . checked( $s['links_latest'], 1, false ) . '> Show the newest post first (updates by itself)</label></td></tr>';
@@ -250,6 +252,7 @@ final class Optima_Cards_Admin {
 		echo '<tr><th scope="row">Card and link settings</th><td><label><input type="hidden" name="' . esc_attr( $n ) . '[purge_on_uninstall]" value="0"><input type="checkbox" name="' . esc_attr( $n ) . '[purge_on_uninstall]" value="1"' . checked( ! empty( $s['purge_on_uninstall'] ), true, false ) . '> Delete them too</label>'
 			. '<p class="description">Off: deleting the plugin keeps the people, links and wording, so the cards come back as they were if it is put back. Business facts on Details, People profiles and photos are never deleted.</p></td></tr>';
 		echo '</table>';
+		Optima_Admin_UI::dev_close();
 
 		submit_button( 'Save' );
 		echo '</form>';

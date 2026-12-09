@@ -368,6 +368,10 @@ final class Optima_Hours_Admin {
 					</p>
 				</section>
 
+				<?php
+				// The rest stays out of sight until someone needs it (Joy, 2026-12-09: three to five fields in view).
+				Optima_Admin_UI::dev_open( __( 'More settings: phones answered, notice bar', 'optima-hours' ) );
+				?>
 				<section class="sh-box">
 					<h2 class="sh-title"><?php esc_html_e( 'Phones answered', 'optima-hours' ); ?></h2>
 					<p class="description"><?php esc_html_e( 'When someone answers the phone, if that differs from the office hours. It shows under the hours table and tells search engines when to call (the intake contact in the schema). It never changes the office hours.', 'optima-hours' ); ?></p>
@@ -396,6 +400,7 @@ final class Optima_Hours_Admin {
 						<label><input type="radio" name="optima_hours[bar]" value="week" <?php checked( 'week', $s['bar'] ); ?>> <?php esc_html_e( 'From a week before through the closure', 'optima-hours' ); ?></label>
 					</fieldset>
 				</section>
+				<?php Optima_Admin_UI::dev_close(); ?>
 
 				<p class="shh-save"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save', 'optima-hours' ); ?></button></p>
 			</form>

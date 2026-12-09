@@ -568,6 +568,12 @@ final class Optima_Reviews_Requests {
 								<label><input type="radio" name="<?php echo esc_attr( $name . '[mode]' ); ?>" value="direct" <?php checked( $s['mode'], 'direct' ); ?> /> <?php esc_html_e( 'Straight to the main platform, skipping the page', 'optima-reviews' ); ?></label>
 							</td>
 						</tr>
+					</table>
+					<?php
+					// The rest stays folded until needed (Joy, 2026-12-09: three to five fields in view).
+					Optima_Admin_UI::dev_open( __( 'More settings: private notes, page wording, look', 'optima-reviews' ) );
+					?>
+					<table class="form-table" role="presentation">
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Private notes', 'optima-reviews' ); ?></th>
 							<td><label><input type="checkbox" name="<?php echo esc_attr( $name . '[notes]' ); ?>" value="1" <?php checked( $s['notes'] ); ?> /> <?php esc_html_e( 'Show the "send us a note privately" link and form', 'optima-reviews' ); ?></label></td>
@@ -647,6 +653,7 @@ final class Optima_Reviews_Requests {
 						<?php endforeach; ?>
 						<?php endif; ?>
 					</table>
+					<?php Optima_Admin_UI::dev_close(); ?>
 					<?php submit_button( __( 'Save', 'optima-reviews' ) ); ?>
 				</form>
 			</section>
