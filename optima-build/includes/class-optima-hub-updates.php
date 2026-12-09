@@ -5,11 +5,12 @@
  *
  * Top to bottom: one status line (what needs doing now, or "Everything is up
  * to date. Checked 3 hours ago." with Check again), Copy the update report,
- * then the six steps: Check for new versions, Plugins, Theme, Page copy, Bring
- * changes back, Check the site. A step that needs someone opens on top with
- * everything it needs; the rest are one short list, a check mark and one line
- * each, and each row opens its full section under it. The rarer tools (Fill
- * from theme again, Release channel, Email, Site lock, Recent changes) sit in
+ * then the six steps: Check for new versions, Plugins, Theme, Page copy, Save
+ * site edits to the repo, Check the site. A step that needs someone opens on top
+ * with everything it needs; the rest are one short list, a check mark and one
+ * line each, and each row opens its full section under it. The rarer tools
+ * (Refill blank fields from setup file, Get test versions, Email, Site lock,
+ * Recent changes) sit in
  * one closed Other tools fold; one that needs someone opens on top instead.
  * Copy the update report shows again at the bottom.
  *
@@ -102,6 +103,47 @@ final class Optima_Hub_Updates {
 		self::copy_button( 'bottom' );
 		echo '</div>';
 		self::script();
+	}
+
+	/**
+	 * The status line's next step, for Overview's Do this next card: the same
+	 * facts and the same words as the top of this screen, with where its button
+	 * goes (this screen, at the step that needs someone) and what it says.
+	 *
+	 * @return array{state:string,head:string,detail:string,go:string,url:string,button:string,waiting:int}
+	 */
+	public static function next_step(): array {
+		$f     = self::facts();
+		$needy = array_values( array_filter( self::other_tools(), static fn( $t ) => $t['needs'] ) );
+		$next  = Optima_Hub_Update_Report::next( $f + array( 'other' => array_column( $needy, 'title' ) ) );
+		$base  = Optima_Hub_Admin::url( 'updates' );
+		$wait  = count( array_filter( $f['plugins'], static fn( $p ) => '' !== $p['available'] ) );
+		$go    = $next['go'];
+		if ( 0 === strpos( $go, 'update:' ) ) {
+			/* translators: %d: plugins waiting */
+			$button = sprintf( _n( 'Update %d plugin', 'Update %d plugins', $wait, 'optima-build' ), $wait );
+			$url    = $base . '#' . self::ANCHORS[2];
+		} elseif ( 'theme' === $go ) {
+			$button = __( 'Go to the theme', 'optima-build' );
+			$url    = $base . '#' . self::ANCHORS[3];
+		} elseif ( 'copy' === $go ) {
+			$button = __( 'Go to page copy', 'optima-build' );
+			$url    = $base . '#' . self::ANCHORS[4];
+		} elseif ( 'changes' === $go ) {
+			$button = __( 'Go to step 5', 'optima-build' );
+			$url    = $base . '#' . self::ANCHORS[5];
+		} elseif ( 'health' === $go ) {
+			$button = __( 'Open Site health', 'optima-build' );
+			$url    = Optima_Hub_Admin::url( 'health' );
+		} elseif ( 'other' === $go && $needy ) {
+			/* translators: %s: tool name, e.g. "Email" */
+			$button = sprintf( __( 'Go to %s', 'optima-build' ), $needy[0]['title'] );
+			$url    = $base . '#' . $needy[0]['id'];
+		} else {
+			$button = __( 'Check for updates', 'optima-build' );
+			$url    = $base;
+		}
+		return $next + array( 'url' => $url, 'button' => $button, 'waiting' => $wait );
 	}
 
 	/* The facts ---------------------------------------------------------- */
@@ -208,7 +250,7 @@ final class Optima_Hub_Updates {
 		);
 	}
 
-	/** Optima Core's Approved copy: what waits to apply, what was edited in WordPress. */
+	/** Optima Core's Page copy: what waits to apply, what was edited in WordPress. */
 	private static function copy_facts(): array {
 		$out    = array( 'used' => false, 'waiting' => 0, 'problems' => 0, 'edited' => 0, 'note' => '', 'screen' => array(), 'own' => false );
 		$screen = Optima_Hub_Menu::content_screen();
@@ -327,7 +369,7 @@ final class Optima_Hub_Updates {
 				'copy'    => ucfirst( $steps[4]['line'] ) . '.',
 				'changes' => ucfirst( $steps[5]['line'] ) . '.',
 				'checks'  => $f['checks'],
-				// The same builder as Site health, so this part matches its Copy for Claude text.
+				// The same builder as Site health, so this part matches its Copy report text.
 				'health'  => Optima_Hub_Admin::report_text(),
 			)
 		);
@@ -436,7 +478,7 @@ final class Optima_Hub_Updates {
 		return (string) ob_get_clean();
 	}
 
-	/** Step 4: approved copy from the theme (Optima Core's Approved copy). The same Apply form as before. */
+	/** Step 4: approved copy from the theme (Optima Core's Page copy). The same Apply form as before. */
 	private static function step_copy( array $c ): string {
 		$screen = $c['screen'];
 		if ( ! $screen ) {
@@ -461,7 +503,7 @@ final class Optima_Hub_Updates {
 			/* translators: %d: items */
 			$html .= '<button type="submit" class="button button-primary">' . esc_html( sprintf( _n( 'Apply %d now', 'Apply %d now', $c['waiting'], 'optima-build' ), $c['waiting'] ) ) . '</button></form>';
 		}
-		$html .= '<a class="button" href="' . esc_url( $screen['url'] ) . '">' . esc_html( $c['problems'] ? __( 'Review', 'optima-build' ) : __( 'Open Approved copy', 'optima-build' ) ) . '</a></div>';
+		$html .= '<a class="button" href="' . esc_url( $screen['url'] ) . '">' . esc_html( $c['problems'] ? __( 'Review', 'optima-build' ) : __( 'Open Page copy', 'optima-build' ) ) . '</a></div>';
 		return $html;
 	}
 
@@ -475,8 +517,8 @@ final class Optima_Hub_Updates {
 		}
 		/* translators: %d: pages and posts */
 		return '<p>' . esc_html( sprintf( _n( '%d page or post was edited in WordPress since the approved copy.', '%d pages or posts were edited in WordPress since the approved copy.', $c['edited'], 'optima-build' ), $c['edited'] ) ) . ' '
-			. esc_html__( 'Words live in the site repo (content/*.md): copy each change there, then keep or replace it on Approved copy.', 'optima-build' ) . '</p>'
-			. '<div class="sh-btns"><a class="button" href="' . esc_url( $c['screen']['url'] ) . '">' . esc_html__( 'Review on Approved copy', 'optima-build' ) . '</a></div>';
+			. esc_html__( 'Words live in the site repo (content/*.md): copy each change there, then keep or replace it on Page copy.', 'optima-build' ) . '</p>'
+			. '<div class="sh-btns"><a class="button" href="' . esc_url( $c['screen']['url'] ) . '">' . esc_html__( 'Review on Page copy', 'optima-build' ) . '</a></div>';
 	}
 
 	/** Step 6: Site health in one line, then what it flags, fixes first. */
@@ -517,9 +559,9 @@ final class Optima_Hub_Updates {
 		return $tools;
 	}
 
-	/** Fill from theme again: the setup file into blank fields. */
+	/** Refill blank fields from setup file: the setup file into blank fields. */
 	private static function tool_fill(): array {
-		$title = __( 'Fill from theme again', 'optima-build' );
+		$title = __( 'Refill blank fields from setup file', 'optima-build' );
 		$data  = Optima_Hub_Setup::data();
 		if ( ! $data ) {
 			return array( 'id' => 'sh-up-fill', 'title' => $title, 'needs' => false, 'line' => __( 'This theme has no setup file yet, so there is nothing to fill.', 'optima-build' ), 'html' => '' );
@@ -539,7 +581,7 @@ final class Optima_Hub_Updates {
 		return array( 'id' => 'sh-up-fill', 'title' => $title, 'needs' => false, 'line' => $line, 'html' => self::action( '', 'refill', __( 'Fill again', 'optima-build' ), (bool) $left ) );
 	}
 
-	/** Release channel: Test gets each release first, Stable after it is checked. */
+	/** Get test versions: Test gets each release first, Stable after it is checked. */
 	private static function tool_channel(): array {
 		$test   = 'test' === Optima_Hub_Access::channel();
 		$builds = Optima_Hub_Health::test_builds();
@@ -550,7 +592,7 @@ final class Optima_Hub_Updates {
 		$html   = Optima_Hub_Access::channel_fixed()
 			? '<span class="sh-note">' . esc_html__( 'Set in wp-config.php (OPTIMA_HUB_CHANNEL), so it cannot be changed here.', 'optima-build' ) . '</span>'
 			: self::action( '', 'channel', $test ? __( 'Switch to Stable', 'optima-build' ) : __( 'Switch to Test', 'optima-build' ) );
-		return array( 'id' => 'sh-up-channel', 'title' => __( 'Release channel', 'optima-build' ), 'needs' => ! $test && $n > 0, 'line' => $line, 'html' => $html );
+		return array( 'id' => 'sh-up-channel', 'title' => __( 'Get test versions', 'optima-build' ), 'needs' => ! $test && $n > 0, 'line' => $line, 'html' => $html );
 	}
 
 	/** Email: how the site sends, and a test. The same test form as before. */

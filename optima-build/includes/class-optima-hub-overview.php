@@ -2,17 +2,20 @@
 /**
  * Optima -> Overview: the screen the Optima menu opens on (plugin-first rule 46).
  *
- * One screen an operator reads in a glance and leaves from. In order: one
- * status line (site health, updates waiting, Inbox count), the dashboards row
- * (Recon, analytics, Search Console, Business Profile, the host, the repo, the
- * site itself: each a door out, read from the theme's setup file), the queue
- * (Updates, Inbox, Requests, each a short list with its one action), and one
- * row of site facts (theme, Build, features on, last change, site lock).
+ * One screen an operator reads in a glance and leaves from, built for someone
+ * who mostly comes in to run updates (Joy, 2026-12-09). Top to bottom: one
+ * "Do this next" card (the Updates status line's next step, else the Inbox,
+ * else the first open setup item, else "All good, nothing to do."); one status
+ * sentence with a big Updates button; a short setup checklist (Details, the
+ * dashboards, the theme key, email, the site lock), hidden once it is done;
+ * the dashboards that are linked, with one line counting the rest; and Find a
+ * setting, every screen by menu item with each item's one-line hint and a
+ * search box.
  *
- * Release 2 (2026-11-05): the client answers, the everyday-job links and the
- * request box left this screen, since clients never sign in; the request form
- * stays under Inbox, Request a change. The WordPress Dashboard box still shows
- * the status line and opens here, and an operator lands here after signing in.
+ * Release 4 of the dashboard (2026-12-09) took off this screen: the three queue
+ * lists (Updates, Inbox, Requests; each is one click away and counted in the
+ * sentence) and the site facts row (theme, Build version, features, last
+ * change and site lock all show on Optima tools, Updates).
  *
  * @package Optima_Build
  */
@@ -24,9 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Optima_Hub_Overview {
 
 	const PAGE = 'optima-overview';
-
-	/** Rows shown per queue list. */
-	const SHOW = 4;
 
 	public static function boot(): void {
 		// After Optima_Hub_Admin::menu (15): on a site without another Optima menu that is
@@ -163,7 +163,7 @@ final class Optima_Hub_Overview {
 			'host'             => array( __( 'Host', 'optima-build' ), __( 'Staging, cache, backups', 'optima-build' ) ),
 		);
 		$out = array();
-		// The six tiles always show, in the same order on every site; one not linked yet says so.
+		// Every tile, in the same order on every site; Overview shows only the linked ones and counts the rest.
 		foreach ( $known as $key => $words ) {
 			$url   = esc_url_raw( (string) ( $file[ $key ] ?? '' ), array( 'https' ) );
 			$out[] = array( 'label' => $words[0], 'url' => $url, 'note' => '' !== $url ? $words[1] : __( 'Not linked yet', 'optima-build' ) );
@@ -181,75 +181,31 @@ final class Optima_Hub_Overview {
 	}
 
 	/**
-	 * The site facts row.
+	 * The setup checklist's facts: each item done or not, or null when it does
+	 * not apply on this site (no theme repo, no Email screen).
 	 *
-	 * @return array<int, array{label:string, value:string, url:string}>
+	 * @return array{0:array,1:array} Facts, then where each item is done.
 	 */
-	private static function facts(): array {
-		$theme = wp_get_theme();
-		$src   = class_exists( 'Optima_Hub_Themes' ) ? Optima_Hub_Themes::source() : null;
-		$on    = 0;
-		$all   = 0;
-		foreach ( array_keys( Optima_Hub_Catalog::features() ) as $slug ) {
-			++$all;
-			if ( 'on' === Optima_Hub_Features::status( $slug )['state'] ) {
-				++$on;
-			}
-		}
-		$log  = Optima_Hub_Features::recent_log();
-		$last = $log ? (array) $log[0] : array();
-		$lock = Optima_Hub_Lock::state();
-		$locks = array(
-			'on'      => __( 'On', 'optima-build' ),
-			'waiting' => __( 'Waiting for an operator account', 'optima-build' ),
-			'off'     => __( 'Off', 'optima-build' ),
+	private static function setup_facts( array $doors ): array {
+		$biz     = Optima_Admin_UI::business();
+		$src     = class_exists( 'Optima_Hub_Themes' ) ? Optima_Hub_Themes::source() : null;
+		$updates = Optima_Hub_Admin::url( 'updates' );
+		$mail    = class_exists( 'Optima_Hub_Mail' );
+		$facts   = array(
+			'details'    => '' !== trim( $biz['name'] ?? '' ) && '' !== trim( $biz['phone'] ?? '' ) && ( '' !== trim( $biz['street'] ?? '' ) || '' !== trim( $biz['city'] ?? '' ) ),
+			'dashboards' => 0 === count( array_filter( $doors, static fn( $d ) => '' === $d['url'] ) ),
+			'theme_key'  => $src ? '' !== Optima_Hub_Themes::token() : null,
+			'email'      => $mail ? ( Optima_Hub_Mail::ready() && 'bad' !== ( Optima_Hub_Mail::check()['state'] ?? '' ) ) : null,
+			'lock'       => 'on' === Optima_Hub_Lock::state(),
 		);
-		return array(
-			array(
-				'label' => __( 'Theme', 'optima-build' ),
-				'value' => ( $src ? $src['name'] : (string) $theme->get( 'Name' ) ) . ' ' . ( $src ? $src['version'] : (string) $theme->get( 'Version' ) ),
-				'url'   => Optima_Hub_Admin::url( 'updates' ),
-			),
-			array(
-				'label' => __( 'Optima Build', 'optima-build' ),
-				'value' => OPTIMA_HUB_VERSION . ( 'test' === Optima_Hub_Access::channel() ? ' · ' . __( 'test channel', 'optima-build' ) : '' ),
-				'url'   => Optima_Hub_Admin::url( 'updates' ),
-			),
-			array(
-				'label' => __( 'Features on', 'optima-build' ),
-				/* translators: 1: features on, 2: features in the catalog */
-				'value' => sprintf( __( '%1$d of %2$d', 'optima-build' ), $on, $all ),
-				'url'   => Optima_Hub_Admin::url( 'features' ),
-			),
-			array(
-				'label' => __( 'Last change', 'optima-build' ),
-				'value' => $last ? self::last_change( $last ) : __( 'None yet', 'optima-build' ),
-				'url'   => Optima_Hub_Admin::url( 'updates' ),
-			),
-			array(
-				'label' => __( 'Site lock', 'optima-build' ),
-				'value' => $locks[ $lock ] ?? $lock,
-				'url'   => Optima_Hub_Admin::url( 'updates' ),
-			),
+		$urls    = array(
+			'details'    => Optima_Admin_UI::details_url(),
+			'dashboards' => $updates . '#sh-up-fill',
+			'theme_key'  => $updates . '#sh-theme',
+			'email'      => $mail ? Optima_Hub_Mail::url() : $updates,
+			'lock'       => $updates . '#sh-lock',
 		);
-	}
-
-	/** "Nov 4, Optima Build updated": the newest log entry in a few plain words. */
-	private static function last_change( array $row ): string {
-		$features = Optima_Hub_Catalog::features();
-		$name     = 'theme' === $row['slug'] ? __( 'Theme', 'optima-build' ) : ( 'optima-build' === $row['slug'] ? __( 'Optima Build', 'optima-build' ) : (string) ( $features[ $row['slug'] ]['name'] ?? $row['slug'] ) );
-		$verbs    = array(
-			'on'      => __( 'turned on', 'optima-build' ),
-			'off'     => __( 'turned off', 'optima-build' ),
-			'back'    => __( 'went back a version', 'optima-build' ),
-			'update'  => __( 'updated', 'optima-build' ),
-			'channel' => __( 'channel changed', 'optima-build' ),
-		);
-		if ( 'channel' === $row['do'] ) {
-			$name = __( 'Release', 'optima-build' );
-		}
-		/* translators: 1: date, 2: what, 3: what happened */
-		return sprintf( __( '%1$s, %2$s %3$s', 'optima-build' ), wp_date( 'M j', (int) $row['time'] ), $name, $verbs[ $row['do'] ] ?? (string) $row['do'] );
+		return array( $facts, $urls );
 	}
 
 	public static function render(): void {
@@ -257,36 +213,22 @@ final class Optima_Hub_Overview {
 			return;
 		}
 		Optima_Hub_Features::ensure_fresh();
-		$kinds    = Optima_Hub_Inbox::kinds();
+		$operator = Optima_Hub_Access::is_operator();
 		$inbox    = Optima_Hub_Inbox::count();
-		$requests = Optima_Hub_Inbox::requests();
 		$v        = self::versions();
 		$s        = self::status();
-		$operator = Optima_Hub_Access::is_operator();
-
-		// One sentence: health, then what is waiting.
-		$waiting = array();
-		if ( $v['waiting'] ) {
-			/* translators: %d: updates waiting */
-			$waiting[] = sprintf( _n( '%d update', '%d updates', $v['waiting'], 'optima-build' ), $v['waiting'] );
-		}
-		if ( $inbox ) {
-			/* translators: %d: items in the Inbox */
-			$waiting[] = sprintf( _n( '%d Inbox item', '%d Inbox items', $inbox, 'optima-build' ), $inbox );
-		}
-		$lead  = 'good' === $s['state'] ? __( 'Site is all right.', 'optima-build' ) : $s['text'];
-		$line  = $waiting
-			/* translators: 1: health sentence, 2: list of what is waiting */
-			? sprintf( __( '%1$s %2$s waiting.', 'optima-build' ), $lead, implode( __( ' and ', 'optima-build' ), $waiting ) )
-			/* translators: %s: health sentence */
-			: sprintf( __( '%s Nothing is waiting.', 'optima-build' ), $lead );
-		$needs = $waiting || 'good' !== $s['state'];
-		// Red only for a real failure; anything else that wants a look is "Needs you".
-		$pill  = 'bad' === $s['state'] ? array( 'is-bad', __( 'Needs you', 'optima-build' ) ) : ( $needs ? array( 'is-needs', __( 'Needs you', 'optima-build' ) ) : array( 'is-done', __( 'All good', 'optima-build' ) ) );
+		$all      = self::dashboards();
+		$doors    = array_values( array_filter( $all, static fn( $d ) => '' !== $d['url'] ) );
+		list( $facts, $urls ) = self::setup_facts( $all );
+		$list     = Optima_Hub_Glance::checklist( $facts, $urls );
+		// Updates is for operators (rule 9), so only they get its next step.
+		$next     = $operator ? Optima_Hub_Updates::next_step() : array();
+		$card     = Optima_Hub_Glance::do_next( $next, $inbox, $list, Optima_Hub_Inbox::url() );
+		$line     = Optima_Hub_Glance::sentence( $s['state'], $s['text'], $v['waiting'], $inbox );
 
 		Optima_Admin_UI::open(
 			__( 'Overview', 'optima-build' ),
-			__( 'The site in a glance: is it all right, what is waiting, and the doors to everything else.', 'optima-build' )
+			__( 'What needs doing now comes first. Everything else is one click away.', 'optima-build' )
 		);
 		self::notice();
 		$note = Optima_Hub_Lock::waiting_note();
@@ -294,137 +236,146 @@ final class Optima_Hub_Overview {
 			echo '<p class="sh-note">' . esc_html( $note ) . '</p>';
 		}
 		?>
+		<section class="sh-box sh-next is-<?php echo esc_attr( $card['state'] ); ?>" aria-labelledby="sh-next-head">
+			<p class="sh-label"><?php esc_html_e( 'Do this next', 'optima-build' ); ?></p>
+			<div class="sh-next-row">
+				<span class="sh-next-mark" aria-hidden="true"></span>
+				<div class="sh-next-text">
+					<h2 id="sh-next-head"><?php echo esc_html( $card['head'] ); ?></h2>
+					<?php if ( '' !== $card['detail'] ) : ?>
+						<p><?php echo esc_html( $card['detail'] ); ?></p>
+					<?php endif; ?>
+				</div>
+				<?php if ( '' !== $card['button'] && '' !== $card['url'] ) : ?>
+					<a class="button button-primary button-hero" href="<?php echo esc_url( $card['url'] ); ?>"><?php echo esc_html( $card['button'] ); ?></a>
+				<?php endif; ?>
+			</div>
+		</section>
+
 		<section class="sh-box sh-glance-line">
-			<div class="sh-status">
-				<span class="sh-pill <?php echo esc_attr( $pill[0] ); ?>"><?php echo esc_html( $pill[1] ); ?></span>
+			<div class="sh-glance-say">
 				<p class="sh-value"><?php echo esc_html( $line ); ?></p>
 				<p class="sh-note">
 					<?php echo esc_html( Optima_Hub_Features::checked_words() ); ?>
 					· <a href="<?php echo esc_url( $s['url'] ); ?>"><?php esc_html_e( 'Site health', 'optima-build' ); ?> &rsaquo;</a>
+					· <a href="<?php echo esc_url( Optima_Hub_Inbox::url() ); ?>"><?php esc_html_e( 'Inbox', 'optima-build' ); ?> &rsaquo;</a>
 				</p>
 			</div>
+			<?php if ( $operator ) : ?>
+				<a class="button button-hero sh-updates-button" href="<?php echo esc_url( Optima_Hub_Admin::url( 'updates' ) ); ?>"><?php esc_html_e( 'Updates', 'optima-build' ); ?><?php echo $v['waiting'] ? ' <span class="sh-count">' . esc_html( (string) $v['waiting'] ) . '</span>' : ''; ?></a>
+			<?php endif; ?>
 		</section>
 
-		<div class="sh-section-head"><p class="sh-label"><?php esc_html_e( 'Dashboards for this site', 'optima-build' ); ?></p></div>
-		<div class="sh-grid sh-glance-doors">
-			<?php foreach ( self::dashboards() as $door ) : ?>
-				<?php if ( '' !== $door['url'] ) : ?>
+		<?php if ( $list && ! Optima_Hub_Glance::complete( $list ) ) : ?>
+			<?php $done = count( array_filter( $list, static fn( $row ) => $row['done'] ) ); ?>
+			<section class="sh-box sh-setup">
+				<h2><?php esc_html_e( 'Finish setting up', 'optima-build' ); ?></h2>
+				<p class="sh-note">
+					<?php
+					/* translators: 1: items done, 2: items in the list */
+					echo esc_html( sprintf( __( '%1$d of %2$d done. This list goes away once every item is done.', 'optima-build' ), $done, count( $list ) ) );
+					?>
+				</p>
+				<ul class="sh-checklist">
+					<?php foreach ( $list as $row ) : ?>
+						<li class="<?php echo $row['done'] ? 'is-done' : 'is-open'; ?>">
+							<span class="sh-check-mark" aria-hidden="true"></span>
+							<span class="screen-reader-text"><?php echo esc_html( $row['done'] ? __( 'Done:', 'optima-build' ) : __( 'To do:', 'optima-build' ) ); ?></span>
+							<span class="sh-check-text"><?php echo esc_html( $row['label'] ); ?></span>
+							<?php if ( ! $row['done'] && '' !== $row['url'] ) : ?>
+								<a href="<?php echo esc_url( $row['url'] ); ?>"><?php esc_html_e( 'Do it', 'optima-build' ); ?> &rsaquo;</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</section>
+		<?php endif; ?>
+
+		<?php if ( $doors ) : ?>
+			<div class="sh-section-head"><p class="sh-label"><?php esc_html_e( 'Dashboards for this site', 'optima-build' ); ?></p></div>
+			<div class="sh-grid sh-glance-doors">
+				<?php foreach ( $doors as $door ) : ?>
 					<a class="sh-box sh-link-card" href="<?php echo esc_url( $door['url'] ); ?>" target="_blank" rel="noopener">
 						<h2><?php echo esc_html( $door['label'] ); ?></h2>
 						<p><?php echo esc_html( $door['note'] ); ?></p>
 					</a>
-				<?php else : ?>
-					<div class="sh-box sh-link-card is-off">
-						<h2><?php echo esc_html( $door['label'] ); ?></h2>
-						<p><?php echo esc_html( $door['note'] ); ?></p>
-					</div>
-				<?php endif; ?>
-			<?php endforeach; ?>
-		</div>
-
-		<div class="sh-grid sh-grid-3 sh-glance-queue">
-			<section class="sh-box">
-				<div class="sh-section-row">
-					<h2><?php esc_html_e( 'Updates', 'optima-build' ); ?> <span class="sh-count"><?php echo esc_html( (string) $v['waiting'] ); ?></span></h2>
-					<?php if ( $operator ) : ?>
-						<a href="<?php echo esc_url( Optima_Hub_Admin::url( 'updates' ) ); ?>"><?php esc_html_e( 'Updates', 'optima-build' ); ?> &rsaquo;</a>
-					<?php endif; ?>
-				</div>
-				<?php if ( $v['rows'] ) : ?>
-					<ul class="sh-waiting">
-						<?php foreach ( array_slice( $v['rows'], 0, self::SHOW ) as $row ) : ?>
-							<li>
-								<span><?php echo esc_html( $row['name'] ); ?></span>
-								<span class="sh-ver"><?php echo esc_html( $row['from'] . ' to ' . $row['to'] ); ?><?php echo $row['test'] ? ' <span class="sh-tag is-held">' . esc_html__( 'Test', 'optima-build' ) . '</span>' : ''; ?></span>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-					<?php if ( $operator ) : ?>
-						<p class="sh-actions"><a class="button button-primary" href="<?php echo esc_url( Optima_Hub_Admin::url( 'updates' ) ); ?>"><?php esc_html_e( 'Open Updates', 'optima-build' ); ?></a></p>
-					<?php endif; ?>
-				<?php else : ?>
-					<p class="sh-note"><?php echo esc_html( Optima_Hub_Catalog::unreachable() ? __( 'Could not reach GitHub, so this may be old.', 'optima-build' ) : __( 'Every feature is on its newest version.', 'optima-build' ) ); ?></p>
-				<?php endif; ?>
-			</section>
-
-			<section class="sh-box">
-				<div class="sh-section-row">
-					<h2><?php esc_html_e( 'Inbox', 'optima-build' ); ?> <span class="sh-count"><?php echo esc_html( (string) $inbox ); ?></span></h2>
-					<a href="<?php echo esc_url( Optima_Hub_Inbox::url() ); ?>"><?php esc_html_e( 'Open', 'optima-build' ); ?> &rsaquo;</a>
-				</div>
-				<?php
-				// Inbox lists exactly what it counts.
-				$rows = array();
-				foreach ( $kinds as $kind ) {
-					foreach ( $kind['rows'] as $row ) {
-						$rows[] = array( 'kind' => $kind['label'], 'title' => $row['title'], 'note' => $row['note'], 'url' => current_user_can( $kind['cap'] ) ? $row['url'] : '' );
-					}
-				}
-				?>
-				<?php if ( $rows ) : ?>
-					<ul class="sh-waiting">
-						<?php foreach ( array_slice( $rows, 0, self::SHOW ) as $row ) : ?>
-							<li>
-								<div>
-									<?php $title = '' !== $row['title'] ? $row['title'] : __( '(no title)', 'optima-build' ); ?>
-									<?php if ( '' !== $row['url'] ) : ?>
-										<a href="<?php echo esc_url( $row['url'] ); ?>"><?php echo esc_html( $title ); ?></a>
-									<?php else : ?>
-										<strong><?php echo esc_html( $title ); ?></strong>
-									<?php endif; ?>
-									<p class="sh-note"><?php echo esc_html( $row['kind'] . ' · ' . $row['note'] ); ?></p>
-								</div>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-					<?php if ( $inbox > min( count( $rows ), self::SHOW ) ) : ?>
-						<p class="sh-note"><?php echo esc_html( sprintf( /* translators: %d: more items */ __( 'And %d more.', 'optima-build' ), $inbox - min( count( $rows ), self::SHOW ) ) ); ?></p>
-					<?php endif; ?>
-				<?php else : ?>
-					<p class="sh-note"><?php esc_html_e( 'Nothing waiting.', 'optima-build' ); ?></p>
-				<?php endif; ?>
-			</section>
-
-			<section class="sh-box">
-				<div class="sh-section-row">
-					<h2><?php esc_html_e( 'Requests', 'optima-build' ); ?> <span class="sh-count"><?php echo esc_html( (string) $requests['count'] ); ?></span></h2>
-					<a href="<?php echo esc_url( $requests['url'] ); ?>"><?php esc_html_e( 'All', 'optima-build' ); ?> &rsaquo;</a>
-				</div>
-				<?php if ( $requests['rows'] ) : ?>
-					<ul class="sh-waiting">
-						<?php foreach ( array_slice( $requests['rows'], 0, self::SHOW ) as $row ) : ?>
-							<li>
-								<div>
-									<a href="<?php echo esc_url( $row['url'] ); ?>"><?php echo esc_html( $row['title'] ); ?></a>
-									<p class="sh-note"><?php echo esc_html( $row['note'] ); ?></p>
-								</div>
-								<span class="sh-pill is-<?php echo esc_attr( $row['state'] ); ?>"><?php echo esc_html( $row['pill'] ); ?></span>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-				<?php else : ?>
-					<p class="sh-note"><?php esc_html_e( 'No open requests.', 'optima-build' ); ?></p>
-				<?php endif; ?>
-			</section>
-		</div>
-
-		<section class="sh-box sh-glance-facts">
-			<?php foreach ( self::facts() as $fact ) : ?>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+		<?php $unlinked = Optima_Hub_Glance::unlinked( count( $all ) - count( $doors ) ); ?>
+		<?php if ( '' !== $unlinked ) : ?>
+			<p class="sh-note sh-unlinked">
+				<?php echo esc_html( $unlinked ); ?>
 				<?php if ( $operator ) : ?>
-					<a href="<?php echo esc_url( $fact['url'] ); ?>">
-						<span class="sh-label"><?php echo esc_html( $fact['label'] ); ?></span>
-						<strong><?php echo esc_html( $fact['value'] ); ?></strong>
-					</a>
-				<?php else : ?>
-					<span class="sh-fact-item">
-						<span class="sh-label"><?php echo esc_html( $fact['label'] ); ?></span>
-						<strong><?php echo esc_html( $fact['value'] ); ?></strong>
-					</span>
+					<a href="<?php echo esc_url( $urls['dashboards'] ); ?>"><?php esc_html_e( 'Link them', 'optima-build' ); ?> &rsaquo;</a>
+					<span><?php esc_html_e( '(add their addresses to the theme\'s setup file, under dashboards, then refill blank fields)', 'optima-build' ); ?></span>
 				<?php endif; ?>
-			<?php endforeach; ?>
-		</section>
+			</p>
+		<?php endif; ?>
+
+		<?php self::finder(); ?>
 		<?php
 		Optima_Admin_UI::close();
+	}
+
+	/**
+	 * Find a setting: every screen this person can open, by menu item, with each
+	 * item's one-line hint, and a search box that hides what does not match
+	 * (plugin-first rule 49, Joy 2026-12-09). Plain script, no library.
+	 */
+	private static function finder(): void {
+		$dir = Optima_Admin_UI::directory();
+		if ( ! $dir ) {
+			return;
+		}
+		?>
+		<section class="sh-box sh-dir" aria-labelledby="sh-dir-head">
+			<h2 id="sh-dir-head"><?php esc_html_e( 'Find a setting', 'optima-build' ); ?></h2>
+			<p class="sh-note"><?php esc_html_e( 'Every screen, by where it sits in the menu. Type a word to narrow the list.', 'optima-build' ); ?></p>
+			<label class="screen-reader-text" for="sh-dir-q"><?php esc_html_e( 'Find a setting', 'optima-build' ); ?></label>
+			<input type="search" id="sh-dir-q" class="sh-dir-q" placeholder="<?php esc_attr_e( 'For example: hours, phone, reviews, redirects', 'optima-build' ); ?>" autocomplete="off">
+			<div class="sh-dir-groups">
+				<?php foreach ( $dir as $group ) : ?>
+					<div class="sh-dir-group" data-words="<?php echo esc_attr( strtolower( $group['label'] . ' ' . $group['hint'] ) ); ?>">
+						<h3><?php echo esc_html( $group['label'] ); ?></h3>
+						<?php if ( '' !== $group['hint'] ) : ?>
+							<p class="sh-note"><?php echo esc_html( $group['hint'] ); ?></p>
+						<?php endif; ?>
+						<ul>
+							<?php foreach ( $group['screens'] as $screen ) : ?>
+								<li><a href="<?php echo esc_url( $screen['url'] ); ?>"><?php echo esc_html( $screen['label'] ); ?></a></li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<p class="sh-note sh-dir-none" hidden><?php esc_html_e( 'Nothing matches. Try another word, or the Find box at the top.', 'optima-build' ); ?></p>
+		</section>
+		<script>
+		( function () {
+			var box = document.getElementById( 'sh-dir-q' );
+			if ( ! box ) { return; }
+			var groups = document.querySelectorAll( '.sh-dir-group' );
+			var none = document.querySelector( '.sh-dir-none' );
+			box.addEventListener( 'input', function () {
+				var q = box.value.trim().toLowerCase();
+				var shown = 0;
+				groups.forEach( function ( g ) {
+					var whole = q && g.getAttribute( 'data-words' ).indexOf( q ) !== -1;
+					var any = false;
+					g.querySelectorAll( 'li' ).forEach( function ( li ) {
+						var hit = ! q || whole || li.textContent.toLowerCase().indexOf( q ) !== -1;
+						li.hidden = ! hit;
+						any = any || hit;
+					} );
+					g.hidden = ! any;
+					shown += any ? 1 : 0;
+				} );
+				none.hidden = shown > 0;
+			} );
+		} )();
+		</script>
+		<?php
 	}
 
 	/** The one-time message after an action that returns here. */
