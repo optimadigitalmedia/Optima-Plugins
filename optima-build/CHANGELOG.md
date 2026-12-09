@@ -3,6 +3,7 @@
 ## 0.7.11.11 (2026-12-09)
 
 - Optima tools, Updates has an Update all button when two or more Optima plugins are waiting: in the status line on top and above the Plugins list. It updates every waiting plugin in one pass, Optima Core first, the other features next, Optima Build itself last, keeps active plugins active, logs each one in Recent changes and comes back to Updates with one line naming what updated and what did not. (Joy asked for it, 2026-12-09.)
+- Every Optima screen's top bar wears Optima's brand (shared admin kit 1.10.0.0, every plugin carries it): a navy band with a gold rule, the official Optima logo on the right, the client's logo and name in white on the left, and the Find box on the band. Joy, 2026-12-09: the ported upstream look read as another brand; ports keep their function, never their look. A white-label site (OPTIMA_HUB_BRAND false) keeps the plain bar.
 - Update now and Update all share one updater that runs the upgrades in a single pass, since WordPress clears the waiting-updates list after each upgrade.
 
 ## 0.7.11.10 (2026-12-02)
