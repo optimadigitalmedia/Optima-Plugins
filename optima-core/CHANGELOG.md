@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.0.7 (2026-12-09)
+
+- Fix: an office with no "Phones answered" hours no longer stops the page with a critical error. The office card skipped the check and read an empty value as a list of hours; it now prints no hour lines instead. Found on the FHLG dev homepage.
+
+## 1.15.0.6 (2026-12-09)
+
+- The Optima menu's icon is the real Optima mark in full color (the ring and arrow from the official logo file, on a white tile), not a one-color arrow. Joy, 2026-12-09. A white-label site keeps a plain icon.
+- Optima admin kit 1.10.0.0: every Optima screen's top bar is Optima's navy band with a gold rule and the official Optima logo.
+
 ## 1.15.0.5 (2026-12-02)
 
 - Optima admin kit 1.9.0.0: the Build menu item is now Optima tools, under an "Optima team" label that only operators see (it takes the sidebar's own colors). On the Optima tools screens, their screens are a list on the left instead of a row of tabs; narrow screens keep the row. A white-label site reads "Web team" and "Build tools".

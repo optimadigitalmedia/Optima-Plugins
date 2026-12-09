@@ -77,11 +77,20 @@ final class Optima_Core_Admin {
 		return class_exists( 'Optima_Hub_Admin' );
 	}
 
+	/** The Optima mark (ring and arrow from the official logo file) on a white tile. */
+	public static function menu_icon(): void {
+		$url = plugin_dir_url( dirname( __DIR__ ) . '/optima-core.php' ) . 'assets/optima-mark.svg';
+		echo '<style>#adminmenu #toplevel_page_optima div.wp-menu-image{background:url(' . esc_url( $url ) . ') no-repeat center / 20px 20px;}</style>';
+	}
+
 	public static function menu() {
 		$label = Optima_Admin_UI::branded() ? 'Optima' : 'Site Build';
-		$icon  = 'data:image/svg+xml;base64,' . base64_encode(
-			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#1272C4" d="M7.2 0H24v16.8l-5.28-5.28L5.28 24 0 18.72 12.48 5.28Z"/></svg>'
-		);
+		// The real Optima mark in full color, drawn by menu_icon() (WordPress repaints
+		// SVG menu icons in one color). A white-label site keeps a plain icon.
+		$icon  = Optima_Admin_UI::branded() ? 'none' : 'dashicons-admin-generic';
+		if ( Optima_Admin_UI::branded() ) {
+			add_action( 'admin_head', array( __CLASS__, 'menu_icon' ) );
+		}
 		// A theme's own Build menu (Optima Build, Recon Build) comes first: the
 		// screens join it so the site has one Optima menu, not two. The page slug
 		// stays "optima" either way, so every link to these screens still works.

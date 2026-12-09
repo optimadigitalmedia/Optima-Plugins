@@ -12,11 +12,11 @@ a theme never orphans content.
 | `optima-accessibility` | 0.1.22.1 |
 | `optima-aeo` | 0.2.14.1 |
 | `optima-analytics` | 0.1.24.2 |
-| `optima-build` | 0.7.11.10 |
+| `optima-build` | 0.7.11.11 |
 | `optima-cards` | 1.2.1.1 |
 | `optima-chat` | 0.3.7.1 |
 | `optima-contact` | 0.1.11.15 |
-| `optima-core` | 1.15.0.5 |
+| `optima-core` | 1.15.0.7 |
 | `optima-crm` | 0.1.1.6 |
 | `optima-events` | 0.14.3.14 |
 | `optima-forms-guard` | 0.3.7.3 |

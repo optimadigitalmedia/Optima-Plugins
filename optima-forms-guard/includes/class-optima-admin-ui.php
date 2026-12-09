@@ -47,7 +47,7 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 
 	final class Optima_Admin_UI {
 
-		const VERSION = '1.9.0.0';
+		const VERSION = '1.10.0.0';
 
 		/** Show the Optima mark and sign-off. */
 		public static function branded(): bool {
@@ -162,11 +162,12 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				$side = (string) ob_get_clean();
 			}
 			echo '<div class="wrap sh' . ( '' !== $side ? ' has-side' : '' ) . '">';
-			echo '<div class="sh-top">';
+			// A branded site's top bar is Optima's navy band with the Optima logo (kit 1.10.0.0).
+			echo '<div class="sh-top' . ( self::branded() ? ' is-optima' : '' ) . '">';
 			self::lockup();
 			self::finder();
 			if ( self::branded() ) {
-				echo '<p class="sh-brand"><span class="sh-mark" aria-hidden="true"></span>Optima</p>';
+				echo '<p class="sh-brand" role="img" aria-label="Optima"></p>';
 			}
 			echo '</div>';
 			echo $side; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- printed by nav(), escaped there.
@@ -571,11 +572,11 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				$head  = self::LISTS[ self::$screen_slug ];
 				$group = self::group( self::$screen_slug, '' );
 				echo '<div class="wrap sh sh-listhead">';
-				echo '<div class="sh-top">';
+				echo '<div class="sh-top' . ( self::branded() ? ' is-optima' : '' ) . '">';
 				self::lockup();
 				self::finder();
 				if ( self::branded() ) {
-					echo '<p class="sh-brand"><span class="sh-mark" aria-hidden="true"></span>Optima</p>';
+					echo '<p class="sh-brand" role="img" aria-label="Optima"></p>';
 				}
 				echo '</div>';
 				echo '<header class="sh-head"><div>';
