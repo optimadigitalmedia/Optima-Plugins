@@ -250,8 +250,12 @@ final class Optima_Hub_Updates {
 			foreach ( $f['plugins'] as $p ) {
 				$name = $p['slug'] === $slug ? self::plugin_name( $p ) : $name;
 			}
+			$many = count( array_filter( $f['plugins'], static fn( $p ) => '' !== $p['available'] ) ) > 1;
 			/* translators: %s: plugin name */
-			$go = self::action( $slug, 'update', sprintf( __( 'Update %s', 'optima-build' ), $name ), true );
+			$go = self::action( $slug, 'update', sprintf( __( 'Update %s', 'optima-build' ), $name ), ! $many );
+			if ( $many ) {
+				$go = self::action( '', 'update_all', __( 'Update all', 'optima-build' ), true ) . ' ' . $go;
+			}
 		} elseif ( 'theme' === $next['go'] ) {
 			$go = $f['theme']['button'] && '' === $f['theme']['problem']
 				? self::action( '', 'theme', __( 'Update theme', 'optima-build' ), true )
@@ -349,7 +353,14 @@ final class Optima_Hub_Updates {
 
 	/** Step 2: every Optima plugin, waiting ones on top with Optima Core first. */
 	private static function step_plugins( array $f ): string {
-		$html = '<ul class="sh-waiting">';
+		$html    = '';
+		$waiting = count( array_filter( $f['plugins'], static fn( $p ) => '' !== $p['available'] ) );
+		if ( $waiting > 1 ) {
+			/* translators: %d: number of plugins waiting */
+			$html .= '<p class="sh-note">' . esc_html( sprintf( __( '%d updates are waiting. Update all runs them in order: Optima Core first, Optima Build last.', 'optima-build' ), $waiting ) ) . '</p>'
+				. '<div class="sh-btns">' . self::action( '', 'update_all', __( 'Update all', 'optima-build' ), true ) . '</div>';
+		}
+		$html .= '<ul class="sh-waiting">';
 		foreach ( $f['plugins'] as $p ) {
 			$html .= '<li><div><strong>' . esc_html( self::plugin_name( $p ) ) . '</strong><p class="sh-note">';
 			$html .= esc_html(

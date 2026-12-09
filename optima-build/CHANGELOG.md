@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.11.11 (2026-12-09)
+
+- Optima tools, Updates has an Update all button when two or more Optima plugins are waiting: in the status line on top and above the Plugins list. It updates every waiting plugin in one pass, Optima Core first, the other features next, Optima Build itself last, keeps active plugins active, logs each one in Recent changes and comes back to Updates with one line naming what updated and what did not. (Joy asked for it, 2026-12-09.)
+- Update now and Update all share one updater that runs the upgrades in a single pass, since WordPress clears the waiting-updates list after each upgrade.
+
 ## 0.7.11.10 (2026-12-02)
 
 Brought in from upstream Build 0.13.0 and 0.14.0 (the Updates screen), with Optima's words and look:

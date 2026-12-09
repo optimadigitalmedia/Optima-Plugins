@@ -252,6 +252,44 @@ final class Optima_Hub_Features {
 			/* translators: 1: feature name, 2: version */
 			self::back( sprintf( __( '%1$s is on v%2$s.', 'optima-build' ), $name, $result ), 'success', 'updates' );
 		}
+		if ( 'update_all' === $do ) {
+			// Every waiting Optima update in one pass: Optima Core first (every other
+			// plugin calls it), the other features next, Optima Build itself last.
+			$updates = get_site_transient( 'update_plugins' );
+			$waiting = array();
+			foreach ( array_merge( array( 'optima-core' ), array_keys( $features ), array( 'optima-build' ) ) as $s ) {
+				if ( isset( $waiting[ $s ] ) || ( 'optima-build' !== $s && ! isset( $features[ $s ] ) ) ) {
+					continue;
+				}
+				if ( is_object( $updates ) && ! empty( $updates->response[ self::file( $s ) ] ) ) {
+					$waiting[ $s ] = self::status( $s )['version'];
+				}
+			}
+			if ( ! $waiting ) {
+				self::back( __( 'Nothing is waiting. Check for new versions first.', 'optima-build' ), 'error', 'updates' );
+			}
+			$done   = array();
+			$failed = array();
+			foreach ( self::update_plugins( array_keys( $waiting ) ) as $s => $result ) {
+				$name = 'optima-build' === $s ? __( 'Optima Build', 'optima-build' ) : (string) $features[ $s ]['name'];
+				if ( is_wp_error( $result ) ) {
+					self::log( $s, 'update', false, $result->get_error_message() );
+					$failed[] = $name . ' (' . $result->get_error_message() . ')';
+					continue;
+				}
+				self::log( $s, 'update', true, $waiting[ $s ] . ' > ' . $result );
+				$done[] = $name . ' v' . $result;
+			}
+			$msg = $done
+				/* translators: %s: list of plugins and versions */
+				? sprintf( __( 'Updated: %s.', 'optima-build' ), implode( ', ', $done ) )
+				: '';
+			if ( $failed ) {
+				/* translators: %s: list of plugins and errors */
+				$msg .= ( '' !== $msg ? ' ' : '' ) . sprintf( __( 'Did not update: %s.', 'optima-build' ), implode( ', ', $failed ) );
+			}
+			self::back( $msg, $failed ? 'error' : 'success', 'updates' );
+		}
 		if ( 'theme' === $do ) {
 			$result = self::update_theme();
 			if ( is_wp_error( $result ) ) {
@@ -402,39 +440,72 @@ final class Optima_Hub_Features {
 	 * @return string|WP_Error The new version.
 	 */
 	private static function update_plugin( string $slug ) {
+		$results = self::update_plugins( array( $slug ) );
+		return $results[ $slug ];
+	}
+
+	/**
+	 * Update several installed plugins in one pass, in the order given. One pass,
+	 * because WordPress clears the list of waiting updates after every upgrade:
+	 * a second upgrade started after the first would find nothing waiting.
+	 * Active plugins stay active.
+	 *
+	 * @param string[] $slugs
+	 * @return array<string, string|WP_Error> New version or error, per slug.
+	 */
+	private static function update_plugins( array $slugs ): array {
+		$out = array();
 		if ( ! current_user_can( 'update_plugins' ) || ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) ) {
-			return new WP_Error( 'optima_hub', __( 'This site does not allow updates from the dashboard.', 'optima-build' ) );
+			$err = new WP_Error( 'optima_hub', __( 'This site does not allow updates from the dashboard.', 'optima-build' ) );
+			return array_fill_keys( $slugs, $err );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$file    = self::file( $slug );
-		$updates = get_site_transient( 'update_plugins' );
-		if ( ! is_object( $updates ) || empty( $updates->response[ $file ] ) ) {
-			return new WP_Error( 'optima_hub', __( 'No update is waiting for it. Check for new versions first.', 'optima-build' ) );
-		}
 		if ( 'direct' !== get_filesystem_method() ) {
-			return new WP_Error( 'optima_hub', __( 'The host needs file access set to direct before plugins can be updated from here.', 'optima-build' ) );
+			$err = new WP_Error( 'optima_hub', __( 'The host needs file access set to direct before plugins can be updated from here.', 'optima-build' ) );
+			return array_fill_keys( $slugs, $err );
 		}
-		$was_on  = is_plugin_active( $file );
-		$skin    = new WP_Ajax_Upgrader_Skin();
-		$results = ( new Plugin_Upgrader( $skin ) )->bulk_upgrade( array( $file ) );
-		$errors  = $skin->get_errors();
-		if ( $errors instanceof WP_Error && $errors->has_errors() ) {
-			return $errors;
-		}
-		if ( ! is_array( $results ) || empty( $results[ $file ] ) || is_wp_error( $results[ $file ] ) ) {
-			return ( is_array( $results ) && is_wp_error( $results[ $file ] ?? null ) ) ? $results[ $file ] : new WP_Error( 'optima_hub', __( 'The update did not finish.', 'optima-build' ) );
-		}
-		wp_clean_plugins_cache( true );
-		if ( $was_on && ! is_plugin_active( $file ) ) {
-			$on = activate_plugin( $file, '', false, true );
-			if ( is_wp_error( $on ) ) {
-				return $on;
+		$updates = get_site_transient( 'update_plugins' );
+		$files   = array();
+		$was_on  = array();
+		foreach ( $slugs as $slug ) {
+			$file = self::file( $slug );
+			if ( ! is_object( $updates ) || empty( $updates->response[ $file ] ) ) {
+				$out[ $slug ] = new WP_Error( 'optima_hub', __( 'No update is waiting for it. Check for new versions first.', 'optima-build' ) );
+				continue;
 			}
+			$files[ $slug ]  = $file;
+			$was_on[ $slug ] = is_plugin_active( $file );
 		}
+		if ( ! $files ) {
+			return $out;
+		}
+		$skin    = new WP_Ajax_Upgrader_Skin();
+		$results = ( new Plugin_Upgrader( $skin ) )->bulk_upgrade( array_values( $files ) );
+		$errors  = $skin->get_errors();
+		wp_clean_plugins_cache( true );
 		$plugins = get_plugins();
-		return (string) ( $plugins[ $file ]['Version'] ?? '' );
+		foreach ( $files as $slug => $file ) {
+			$r = is_array( $results ) ? ( $results[ $file ] ?? null ) : null;
+			if ( is_wp_error( $r ) ) {
+				$out[ $slug ] = $r;
+				continue;
+			}
+			if ( empty( $r ) ) {
+				$out[ $slug ] = ( $errors instanceof WP_Error && $errors->has_errors() ) ? $errors : new WP_Error( 'optima_hub', __( 'The update did not finish.', 'optima-build' ) );
+				continue;
+			}
+			if ( $was_on[ $slug ] && ! is_plugin_active( $file ) ) {
+				$on = activate_plugin( $file, '', false, true );
+				if ( is_wp_error( $on ) ) {
+					$out[ $slug ] = $on;
+					continue;
+				}
+			}
+			$out[ $slug ] = (string) ( $plugins[ $file ]['Version'] ?? '' );
+		}
+		return $out;
 	}
 
 	/**
