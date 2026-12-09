@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0.7 (2026-12-09)
+
+- Fix: an office with no "Phones answered" hours no longer stops the page with a critical error. The office card skipped the check and read an empty value as a list of hours; it now prints no hour lines instead. Found on the FHLG dev homepage.
+
 ## 1.15.0.6 (2026-12-09)
 
 - The Optima menu's icon is the real Optima mark in full color (the ring and arrow from the official logo file, on a white tile), not a one-color arrow. Joy, 2026-12-09. A white-label site keeps a plain icon.

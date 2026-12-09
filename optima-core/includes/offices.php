@@ -718,8 +718,14 @@ final class Optima_Core_Offices {
 		if ( '24/7' === $rows ) {
 			return array( 'Every day, around the clock' );
 		}
+		if ( ! is_array( $rows ) ) {
+			return array();
+		}
 		$per_day = array();
-		foreach ( (array) $rows as $r ) {
+		foreach ( $rows as $r ) {
+			if ( ! is_array( $r ) || empty( $r['days'] ) || ! is_array( $r['days'] ) || ! isset( $r['opens'], $r['closes'] ) ) {
+				continue;
+			}
 			foreach ( $r['days'] as $d ) {
 				$per_day[ $d ][] = self::short_time( $r['opens'] ) . ' to ' . self::short_time( '24:00' === $r['closes'] ? '00:00' : $r['closes'] );
 			}

@@ -77,5 +77,11 @@ Optima_Hours_Schema::$props = array();
 $node = $O::node( $office );
 ok( 0 === $count( $node ), 'unconfirmed Optima Hours schedule: the office node prints no hours' );
 
+// 6. An office with no phone hours ('') or odd rows: the card's hour lines are empty, never a fatal error (FHLG homepage, 2026-12-09).
+$tz = new DateTimeZone( 'America/New_York' );
+ok( array() === $O::hours_lines( '', $tz ), 'no phone hours: no lines, no error' );
+ok( array() === $O::hours_lines( array( '', array( 'days' => 'Mo' ) ), $tz ), 'malformed hour rows are skipped' );
+ok( 1 === count( $O::hours_lines( $office['hours'], $tz ) ), 'real rows still make a line' );
+
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );
