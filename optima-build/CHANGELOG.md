@@ -3,7 +3,6 @@
 ## 0.7.12.0 (2026-12-09)
 
 - **WordPress checks say "to fix" when the Fix card does** (Joy, 2026-12-15): a critical item reads "1 to fix, 2 to look at", matching the card above it.
-
 - **Overview, simpler** (Joy, 2026-12-09, rules 46 and 49): one Do this next card (the same first step as Updates, then the Inbox, then the first open setup item, else "All good, nothing to do."), one small grey status line under it (with an Updates link only when the card is not already Updates, so Updates never shows twice), a Finish setting up checklist (business details, dashboards, theme key, email, site lock) that hides once done, only the linked dashboards with one line for the rest, and Find a setting: every screen by group, with a search box.
 - Removed from Overview: the queue lists and the row of site facts (the Inbox and Updates carry them).
 - **Inbox, one count** for everything in its tabs: requests, approvals, new reviews, chat questions, profiles waiting, and site edits from the Change log.
