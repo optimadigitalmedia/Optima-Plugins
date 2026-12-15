@@ -71,7 +71,7 @@ final class Optima_Events_Regions {
 
 	/** Events, Regions. Optima_Events_Directory::menu() moves it next to Topics, after Speakers. */
 	public static function menu(): void {
-		add_submenu_page( Optima_Events_Admin::SLUG, __( 'Regions', 'optima-events' ), __( 'Regions', 'optima-events' ), 'manage_categories', 'edit-tags.php?taxonomy=' . self::TAX . '&post_type=' . Optima_Events::EVENT );
+		add_submenu_page( Optima_Events_Admin::parent(), __( 'Regions', 'optima-events' ), __( 'Regions', 'optima-events' ), 'manage_categories', 'edit-tags.php?taxonomy=' . self::TAX . '&post_type=' . Optima_Events::EVENT );
 	}
 
 	/* ---------- which regions ---------- */

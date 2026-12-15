@@ -91,7 +91,7 @@ final class Optima_Events_Vendors {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $screen && self::TYPE === $screen->post_type ) {
 			$submenu_file = 'edit.php?post_type=' . self::TYPE; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-			return Optima_Events_Admin::SLUG;
+			return Optima_Events_Admin::parent();
 		}
 		return $file;
 	}

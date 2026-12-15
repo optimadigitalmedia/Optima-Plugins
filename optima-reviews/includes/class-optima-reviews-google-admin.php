@@ -310,9 +310,9 @@ final class Optima_Reviews_Google_Admin {
 			printf(
 				'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
 				/* translators: %s: what is waiting */
-				esc_html( sprintf( __( 'Waiting in the Review inbox: %s.', 'optima-reviews' ), implode( __( ' and ', 'optima-reviews' ), $parts ) ) ),
+				esc_html( sprintf( __( 'Waiting in New reviews: %s.', 'optima-reviews' ), implode( __( ' and ', 'optima-reviews' ), $parts ) ) ),
 				esc_url( Optima_Reviews_Inbox::url() ),
-				esc_html__( 'Open the Review inbox', 'optima-reviews' )
+				esc_html__( 'Open New reviews', 'optima-reviews' )
 			);
 		}
 	}

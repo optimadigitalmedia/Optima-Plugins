@@ -3,15 +3,18 @@
  * Optima tools, Updates: everything it takes to update a site, on one screen,
  * calm when nothing needs doing (ported from the upstream Build 0.13.0 and 0.14.0).
  *
- * Top to bottom: one status line (what needs doing now, or "Everything is up
- * to date. Checked 3 hours ago." with Check again), Copy the update report,
- * then the six steps: Check for new versions, Plugins, Theme, Page copy, Bring
- * changes back, Check the site. A step that needs someone opens on top with
- * everything it needs; the rest are one short list, a check mark and one line
- * each, and each row opens its full section under it. The rarer tools (Fill
- * from theme again, Release channel, Email, Site lock, Recent changes) sit in
- * one closed Other tools fold; one that needs someone opens on top instead.
- * Copy the update report shows again at the bottom.
+ * Top to bottom (dummy-proofed, Joy 2026-12-15): one plain card with one
+ * button ("Fix 1 thing: WordPress checks", or "All up to date" in green), the
+ * Steps heading with Copy the update report as a small link beside it, then the
+ * six steps: Check for new versions, Plugins, Theme, Page copy, Save site edits
+ * to the repo, Check the site. Only a step that needs someone opens, on top;
+ * the rest are one short list, a check mark, the step's name and one word
+ * (Done, Up to date), and each row opens its full section under it. Step 6
+ * shows only what to fix; what to look at and what is fine sit in two closed
+ * folds. The rarer tools (Refill blank fields from setup file, Get test
+ * versions, Email, Site lock, Recent changes) sit in one closed Other tools
+ * fold; one that needs someone opens on top instead. Notices from other
+ * plugins and WordPress sit in the admin kit's Messages fold under the title.
  *
  * Nothing here is a new feature: every section reads the code that already
  * does the job (Optima_Hub_Features, Optima_Hub_Themes, Optima_Hub_Setup,
@@ -70,7 +73,10 @@ final class Optima_Hub_Updates {
 		echo '<div class="sh-upd">';
 		echo '<textarea id="sh-upd-report" class="sh-upd-report" hidden readonly aria-hidden="true">' . esc_textarea( self::report( $f, $steps ) ) . '</textarea>';
 		self::status_line( $next, $f, $needy );
-		self::copy_button( 'top' );
+		// The steps' heading, with Copy the update report as a small link beside it (Joy, 2026-12-15).
+		echo '<div class="sh-upd-bar"><h2 class="sh-upd-h">' . esc_html__( 'Steps', 'optima-build' ) . '</h2>';
+		self::copy_button();
+		echo '</div>';
 
 		// The steps that need someone come first, open, then any other tool that does.
 		$open = array_keys( array_filter( $steps, static fn( $st ) => $st['needs'] ) );
@@ -85,13 +91,14 @@ final class Optima_Hub_Updates {
 		// The rest: one short list. Each row is a closed fold that opens its section under it.
 		$rest = array_values( array_diff( array_keys( $steps ), $open ) );
 		if ( $rest ) {
-			echo '<section class="sh-box sh-upd-sums"><h2 class="sh-upd-h">' . esc_html( $open ? __( 'The other steps', 'optima-build' ) : __( 'The six steps', 'optima-build' ) ) . '</h2><ul class="sh-upd-list">';
+			// A step that needs nobody is one closed row: its name and one word (Done, Up to date).
+			echo '<section class="sh-box sh-upd-sums" aria-label="' . esc_attr( $open ? __( 'The other steps', 'optima-build' ) : __( 'The six steps', 'optima-build' ) ) . '"><ul class="sh-upd-list">';
 			foreach ( $rest as $n ) {
 				$st = $steps[ $n ];
 				echo '<li class="sh-upd-sum is-' . esc_attr( $st['mark'] ) . '"><details id="' . esc_attr( self::ANCHORS[ $n ] ) . '"><summary>'
-					. '<span class="sh-upd-mark" aria-hidden="true"></span>'
-					. '<span class="screen-reader-text">' . esc_html( 'off' === $st['mark'] ? __( 'Not used here:', 'optima-build' ) : __( 'Done:', 'optima-build' ) ) . ' </span>'
-					. '<span class="sh-upd-sum-text"><strong>' . esc_html( $st['title'] ) . ':</strong> ' . esc_html( $st['line'] ) . '</span>'
+					/* translators: 1: step number, 2: step name */
+					. '<span class="sh-upd-sum-text"><strong>' . esc_html( sprintf( __( '%1$d. %2$s', 'optima-build' ), $n, $st['title'] ) ) . '</strong></span>'
+					. Optima_Admin_UI::pill( $st['mark'], $st['word'] )
 					. '<span class="sh-upd-sum-go" aria-hidden="true">&rsaquo;</span></summary>'
 					. '<div class="sh-upd-step">' . $body[ $n ] . '</div></details></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each section's HTML is escaped where it is built.
 			}
@@ -99,9 +106,49 @@ final class Optima_Hub_Updates {
 		}
 
 		self::other_fold( array_values( array_filter( $tools, static fn( $t ) => ! $t['needs'] ) ) );
-		self::copy_button( 'bottom' );
 		echo '</div>';
 		self::script();
+	}
+
+	/**
+	 * The status line's next step, for Overview's Do this next card: the same
+	 * facts and the same words as the top of this screen, with where its button
+	 * goes (this screen, at the step that needs someone) and what it says.
+	 *
+	 * @return array{state:string,head:string,detail:string,go:string,url:string,button:string,waiting:int}
+	 */
+	public static function next_step(): array {
+		$f     = self::facts();
+		$needy = array_values( array_filter( self::other_tools(), static fn( $t ) => $t['needs'] ) );
+		$next  = Optima_Hub_Update_Report::next( $f + array( 'other' => array_column( $needy, 'title' ) ) );
+		$base  = Optima_Hub_Admin::url( 'updates' );
+		$wait  = count( array_filter( $f['plugins'], static fn( $p ) => '' !== $p['available'] ) );
+		$go    = $next['go'];
+		if ( 0 === strpos( $go, 'update:' ) ) {
+			/* translators: %d: plugins waiting */
+			$button = sprintf( _n( 'Update %d plugin', 'Update %d plugins', $wait, 'optima-build' ), $wait );
+			$url    = $base . '#' . self::ANCHORS[2];
+		} elseif ( 'theme' === $go ) {
+			$button = __( 'Go to the theme', 'optima-build' );
+			$url    = $base . '#' . self::ANCHORS[3];
+		} elseif ( 'copy' === $go ) {
+			$button = __( 'Go to page copy', 'optima-build' );
+			$url    = $base . '#' . self::ANCHORS[4];
+		} elseif ( 'changes' === $go ) {
+			$button = __( 'Go to step 5', 'optima-build' );
+			$url    = $base . '#' . self::ANCHORS[5];
+		} elseif ( 'health' === $go ) {
+			$button = __( 'See what to fix', 'optima-build' );
+			$url    = self::fix_url( $f );
+		} elseif ( 'other' === $go && $needy ) {
+			/* translators: %s: tool name, e.g. "Email" */
+			$button = sprintf( __( 'Go to %s', 'optima-build' ), $needy[0]['title'] );
+			$url    = $base . '#' . $needy[0]['id'];
+		} else {
+			$button = __( 'Check for updates', 'optima-build' );
+			$url    = $base;
+		}
+		return $next + array( 'url' => $url, 'button' => $button, 'waiting' => $wait );
 	}
 
 	/* The facts ---------------------------------------------------------- */
@@ -112,6 +159,7 @@ final class Optima_Hub_Updates {
 		$plugins = self::plugin_rows();
 		$waiting = array_filter( $plugins, static fn( $p ) => '' !== $p['available'] );
 		$rows    = Optima_Hub_Health::every_check();
+		$staging = Optima_Hub_Health::staging_copy();
 		$copy    = self::copy_facts();
 		return array(
 			'checked' => $checked,
@@ -122,9 +170,16 @@ final class Optima_Hub_Updates {
 			'theme'   => self::theme_facts(),
 			'copy'    => $copy,
 			'changes' => $copy['edited'],
-			'checks'  => Optima_Hub_Update_Report::counts( $rows ),
-			'flags'   => array_values( array_filter( $rows, static fn( $c ) => 'good' !== $c['state'] ) ),
+			// What a staging copy expects, and a row with nothing to do, count as ok (grade()).
+			'checks'  => Optima_Hub_Update_Report::counts( $rows, $staging ),
+			'groups'  => Optima_Hub_Update_Report::groups( $rows, $staging ),
 		);
+	}
+
+	/** Where the first thing to fix is fixed: its own link, else Site health. */
+	private static function fix_url( array $f ): string {
+		$first = $f['groups']['fix'][0] ?? array();
+		return ! empty( $first['link'] ) ? (string) $first['link'] : Optima_Hub_Admin::url( 'health' );
 	}
 
 	/**
@@ -208,7 +263,7 @@ final class Optima_Hub_Updates {
 		);
 	}
 
-	/** Optima Core's Approved copy: what waits to apply, what was edited in WordPress. */
+	/** Optima Core's Page copy: what waits to apply, what was edited in WordPress. */
 	private static function copy_facts(): array {
 		$out    = array( 'used' => false, 'waiting' => 0, 'problems' => 0, 'edited' => 0, 'note' => '', 'screen' => array(), 'own' => false );
 		$screen = Optima_Hub_Menu::content_screen();
@@ -251,11 +306,9 @@ final class Optima_Hub_Updates {
 				$name = $p['slug'] === $slug ? self::plugin_name( $p ) : $name;
 			}
 			$many = count( array_filter( $f['plugins'], static fn( $p ) => '' !== $p['available'] ) ) > 1;
+			// One button (Joy, 2026-12-15): Update all runs Optima Core first anyway.
 			/* translators: %s: plugin name */
-			$go = self::action( $slug, 'update', sprintf( __( 'Update %s', 'optima-build' ), $name ), ! $many );
-			if ( $many ) {
-				$go = self::action( '', 'update_all', __( 'Update all', 'optima-build' ), true ) . ' ' . $go;
-			}
+			$go = $many ? self::action( '', 'update_all', __( 'Update all', 'optima-build' ), true ) : self::action( $slug, 'update', sprintf( __( 'Update %s', 'optima-build' ), $name ), true );
 		} elseif ( 'theme' === $next['go'] ) {
 			$go = $f['theme']['button'] && '' === $f['theme']['problem']
 				? self::action( '', 'theme', __( 'Update theme', 'optima-build' ), true )
@@ -265,13 +318,20 @@ final class Optima_Hub_Updates {
 		} elseif ( 'changes' === $next['go'] ) {
 			$go = self::link( __( 'Go to step 5', 'optima-build' ), '#' . self::ANCHORS[5] );
 		} elseif ( 'health' === $next['go'] ) {
-			$go = self::link( __( 'Open Site health', 'optima-build' ), Optima_Hub_Admin::url( 'health' ) );
+			$go = self::link( __( 'See what to fix', 'optima-build' ), self::fix_url( $f ) );
 		} elseif ( 'other' === $next['go'] && $needy ) {
 			/* translators: %s: tool name, e.g. "Email" */
 			$go = self::link( sprintf( __( 'Go to %s', 'optima-build' ), $needy[0]['title'] ), '#' . $needy[0]['id'] );
 		}
+		// The state as a pill (kit 1.11.0.0, the Recon look): green all good, gold needs you, red fix.
+		$word = array(
+			'good' => __( 'All good', 'optima-build' ),
+			'warn' => __( 'Needs you', 'optima-build' ),
+			'bad'  => __( 'Fix', 'optima-build' ),
+			'off'  => __( 'Not checked', 'optima-build' ),
+		);
 		echo '<section class="sh-box sh-upd-status is-' . esc_attr( $next['state'] ) . '" aria-live="polite">'
-			. '<span class="sh-upd-dot" aria-hidden="true"></span>'
+			. Optima_Admin_UI::pill( $next['state'], $word[ $next['state'] ] ?? '' )
 			. '<p class="sh-upd-line-text"><strong>' . esc_html( $next['head'] ) . '</strong>'
 			. ( '' !== $next['detail'] ? ' <span>' . esc_html( $next['detail'] ) . '</span>' : '' ) . '</p>'
 			. ( '' !== $go ? '<div class="sh-upd-go">' . $go . '</div>' : '' ) // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
@@ -288,11 +348,10 @@ final class Optima_Hub_Updates {
 		return '<a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
 	}
 
-	/** Copy the update report: under the status line and again at the bottom. */
-	private static function copy_button( string $where ): void {
-		echo '<div class="sh-upd-copy is-' . esc_attr( $where ) . '">'
-			. '<button type="button" class="button" data-sh-copy="sh-upd-report" data-sh-done="' . esc_attr__( 'Copied. Paste it into the chat to get the next steps.', 'optima-build' ) . '">' . esc_html__( 'Copy the update report', 'optima-build' ) . '</button>'
-			. '<span class="sh-note" aria-live="polite">' . esc_html__( 'Paste it into the chat to get the next steps.', 'optima-build' ) . '</span></div>';
+	/** Copy the update report: a small link beside the Steps heading; it reads "Copied" once done. */
+	private static function copy_button(): void {
+		echo '<button type="button" class="button-link sh-upd-copy" data-sh-copy="sh-upd-report" data-sh-done="' . esc_attr__( 'Copied. Paste it into the chat.', 'optima-build' ) . '">' . esc_html__( 'Copy the update report', 'optima-build' ) . '</button>'
+			. '<span class="screen-reader-text" aria-live="polite"></span>';
 	}
 
 	/** The update report text, for the chat. Never a key, never an email address. */
@@ -327,7 +386,7 @@ final class Optima_Hub_Updates {
 				'copy'    => ucfirst( $steps[4]['line'] ) . '.',
 				'changes' => ucfirst( $steps[5]['line'] ) . '.',
 				'checks'  => $f['checks'],
-				// The same builder as Site health, so this part matches its Copy for Claude text.
+				// The same builder as Site health, so this part matches its Copy report text.
 				'health'  => Optima_Hub_Admin::report_text(),
 			)
 		);
@@ -436,7 +495,7 @@ final class Optima_Hub_Updates {
 		return (string) ob_get_clean();
 	}
 
-	/** Step 4: approved copy from the theme (Optima Core's Approved copy). The same Apply form as before. */
+	/** Step 4: approved copy from the theme (Optima Core's Page copy). The same Apply form as before. */
 	private static function step_copy( array $c ): string {
 		$screen = $c['screen'];
 		if ( ! $screen ) {
@@ -461,7 +520,7 @@ final class Optima_Hub_Updates {
 			/* translators: %d: items */
 			$html .= '<button type="submit" class="button button-primary">' . esc_html( sprintf( _n( 'Apply %d now', 'Apply %d now', $c['waiting'], 'optima-build' ), $c['waiting'] ) ) . '</button></form>';
 		}
-		$html .= '<a class="button" href="' . esc_url( $screen['url'] ) . '">' . esc_html( $c['problems'] ? __( 'Review', 'optima-build' ) : __( 'Open Approved copy', 'optima-build' ) ) . '</a></div>';
+		$html .= '<a class="button" href="' . esc_url( $screen['url'] ) . '">' . esc_html( $c['problems'] ? __( 'Review', 'optima-build' ) : __( 'Open Page copy', 'optima-build' ) ) . '</a></div>';
 		return $html;
 	}
 
@@ -475,29 +534,51 @@ final class Optima_Hub_Updates {
 		}
 		/* translators: %d: pages and posts */
 		return '<p>' . esc_html( sprintf( _n( '%d page or post was edited in WordPress since the approved copy.', '%d pages or posts were edited in WordPress since the approved copy.', $c['edited'], 'optima-build' ), $c['edited'] ) ) . ' '
-			. esc_html__( 'Words live in the site repo (content/*.md): copy each change there, then keep or replace it on Approved copy.', 'optima-build' ) . '</p>'
-			. '<div class="sh-btns"><a class="button" href="' . esc_url( $c['screen']['url'] ) . '">' . esc_html__( 'Review on Approved copy', 'optima-build' ) . '</a></div>';
+			. esc_html__( 'Words live in the site repo: copy each change there, then keep or replace it on Page copy.', 'optima-build' ) . '</p>'
+			. '<div class="sh-btns"><a class="button" href="' . esc_url( $c['screen']['url'] ) . '">' . esc_html__( 'Review on Page copy', 'optima-build' ) . '</a></div>';
 	}
 
-	/** Step 6: Site health in one line, then what it flags, fixes first. */
+	/**
+	 * Step 6: only what to fix, open (Joy, 2026-12-15). What to look at and what is
+	 * fine sit in two closed folds under it. On a staging copy, search engines and
+	 * AI tools hidden count as fine (Optima_Hub_Update_Report::grade()).
+	 */
 	private static function step_health( array $f ): string {
-		$c = $f['checks'];
-		/* translators: 1: checks to fix, 2: checks to look at, 3: checks that are fine */
-		$html  = '<p><strong>' . esc_html( sprintf( __( '%1$d to fix, %2$d to look at, %3$d ok.', 'optima-build' ), $c['fix'], $c['look'], $c['ok'] ) ) . '</strong></p>';
-		$flags = $f['flags'];
-		usort( $flags, static fn( $a, $b ) => (int) ( 'bad' === $b['state'] ) <=> (int) ( 'bad' === $a['state'] ) );
-		if ( $flags ) {
-			$html .= '<ul class="sh-waiting">';
-			foreach ( $flags as $flag ) {
-				$link  = ! empty( $flag['link'] ) ? (string) $flag['link'] : Optima_Hub_Admin::url( 'health' );
-				$html .= '<li><div><strong>' . esc_html( $flag['label'] . ': ' . $flag['value'] ) . '</strong><p class="sh-note">' . esc_html( $flag['note'] ) . '</p></div>'
-					. '<a class="button" href="' . esc_url( $link ) . '">' . esc_html( ! empty( $flag['link_text'] ) ? (string) $flag['link_text'] : __( 'Open', 'optima-build' ) ) . '</a></li>';
-			}
-			$html .= '</ul>';
+		$g    = $f['groups'];
+		$html = '';
+		if ( $g['fix'] ) {
+			// The card on top already says how many; the rows say what.
+			$html .= self::check_rows( $g['fix'], true );
+		} else {
+			$html .= '<p>' . esc_html__( 'Nothing to fix.', 'optima-build' ) . '</p>';
+		}
+		if ( $g['look'] ) {
+			/* translators: %d: checks to look at */
+			$html .= '<details class="sh-upd-more"><summary>' . esc_html( sprintf( $g['fix'] ? _n( '%d more to look at', '%d more to look at', count( $g['look'] ), 'optima-build' ) : _n( '%d to look at', '%d to look at', count( $g['look'] ), 'optima-build' ), count( $g['look'] ) ) ) . '</summary>'
+				. self::check_rows( $g['look'], true ) . '</details>';
+		}
+		if ( $g['ok'] ) {
+			/* translators: %d: checks that are fine */
+			$html .= '<details class="sh-upd-more"><summary>' . esc_html( sprintf( __( '%d ok', 'optima-build' ), count( $g['ok'] ) ) ) . '</summary>'
+				. self::check_rows( $g['ok'], false ) . '</details>';
 		}
 		$html .= '<div class="sh-btns">' . self::action( '', 'recheck', __( 'Check again', 'optima-build' ) )
 			. '<a class="button sh-quiet" href="' . esc_url( Optima_Hub_Admin::url( 'health' ) ) . '">' . esc_html__( 'Site health', 'optima-build' ) . ' &rsaquo;</a></div>';
 		return $html;
+	}
+
+	/** Site health rows as a list: name and state, the note under it, and its button. */
+	private static function check_rows( array $rows, bool $buttons ): string {
+		$html = '<ul class="sh-waiting">';
+		foreach ( $rows as $row ) {
+			$html .= '<li><div><strong>' . esc_html( $row['label'] . ': ' . $row['value'] ) . '</strong><p class="sh-note">' . esc_html( (string) ( $row['note'] ?? '' ) ) . '</p></div>';
+			if ( $buttons ) {
+				$link  = ! empty( $row['link'] ) ? (string) $row['link'] : Optima_Hub_Admin::url( 'health' );
+				$html .= '<a class="button" href="' . esc_url( $link ) . '">' . esc_html( ! empty( $row['link_text'] ) ? (string) $row['link_text'] : __( 'Open', 'optima-build' ) ) . '</a>';
+			}
+			$html .= '</li>';
+		}
+		return $html . '</ul>';
 	}
 
 	/* Other tools -------------------------------------------------------- */
@@ -517,9 +598,9 @@ final class Optima_Hub_Updates {
 		return $tools;
 	}
 
-	/** Fill from theme again: the setup file into blank fields. */
+	/** Refill blank fields from setup file: the setup file into blank fields. */
 	private static function tool_fill(): array {
-		$title = __( 'Fill from theme again', 'optima-build' );
+		$title = __( 'Refill blank fields from setup file', 'optima-build' );
 		$data  = Optima_Hub_Setup::data();
 		if ( ! $data ) {
 			return array( 'id' => 'sh-up-fill', 'title' => $title, 'needs' => false, 'line' => __( 'This theme has no setup file yet, so there is nothing to fill.', 'optima-build' ), 'html' => '' );
@@ -539,7 +620,7 @@ final class Optima_Hub_Updates {
 		return array( 'id' => 'sh-up-fill', 'title' => $title, 'needs' => false, 'line' => $line, 'html' => self::action( '', 'refill', __( 'Fill again', 'optima-build' ), (bool) $left ) );
 	}
 
-	/** Release channel: Test gets each release first, Stable after it is checked. */
+	/** Get test versions: Test gets each release first, Stable after it is checked. */
 	private static function tool_channel(): array {
 		$test   = 'test' === Optima_Hub_Access::channel();
 		$builds = Optima_Hub_Health::test_builds();
@@ -548,9 +629,9 @@ final class Optima_Hub_Updates {
 			/* translators: %d: test builds */
 			. ' ' . sprintf( _n( '%d test build on this site.', '%d test builds on this site.', $n, 'optima-build' ), $n );
 		$html   = Optima_Hub_Access::channel_fixed()
-			? '<span class="sh-note">' . esc_html__( 'Set in wp-config.php (OPTIMA_HUB_CHANNEL), so it cannot be changed here.', 'optima-build' ) . '</span>'
+			? '<span class="sh-note">' . esc_html__( 'The web team set this in the site\'s config file, so it cannot be changed here.', 'optima-build' ) . '</span>'
 			: self::action( '', 'channel', $test ? __( 'Switch to Stable', 'optima-build' ) : __( 'Switch to Test', 'optima-build' ) );
-		return array( 'id' => 'sh-up-channel', 'title' => __( 'Release channel', 'optima-build' ), 'needs' => ! $test && $n > 0, 'line' => $line, 'html' => $html );
+		return array( 'id' => 'sh-up-channel', 'title' => __( 'Get test versions', 'optima-build' ), 'needs' => ! $test && $n > 0, 'line' => $line, 'html' => $html );
 	}
 
 	/** Email: how the site sends, and a test. The same test form as before. */
@@ -583,7 +664,7 @@ final class Optima_Hub_Updates {
 		);
 		$line = $notes[ $state ] ?? '';
 		if ( Optima_Hub_Lock::enabled() !== $option ) {
-			$line .= ' ' . __( 'Set in code with the optima_build_site_lock filter, so this switch has no effect until that changes.', 'optima-build' );
+			$line .= ' ' . __( 'The web team set this in the site\'s code, so this switch has no effect until that changes.', 'optima-build' );
 		}
 		$html  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="sh-inline">';
 		$html .= '<input type="hidden" name="action" value="' . esc_attr( Optima_Hub_Lock::ACTION ) . '"><input type="hidden" name="on" value="' . ( $option ? '' : '1' ) . '">';
@@ -664,53 +745,54 @@ final class Optima_Hub_Updates {
 	private static function styles(): void {
 		?>
 		<style>
-		.sh-upd > .sh-box{margin-top:16px}
-		.sh-upd-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
-		.sh-upd-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--sh-good)}
-		.sh-upd-status.is-warn .sh-upd-dot{background:var(--sh-warn)}
-		.sh-upd-status.is-bad .sh-upd-dot{background:var(--sh-bad)}
-		.sh-upd-status.is-off .sh-upd-dot{background:var(--sh-text-3)}
-		.sh-upd-line-text{flex:1 1 300px;margin:0;font-size:16px;color:var(--sh-text-2)}
-		.sh-upd-line-text strong{font-family:var(--sh-display);font-weight:700;color:var(--sh-navy)}
-		.sh-upd-go,.sh-upd .sh-btns,.sh-upd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-		.sh-upd-go form,.sh-upd .sh-btns form,.sh-upd-row form{margin:0}
-		.sh-upd .sh-btns{margin-top:12px}
-		.sh-upd-row{gap:8px 12px}
-		.sh-upd-copy{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 14px;margin-top:14px}
-		.sh-upd-copy.is-bottom{margin-top:20px}
-		.sh-upd-fold>summary{cursor:pointer;font-family:var(--sh-display);font-size:17px;font-weight:700;color:var(--sh-navy)}
-		.sh-upd-fold>summary::marker{color:var(--sh-accent-text)}
-		.sh-upd-fold>summary .sh-note{margin-left:10px;font-family:var(--sh-body);font-size:13px;font-weight:400}
-		.sh-upd-step{padding-top:12px}
-		.sh-upd-step>p:first-child{margin-top:0}
+		.sh .sh-upd > .sh-box{margin-top:16px}
+		.sh .sh-upd-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:20px 24px}
+		.sh .sh-upd-status .sh-pill{flex:none}
+		.sh .sh-upd-line-text{flex:1 1 300px;margin:0;font-size:14.5px;color:var(--sh-text-2)}
+		.sh .sh-upd-line-text strong{font-family:var(--sh-display);font-size:17px;font-weight:700;color:var(--sh-navy)}
+		.sh .sh-upd-go,.sh .sh-upd .sh-btns,.sh .sh-upd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+		.sh .sh-upd-go form,.sh .sh-upd .sh-btns form,.sh .sh-upd-row form{margin:0}
+		.sh .sh-upd .sh-btns{margin-top:12px}
+		.sh .sh-upd-row{gap:8px 12px}
+		.sh .sh-upd-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:28px 2px 0}
+		.sh .sh-upd .sh-upd-bar .sh-upd-h{margin:0;font-family:var(--sh-mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sh-text-3)}
+		.sh .sh-upd button.sh-upd-copy{font-size:13px;font-weight:600;color:var(--sh-accent-text);text-decoration:none}
+		.sh .sh-upd button.sh-upd-copy:hover{text-decoration:underline}
+		.sh .sh-upd-bar + .sh-box{margin-top:10px}
+		.sh .sh-upd-fold>summary{cursor:pointer;font-family:var(--sh-display);font-size:17px;font-weight:700;color:var(--sh-navy)}
+		.sh .sh-upd-fold>summary::marker{color:var(--sh-accent-text)}
+		.sh .sh-upd-fold>summary .sh-note{margin-left:10px;font-family:var(--sh-body);font-size:13px;font-weight:400}
+		.sh .sh-upd-step{padding-top:12px}
+		.sh .sh-upd-step>p:first-child{margin-top:0}
 		.sh .sh-upd .sh-upd-h{margin:0 0 6px;font-family:var(--sh-display);font-size:19px;font-weight:700;color:var(--sh-navy)}
-		.sh-upd-list{list-style:none;margin:0;padding:0}
-		.sh-upd-sum{margin:0;border-top:1px solid var(--sh-border)}
-		.sh-upd-sum:first-child{border-top:0}
-		.sh-upd-sum summary{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 8px;margin:0 -8px;list-style:none;cursor:pointer;color:var(--sh-text-2);font-size:15px;border-radius:12px}
-		.sh-upd-sum summary::-webkit-details-marker{display:none}
-		.sh-upd-sum summary:hover{background:var(--sh-surface-2)}
-		.sh-upd-sum summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
-		.sh-upd-sum strong{color:var(--sh-navy);font-weight:700}
-		.sh-upd-sum-text{flex:1;min-width:0}
-		.sh-upd-sum-go{color:var(--sh-accent-text);font-size:22px;line-height:1;transition:transform .15s ease}
-		.sh-upd-sum details[open] .sh-upd-sum-go{transform:rotate(90deg)}
-		.sh-upd-sum .sh-upd-step{padding:4px 0 18px 42px}
-		.sh-upd-mark{flex:none;position:relative;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--sh-good) 14%,transparent)}
-		.sh-upd-mark::after{content:"";position:absolute;left:10px;top:6px;width:6px;height:11px;border:solid var(--sh-good);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-		.sh-upd-sum.is-off .sh-upd-mark{background:var(--sh-surface-2)}
-		.sh-upd-sum.is-off .sh-upd-mark::after{left:9px;top:13px;width:10px;height:0;border-width:0 0 2px;border-color:var(--sh-text-3);transform:none}
-		.sh-upd-tool{margin-top:16px;padding-top:16px;border-top:1px solid var(--sh-border)}
-		.sh-upd-tool:first-of-type{margin-top:12px}
-		.sh-upd-tool h3{margin:0;font-family:var(--sh-display);font-size:15px;font-weight:700;color:var(--sh-navy)}
-		.sh-upd-tool p{margin:4px 0 0;color:var(--sh-text-2)}
-		.sh-upd-tool .sh-btns{margin-top:10px}
-		.sh-upd-key{margin-top:14px;padding-top:10px;border-top:1px solid var(--sh-border)}
-		.sh-upd-key summary{cursor:pointer;font-weight:600}
-		.sh-upd-keyform label{flex-basis:100%}
-		.sh-upd-keyform input[type=password]{flex:1 1 16em;min-width:0;max-width:100%}
-		@media (max-width:782px){.sh-upd-sum .sh-upd-step{padding-left:0}.sh-upd-copy{justify-content:flex-start}}
-		@media (prefers-reduced-motion:reduce){.sh-upd-sum-go{transition:none}}
+		.sh .sh-upd-sums{padding-top:8px;padding-bottom:8px}
+		.sh .sh-upd-list{list-style:none;margin:0;padding:0}
+		.sh .sh-upd-sum{margin:0;border-top:1px solid var(--sh-border)}
+		.sh .sh-upd-sum:first-child{border-top:0}
+		.sh .sh-upd-sum summary{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 10px;margin:0 -10px;list-style:none;cursor:pointer;color:var(--sh-text-2);font-size:14.5px;border-radius:10px}
+		.sh .sh-upd-sum summary::-webkit-details-marker{display:none}
+		.sh .sh-upd-sum summary:hover{background:var(--sh-surface-2)}
+		.sh .sh-upd-sum summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
+		.sh .sh-upd-sum strong{color:var(--sh-navy);font-weight:600}
+		.sh .sh-upd-sum-text{flex:1;min-width:0}
+		.sh .sh-upd-sum .sh-pill{flex:none}
+		.sh .sh-upd-more{margin-top:10px;border-top:1px solid var(--sh-border);padding-top:8px}
+		.sh .sh-upd-more>summary{cursor:pointer;padding:4px 0;font-weight:600;color:var(--sh-text-2)}
+		.sh .sh-upd-more[open]>summary{margin-bottom:8px}
+		.sh .sh-upd-more>summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
+		.sh .sh-upd-sum-go{color:var(--sh-text-3);font-size:20px;line-height:1;transition:transform .15s ease}
+		.sh .sh-upd-sum details[open] .sh-upd-sum-go{transform:rotate(90deg)}
+		.sh .sh-upd-sum .sh-upd-step{padding:4px 0 18px}
+		.sh .sh-upd-tool{margin-top:16px;padding-top:16px;border-top:1px solid var(--sh-border)}
+		.sh .sh-upd-tool:first-of-type{margin-top:12px}
+		.sh .sh-upd-tool h3{margin:0;font-family:var(--sh-display);font-size:15px;font-weight:700;color:var(--sh-navy)}
+		.sh .sh-upd-tool p{margin:4px 0 0;color:var(--sh-text-2)}
+		.sh .sh-upd-tool .sh-btns{margin-top:10px}
+		.sh .sh-upd-key{margin-top:14px;padding-top:10px;border-top:1px solid var(--sh-border)}
+		.sh .sh-upd-key summary{cursor:pointer;font-weight:600}
+		.sh .sh-upd-keyform label{flex-basis:100%}
+		.sh .sh-upd-keyform input[type=password]{flex:1 1 16em;min-width:0;max-width:100%}
+		@media (prefers-reduced-motion:reduce){.sh .sh-upd-sum-go{transition:none}}
 		</style>
 		<?php
 	}
@@ -728,7 +810,13 @@ final class Optima_Hub_Updates {
 				button.addEventListener( 'click', function () {
 					var box  = document.getElementById( button.getAttribute( 'data-sh-copy' ) );
 					var note = button.nextElementSibling;
-					var done = function () { if ( note ) { note.textContent = button.getAttribute( 'data-sh-done' ); } };
+					var label = button.getAttribute( 'data-sh-label' ) || button.textContent;
+					var done = function () {
+						button.setAttribute( 'data-sh-label', label );
+						button.textContent = button.getAttribute( 'data-sh-done' );
+						if ( note ) { note.textContent = button.getAttribute( 'data-sh-done' ); }
+						setTimeout( function () { button.textContent = label; }, 5000 );
+					};
 					if ( ! box ) {
 						return;
 					}

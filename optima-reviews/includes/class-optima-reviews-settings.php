@@ -107,8 +107,8 @@ final class Optima_Reviews_Settings {
 	public static function menu(): void {
 		add_submenu_page(
 			Optima_Reviews_Menu::parent(),
-			__( 'Reviews', 'optima-reviews' ),
-			'' !== Optima_Reviews_Menu::build() ? __( 'Reviews', 'optima-reviews' ) : __( 'Settings', 'optima-reviews' ),
+			'' !== Optima_Reviews_Menu::build() ? __( 'Reviews settings', 'optima-reviews' ) : __( 'Settings', 'optima-reviews' ),
+			'' !== Optima_Reviews_Menu::build() ? __( 'Reviews settings', 'optima-reviews' ) : __( 'Settings', 'optima-reviews' ),
 			'manage_options',
 			self::PAGE,
 			array( __CLASS__, 'page' )
@@ -255,8 +255,8 @@ final class Optima_Reviews_Settings {
 		$wait   = Optima_Reviews_Inbox::counts()['all'];
 		$latest = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'posts_per_page' => 5 ) );
 		echo '<section class="sh-box" id="reviews-list"><h2>' . esc_html__( 'Reviews', 'optima-reviews' ) . '</h2>';
-		/* translators: 1: reviews on the site, 2: waiting in the Review inbox */
-		echo '<p>' . esc_html( sprintf( __( '%1$d on the site. %2$d waiting in the Review inbox.', 'optima-reviews' ), $live, $wait ) ) . '</p>';
+		/* translators: 1: reviews on the site, 2: waiting in New reviews */
+		echo '<p>' . esc_html( sprintf( __( '%1$d on the site. %2$d waiting in New reviews.', 'optima-reviews' ), $live, $wait ) ) . '</p>';
 		$auto = Optima_Reviews_Law::auto_added_count();
 		if ( $auto ) {
 			/* translators: %d: number of reviews */
@@ -272,7 +272,7 @@ final class Optima_Reviews_Settings {
 		}
 		echo '<p class="sh-actions" style="margin-top:12px"><a class="button" href="' . esc_url( admin_url( 'edit.php?post_type=' . $type ) ) . '">' . esc_html__( 'All reviews', 'optima-reviews' ) . '</a> ';
 		echo '<a class="button" href="' . esc_url( admin_url( 'post-new.php?post_type=' . $type ) ) . '">' . esc_html__( 'Add a review', 'optima-reviews' ) . '</a> ';
-		echo '<a class="button' . ( $wait ? ' button-primary' : '' ) . '" href="' . esc_url( Optima_Reviews_Inbox::url() ) . '">' . esc_html__( 'Review inbox', 'optima-reviews' ) . '</a></p></section>';
+		echo '<a class="button' . ( $wait ? ' button-primary' : '' ) . '" href="' . esc_url( Optima_Reviews_Inbox::url() ) . '">' . esc_html__( 'New reviews', 'optima-reviews' ) . '</a></p></section>';
 	}
 
 	public static function page(): void {
@@ -283,7 +283,7 @@ final class Optima_Reviews_Settings {
 		$name     = self::OPTION;
 		$law      = Optima_Reviews_Law::is_law();
 		?>
-		<?php Optima_Admin_UI::open( __( 'Reviews', 'optima-reviews' ), __( 'The reviews on the site, the business\'s profile on each platform, asking clients for reviews, and how reviews look.', 'optima-reviews' ) ); ?>
+		<?php Optima_Admin_UI::open( '' !== Optima_Reviews_Menu::build() ? __( 'Reviews settings', 'optima-reviews' ) : __( 'Reviews', 'optima-reviews' ), __( 'The reviews on the site, the business\'s profile on each platform, asking clients for reviews, and how reviews look.', 'optima-reviews' ) ); ?>
 			<p class="sh-note"><?php esc_html_e( 'On this screen:', 'optima-reviews' ); ?> <a href="#reviews-list"><?php esc_html_e( 'Reviews', 'optima-reviews' ); ?></a> · <a href="#reviews-platforms"><?php esc_html_e( 'Platforms', 'optima-reviews' ); ?></a> · <a href="#reviews-ask"><?php esc_html_e( 'Ask for reviews', 'optima-reviews' ); ?></a> · <a href="#reviews-display"><?php esc_html_e( 'Display', 'optima-reviews' ); ?></a></p>
 
 			<?php self::list_box(); ?>
@@ -414,13 +414,13 @@ final class Optima_Reviews_Settings {
 					<?php if ( $law ) : ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'New 5-star reviews', 'optima-reviews' ); ?></th>
-						<td><p class="description"><?php esc_html_e( 'On a law site every new review waits in the Review inbox for a person to approve it, whatever its stars.', 'optima-reviews' ); ?></p></td>
+						<td><p class="description"><?php esc_html_e( 'On a law site every new review waits in New reviews for a person to approve it, whatever its stars.', 'optima-reviews' ); ?></p></td>
 					</tr>
 					<?php else : ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'New 5-star reviews', 'optima-reviews' ); ?></th>
 						<td>
-							<label><input type="checkbox" name="<?php echo esc_attr( $name . '[auto_add_five]' ); ?>" value="1" <?php checked( ! empty( $settings['auto_add_five'] ) ); ?> /> <?php esc_html_e( 'Add new 5-star Google reviews to the site automatically, on the pages they match. Everything else still waits in the Review inbox.', 'optima-reviews' ); ?></label>
+							<label><input type="checkbox" name="<?php echo esc_attr( $name . '[auto_add_five]' ); ?>" value="1" <?php checked( ! empty( $settings['auto_add_five'] ) ); ?> /> <?php esc_html_e( 'Add new 5-star Google reviews to the site automatically, on the pages they match. Everything else still waits in New reviews.', 'optima-reviews' ); ?></label>
 							<p class="description"><?php esc_html_e( 'Never used on a law site: there a person approves each review.', 'optima-reviews' ); ?></p>
 						</td>
 					</tr>

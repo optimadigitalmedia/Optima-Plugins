@@ -28,10 +28,18 @@ final class Optima_Hub_Menu {
 	const ORDER = array(
 		// Overview.
 		'optima-overview',
-		// People.
+		// People: profiles, cards, then Members and Partners (folded in, Joy 2026-12-09).
 		'optima-team',
 		'edit.php?post_type=optima_team',
 		'optima-cards',
+		'optima-members',
+		'optima-members-members',
+		'edit.php?post_type=optima_invitation',
+		'optima-members-settings',
+		'optima-partners',
+		'edit.php?post_type=optima_partner',
+		'post-new.php?post_type=optima_partner',
+		'optima-partners-settings',
 		// Your business: Details, Hours, Call buttons, Case results, Reviews, Chat.
 		'optima',
 		'optima&tab=business',
@@ -43,38 +51,56 @@ final class Optima_Hub_Menu {
 		'edit.php?post_type=optima_review',
 		'optima-reviews-ask',
 		'optima-chat',
-		// Content.
+		// Content: pages and words first, then Events (folded in, Joy 2026-12-09).
 		'optima-pages',
 		'edit.php?post_type=testimonial',
 		'edit.php?post_type=faq',
 		'optima&tab=sync',
 		'optima-redirects',
 		'optima-optimize',
+		'optima-law-disclaimers',
+		'optima&tab=policies',
+		'optima-events',
+		'edit.php?post_type=optima_event',
+		'edit.php?post_type=optima_session',
+		'edit.php?post_type=optima_speaker',
+		'edit-tags.php?taxonomy=optima_topic&post_type=optima_speaker',
+		'edit-tags.php?taxonomy=optima_region&post_type=optima_event',
+		'edit.php?post_type=optima_vendor',
+		'optima-events-signups',
+		'optima-events-volunteers',
+		'optima-events-settings',
 		// Search and AI.
 		'optima&tab=seo',
 		'optima-ai-search',
 		'optima-analytics',
-		'optima-accessibility',
-		'optima&tab=protect',
-		'optima-forms-guard',
-		// Site health.
+		// Site health: the report, then spam protection and accessibility (moved here, Joy 2026-12-09).
 		'{hub}&tab=health',
 		'optima&tab=dashboard',
-		// Inbox.
+		'optima&tab=protect',
+		'optima-forms-guard',
+		'optima-accessibility',
+		// Inbox: everything waiting on a person, approvals and site edits included.
 		'optima-inbox',
 		'{hub}&tab=requests',
 		'edit.php?post_type=optima_chat_q',
 		'optima-reviews-inbox',
-		// Optima tools: the update queue first.
+		'optima-law-approvals',
+		'optima-law-reviews',
+		'optima&tab=changes',
+		// Optima tools: Keep it updated, Set up, Data (kit BUILD_SECTIONS).
 		'{hub}&tab=updates',
 		'{hub}',
 		'optima-design',
 		'optima-mail',
-		'edit.php?post_type=optima_sitecheck',
-		'optima-sitecheck',
-		'optima-events-crm',
 		'optima-build',
 		'optima-content-updates',
+		'optima-law-entries',
+		'optima-events-crm',
+		'optima-sitecheck',
+		'edit.php?post_type=optima_sitecheck',
+		'optima-events-import',
+		'optima-members-import',
 	);
 
 	/** Old name => plain name. Empty since every plugin names its screen the way the sidebar does (rule 44). */
@@ -105,15 +131,9 @@ final class Optima_Hub_Menu {
 			return;
 		}
 		$operator = Optima_Hub_Access::is_operator();
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading the screen address only.
-		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+		// Site setup and Content updates always show in Optima tools, under Set up (Joy, 2026-12-09).
 		foreach ( $submenu[ $parent ] as $i => $item ) {
 			$slug = (string) ( $item[2] ?? '' );
-			// Site setup and Content updates are blocks on Updates; their tab shows only while one is open.
-			if ( $operator && in_array( $slug, array( 'optima-build', 'optima-content-updates' ), true ) && $slug !== $page ) {
-				unset( $submenu[ $parent ][ $i ] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- hiding our own items after the access check.
-				continue;
-			}
 			if ( ! $operator && self::is_build( $slug ) ) {
 				unset( $submenu[ $parent ][ $i ] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- hiding our own items after the access check.
 			}
@@ -164,7 +184,7 @@ final class Optima_Hub_Menu {
 	public static function content_screen(): array {
 		if ( function_exists( 'optima_owns' ) && optima_owns( 'content-sync' ) ) {
 			return array(
-				'label' => __( 'Approved copy', 'optima-build' ),
+				'label' => __( 'Page copy', 'optima-build' ),
 				'url'   => admin_url( 'admin.php?page=optima&tab=sync' ),
 				'by'    => __( 'Optima Core', 'optima-build' ),
 			);

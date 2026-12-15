@@ -162,7 +162,7 @@ final class Optima_Hub_Security {
 			return $row + array(
 				'value' => __( 'On', 'optima-build' ),
 				'state' => 'warn',
-				'note'  => __( 'wp-config.php keeps XML-RPC on (OPTIMA_CORE_PROTECTION_OFF). The site\'s decisions log should say why.', 'optima-build' ),
+				'note'  => __( 'The web team keeps XML-RPC on in the site\'s config file. The site\'s decisions log should say why.', 'optima-build' ),
 			);
 		}
 		return $row + array(
@@ -184,7 +184,7 @@ final class Optima_Hub_Security {
 			return $row + array( 'note' => __( 'Nobody can change theme or plugin code from inside WordPress.', 'optima-build' ) );
 		}
 		if ( $core && self::forced_off( 'file_edit_off' ) ) {
-			return $row + array( 'note' => __( 'wp-config.php keeps the code editor on (OPTIMA_CORE_PROTECTION_OFF). The site\'s decisions log should say why.', 'optima-build' ) );
+			return $row + array( 'note' => __( 'The web team keeps the code editor on in the site\'s config file. The site\'s decisions log should say why.', 'optima-build' ) );
 		}
 		return $row + array(
 			'note' => $core

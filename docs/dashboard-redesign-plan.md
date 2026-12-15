@@ -190,6 +190,54 @@ waiting, requests open. Needs one read-only status endpoint in Optima Build
 (signed, operators only, cached for an hour) and the private fleet list as the row
 source. Not in this public repo's data.
 
+## Dashboard dummy-proofing (Joy, 2026-12-09)
+
+**Built** (Optima Build 0.7.12.0, Optima Core 1.15.1.0, shared admin kit
+1.11.0.0, every plugin carrying the kit bumped). Why: an operator who mostly comes
+in to run updates could not find things, saw too much at once, and did not know
+what came next. The eight items and their order stay as they are.
+
+| Area | What changed |
+|---|---|
+| Overview (rule 46) | One **Do this next** card (`Optima_Hub_Glance::do_next()`: the Updates status line's first step, then the Inbox, then the first open setup item, else "All good, nothing to do."), one small grey status line (Updates linked only when the card is not already Updates), a **Finish setting up** checklist that hides once done, only linked dashboards plus "N dashboards not linked". Removed: the queue lists and the site facts row. |
+| Find a setting (rule 49) | On Overview: every screen by group with the group's one-line hint, and a search box (plain JS). Built from `Optima_Admin_UI::directory()` / `sort_screens()`. |
+| Group hints | `HINTS`: one line under the lede on every screen of a group. |
+| Moves | Spam protection and Accessibility to Site health; Privacy and terms to Content; Change log, Firm approvals and Attorney sign-offs to the Inbox; Search health (no Build) is Site health; Events to Content, Members and Partners to People (their top-level menus go, with a small row of their own screens, kit `FAMILY`). |
+| Renames (rule 44) | Page copy, Visitor reports, Reviews settings, New reviews, Chat settings, Unanswered chat questions, How Google describes the business, AI reading guide (llms.txt), Pages that answer questions, Get test versions, Refill blank fields from setup file, Save site edits to the repo, Profiles waiting for an OK, Import past customers, Copy report. |
+| More settings | Cards, Hours, Chat settings, Ask for reviews and Accessibility show three to five core fields; the rest folds. |
+| Inbox | One count that includes everything in its tabs (requests and Change log edits included). |
+| Optima tools | Updates first; headings Keep it updated, Set up, Data; Site setup and Content updates always show. |
+| Look | Calm white cards on #F4F7FB, fewer borders, status as a dot and a word; an Optima login screen in Optima Core (white-label and Optima Members keep their own). Stock WordPress screens untouched. |
+
+Proof: `tools/tests/build-overview-glance.php` (Do this next order, checklist,
+sentence, hints, Find a setting grouping, the moves); `tools/uniform-check.sh`
+now checks the Events, Members and Partners screens too.
+
+**Rollback:** "Go back to vX" on each plugin. Nothing moves data; Events,
+Members and Partners keep every screen address.
+
+## Updates, dummy-proof (Joy, 2026-12-15)
+
+**Built** in the same unreleased versions (admin kit 1.11.0.0, Optima Build
+0.7.12.0, Optima Core 1.15.1.0). Why: Joy uses Updates most and found it
+confusing: six notices above the title (two with timestamps, "HTTP 0" and a
+terminal command), a card, a copy button with a paragraph, and Step 6 open with
+31 rows, staging states flagged as problems.
+
+| Area | What changed |
+|---|---|
+| Messages (kit, every Optima screen, rule 49) | Notices printed above a screen (other plugins', Core's staging notice, WordPress's own) go into one closed "Messages (N)" fold under the title; an error adds a red dot and "1 needs a look". Success notices from the action just taken, and the screen's own notices, stay in view. A tiny inline script in `Optima_Admin_UI::messages()`; without JavaScript nothing moves. |
+| Staging notice (Core) | "Staging copy: emails go only to the web team, and outside services are off." The long reason sits behind Why. |
+| Top card | One line, one button: "Fix 1 thing: WordPress checks" with See what to fix (opens where it is fixed), "All up to date" in green, "One thing left: Email", or Update all alone. |
+| Copy the update report | A small link beside the Steps heading, once; it reads "Copied" when done. |
+| Steps (rule 52) | A step that needs nothing is closed with one word (Checked, Up to date, Done, Not used); only the step that needs someone opens. |
+| Step 6 | Only what to fix, open; "13 more to look at" and the ok checks in two closed folds. On a staging copy (Core's staging check), search engines and AI crawlers hidden count as ok, and a row whose only words are "for the host, nothing to do here" is ok: `Optima_Hub_Update_Report::grade()`, applied by `Optima_Hub_Health::settle()` so Site health, Overview and Updates agree. |
+| Plain words | No constant or filter names on Get test versions, Site lock, XML-RPC or File editing; no file pattern on Save site edits to the repo. |
+
+Proof: `tools/tests/build-update-report.php` (grade, groups, staging and live
+counts, the one-word states, the card lines), `tools/tests/core-staging-guard.php`
+(the short notice and its Why fold).
+
 ## Answered 2026-11-05
 
 - Who logs in most: operators. Overview is the operator glance; there is no client view.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1.7 (2026-12-09)
+
+- Renamed: Customer list is Import past customers, under Optima tools, Data.
+
 ## 0.1.1.6 (2026-11-12)
 
 - Added an uninstall cleanup. Deleting the plugin removes the backfill result notes and the cached release lookup. Contacts, tags and statuses live in FluentCRM and are never touched.

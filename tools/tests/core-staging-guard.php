@@ -170,5 +170,16 @@ ok( ! $G::allowed( 'someone@optimadigitalmedia.com' ), 'with Build: only Build\'
 ok( $G::allowed( 'office@example-firm.test' ), 'with Build: the admin email still gets mail' );
 ok( Optima_Core_Operators::is_operator( new WP_User( 'me@agency.example' ) ) && ! Optima_Core_Operators::is_operator( new WP_User( 'me@gmail.test' ) ), 'with Build: signed-in operators come from Build\'s check' );
 
+// The notice is one short line, with the long reason behind Why (Joy, 2026-12-15).
+if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $c ) { return true; } }
+if ( ! function_exists( 'esc_html__' ) ) { function esc_html__( $s, $d = '' ) { return htmlspecialchars( $s, ENT_QUOTES ); } }
+ob_start();
+Optima_Core_Staging::notice();
+$note = (string) ob_get_clean();
+$line = trim( html_entity_decode( strip_tags( (string) preg_replace( '#<details>.*</details>#s', '', $note ) ), ENT_QUOTES ) );
+ok( 'Staging copy: emails go only to the web team, and outside services are off.' === $line, 'the staging notice is one short line: ' . $line );
+ok( false !== strpos( $note, '<details><summary>Why</summary>' ) && false !== strpos( $note, 'no real record is made' ), 'the long reason sits behind a Why fold' );
+ok( false === strpos( $note, "\u{2014}" ), 'no em dash in the staging notice' );
+
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

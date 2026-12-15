@@ -800,7 +800,7 @@ final class Optima_Team_Link {
 	/** The edit screen: what they sent at the top, the link box on the side. */
 	public static function boxes( $post ): void {
 		if ( $post instanceof WP_Post && self::pending( (int) $post->ID ) ) {
-			add_meta_box( 'optima-team-pending', __( 'Sent their details', 'optima-team' ), array( __CLASS__, 'render_pending' ), Optima_Team::POST_TYPE, 'optima_team_top', 'high' );
+			add_meta_box( 'optima-team-pending', __( 'Profile waiting for an OK', 'optima-team' ), array( __CLASS__, 'render_pending' ), Optima_Team::POST_TYPE, 'optima_team_top', 'high' );
 		}
 		if ( $post instanceof WP_Post && self::can_manage( (int) $post->ID ) ) {
 			add_meta_box( 'optima-team-link', __( 'Send them a link', 'optima-team' ), array( __CLASS__, 'render_link' ), Optima_Team::POST_TYPE, 'side', 'default' );

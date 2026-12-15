@@ -30,7 +30,7 @@ final class Optima_Core_Admin {
 	/**
 	 * Core's own tabs that are not the firm's facts. The kit files every other
 	 * optima&tab=* screen under Your business; these two go where they belong
-	 * (rule 10): Privacy and terms under Content, the Change log under Build.
+	 * (rule 10): Privacy and terms under Content, the Change log under Inbox.
 	 *
 	 * @param string $group Group the kit chose.
 	 * @param string $slug  Sidebar slug.
@@ -38,11 +38,16 @@ final class Optima_Core_Admin {
 	 */
 	public static function nav_group( $group, $slug = '', $label = '' ) {
 		$slug = strtolower( (string) $slug );
+		// Site edits wait on a person to fold them into the repo, so they sit in the Inbox (Joy, 2026-12-09).
 		if ( 'optima&tab=changes' === $slug ) {
-			return 'build';
+			return 'inbox';
 		}
 		if ( 'optima&tab=policies' === $slug ) {
 			return 'content';
+		}
+		// Without Optima Build the plain address is the site's health check (Site health).
+		if ( 'optima' === $slug && ! self::hub() ) {
+			return 'health';
 		}
 		return $group;
 	}
@@ -102,7 +107,9 @@ final class Optima_Core_Admin {
 			// The hub's Site health carries these checks, so this screen opens on Details.
 			add_submenu_page( $parent, 'Details', 'Details', 'manage_options', 'optima', array( __CLASS__, 'render' ) );
 		} else {
-			add_submenu_page( $parent, 'Search health', 'Search health', 'manage_options', 'optima', array( __CLASS__, 'render' ) );
+			// Without Optima Build this is the site's health check, so it reads Site health
+			// and sits in that group (kit 1.11.0.0: Search health folded into Site health).
+			add_submenu_page( $parent, 'Site health', 'Site health', 'manage_options', 'optima', array( __CLASS__, 'render' ) );
 			add_submenu_page( $parent, 'Details', 'Details', 'manage_options', 'optima&tab=business', array( __CLASS__, 'render' ) );
 		}
 		add_submenu_page( $parent, 'Offices', 'Offices', 'manage_options', 'optima&tab=offices', array( __CLASS__, 'render' ) );
@@ -114,7 +121,7 @@ final class Optima_Core_Admin {
 			add_submenu_page( $parent, 'FAQs', 'FAQs', 'edit_posts', 'edit.php?post_type=faq' );
 		}
 		add_submenu_page( $parent, 'SEO', 'SEO', 'manage_options', 'optima&tab=seo', array( __CLASS__, 'render' ) );
-		add_submenu_page( $parent, 'Approved copy', 'Approved copy', 'manage_options', 'optima&tab=sync', array( __CLASS__, 'render' ) );
+		add_submenu_page( $parent, 'Page copy', 'Page copy', 'manage_options', 'optima&tab=sync', array( __CLASS__, 'render' ) );
 		add_submenu_page( $parent, 'Spam protection', 'Spam protection', 'manage_options', 'optima&tab=protect', array( __CLASS__, 'render' ) );
 		if ( class_exists( 'Optima_Core_Policies' ) ) {
 			add_submenu_page( $parent, 'Privacy and terms', 'Privacy and terms', 'manage_options', 'optima&tab=policies', array( __CLASS__, 'render' ) );
@@ -136,8 +143,8 @@ final class Optima_Core_Admin {
 	private static function tabs() {
 		$tabs = self::hub()
 			? array( 'business' => 'Details', 'offices' => 'Offices', 'seo' => 'SEO' )
-			: array( 'dashboard' => 'Search health', 'business' => 'Details', 'offices' => 'Offices', 'seo' => 'SEO' );
-		$tabs['sync']    = 'Approved copy';
+			: array( 'dashboard' => 'Site health', 'business' => 'Details', 'offices' => 'Offices', 'seo' => 'SEO' );
+		$tabs['sync']    = 'Page copy';
 		$tabs['protect'] = 'Spam protection';
 		if ( class_exists( 'Optima_Core_Policies' ) ) {
 			$tabs['policies'] = 'Privacy and terms';
@@ -273,7 +280,7 @@ final class Optima_Core_Admin {
 		// 2. Schema type.
 		$type = ! empty( $biz['business_type'] );
 		$checks[] = array(
-			'label'        => 'Search listing (schema)',
+			'label'        => 'How Google describes the business',
 			'status'       => $type ? 'good' : 'warn',
 			'message'      => $type
 				? 'Search engines and AI get a clear description of your business.'
@@ -409,7 +416,7 @@ final class Optima_Core_Admin {
 			'Name'           => array( 'fields' => array( 'name', 'legal_name' ), 'shows' => 'Shows on: the header and footer, digital cards, the review page, email and the search listing.' ),
 			'Contact'        => array( 'fields' => array( 'phone', 'email' ), 'shows' => 'Shows on: the footer, the contact page, call buttons, digital cards and the search listing.' ),
 			'Address'        => array( 'fields' => array( 'street', 'city', 'region', 'postal', 'country' ), 'shows' => 'Shows on: the footer, the contact page, digital cards and the search listing.' ),
-			'Search listing' => array( 'fields' => array( 'business_type', 'price_range', 'latitude', 'longitude', 'same_as' ), 'shows' => 'Read by search engines and AI tools (schema). Latitude and longitude are optional: they pin the map exactly.' ),
+			'How Google describes the business' => array( 'fields' => array( 'business_type', 'price_range', 'latitude', 'longitude', 'same_as' ), 'shows' => 'Read by search engines and AI tools (schema). Latitude and longitude are optional: they pin the map exactly.' ),
 		);
 		if ( Optima_Core_Business::hours_elsewhere() ) {
 			$hours = admin_url( 'admin.php?page=optima-hours' );
@@ -480,7 +487,7 @@ final class Optima_Core_Admin {
 	public static function tab_seo() {
 		// This tab's own checks first (section 4a: each Search and AI tab shows its checks).
 		$checks = array_values( array_filter( self::checks(), static function ( $c ) {
-			return in_array( $c['label'], array( 'Page descriptions', 'Visible to Google', 'Social sharing', 'Search listing (schema)' ), true );
+			return in_array( $c['label'], array( 'Page descriptions', 'Visible to Google', 'Social sharing', 'How Google describes the business' ), true );
 		} ) );
 		if ( $checks ) {
 			self::render_checks( $checks );

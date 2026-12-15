@@ -173,7 +173,11 @@ final class Optima_Hub_WP_Health {
 		return array(
 			'label'     => __( 'WordPress checks', 'optima-build' ),
 			/* translators: %d: number of items */
-			'value'     => $act ? sprintf( _n( '%d to look at', '%d to look at', count( $act ), 'optima-build' ), count( $act ) ) : __( 'All clear', 'optima-build' ),
+			// Same words as the Fix card above it (Joy, 2026-12-15): a critical item is "to fix".
+			'value'     => $crit
+				/* translators: 1: items to fix, 2: items to look at */
+				? ( count( $act ) > $crit ? sprintf( __( '%1$d to fix, %2$d to look at', 'optima-build' ), $crit, count( $act ) - $crit ) : sprintf( __( '%d to fix', 'optima-build' ), $crit ) )
+				: ( $act ? sprintf( _n( '%d to look at', '%d to look at', count( $act ), 'optima-build' ), count( $act ) ) : __( 'All clear', 'optima-build' ) ),
 			'state'     => $crit ? 'bad' : ( $act ? 'warn' : 'good' ),
 			'note'      => implode( ' ', $note ),
 			'link'      => admin_url( 'site-health.php' ),

@@ -1,6 +1,7 @@
 <?php
 /**
- * Optima → Business → Site check (settings) and Site checks (the inbox).
+ * Optima → Optima tools → Visitor reports (settings, was Site check) and the
+ * saved reports list (Site checks, part of Visitor reports since admin kit 1.11.0.0).
  *
  * @package Optima_Sitecheck
  */
@@ -26,7 +27,6 @@ final class Optima_Sitecheck_Admin {
 		add_action( 'save_post_' . Optima_Sitecheck::CPT, array( __CLASS__, 'save_followed' ) );
 		add_filter( 'parent_file', array( __CLASS__, 'highlight' ) );
 		add_filter( 'display_post_states', array( __CLASS__, 'states' ), 10, 2 );
-		add_filter( 'optima_admin_nav_group', array( __CLASS__, 'nav_group' ), 10, 2 );
 		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
 	}
 
@@ -65,12 +65,7 @@ final class Optima_Sitecheck_Admin {
 		$n      = self::waiting();
 		$bubble = $n ? ' <span class="awaiting-mod">' . (int) $n . '</span>' : '';
 		add_submenu_page( $parent, __( 'Site checks', 'optima-sitecheck' ), __( 'Site checks', 'optima-sitecheck' ) . $bubble, 'edit_posts', 'edit.php?post_type=' . Optima_Sitecheck::CPT );
-		add_submenu_page( $parent, __( 'Site check', 'optima-sitecheck' ), __( 'Site check', 'optima-sitecheck' ), 'manage_options', self::SLUG, array( __CLASS__, 'render' ) );
-	}
-
-	/** Site checks are leads, so they sit with the business screens. */
-	public static function nav_group( string $group, string $slug ): string {
-		return false !== strpos( $slug, 'sitecheck' ) ? 'business' : $group;
+		add_submenu_page( $parent, __( 'Visitor reports', 'optima-sitecheck' ), __( 'Visitor reports', 'optima-sitecheck' ), 'manage_options', self::SLUG, array( __CLASS__, 'render' ) );
 	}
 
 	public static function highlight( $file ) {
@@ -297,7 +292,7 @@ final class Optima_Sitecheck_Admin {
 		$live = $page && 'publish' === $page->post_status;
 		$key  = '' !== Optima_Sitecheck::psi_key();
 		$n    = self::waiting();
-		Optima_Admin_UI::open( __( 'Site check', 'optima-sitecheck' ), __( 'Visitors enter their web address and get a free check of eight things: speed, security, page titles, business info for Google, phone layout, AI crawlers, the sitemap and photo sizes. They see the result on the page and get the full report by email. Every request lands in Site checks.', 'optima-sitecheck' ), __( 'Site check', 'optima-sitecheck' ) );
+		Optima_Admin_UI::open( __( 'Visitor reports', 'optima-sitecheck' ), __( 'Visitors enter their web address and get a free check of eight things: speed, security, page titles, business info for Google, phone layout, AI crawlers, the sitemap and photo sizes. They see the result on the page and get the full report by email. Every request lands in Site checks.', 'optima-sitecheck' ), __( 'Site check', 'optima-sitecheck' ) );
 		settings_errors( $o );
 		?>
 		<div class="sh-grid sh-grid-3">
@@ -321,7 +316,7 @@ final class Optima_Sitecheck_Admin {
 			<section class="sh-box sh-check is-<?php echo $n ? 'warn' : 'good'; ?>">
 				<p class="sh-label"><?php esc_html_e( 'Waiting for follow-up', 'optima-sitecheck' ); ?></p>
 				<p class="sh-value"><span class="sh-dot" aria-hidden="true"></span><?php echo esc_html( (string) $n ); ?></p>
-				<p class="sh-note"><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Optima_Sitecheck::CPT ) ); ?>"><?php esc_html_e( 'Open Site checks', 'optima-sitecheck' ); ?> &rsaquo;</a></p>
+				<p class="sh-note"><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Optima_Sitecheck::CPT ) ); ?>"><?php esc_html_e( 'Open the saved reports', 'optima-sitecheck' ); ?> &rsaquo;</a></p>
 			</section>
 		</div>
 

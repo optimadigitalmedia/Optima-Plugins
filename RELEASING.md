@@ -11,7 +11,7 @@ site gets it.
 | Test | The agency's own staging site | Test releases (GitHub pre-releases) and normal releases, whichever is newest |
 | Stable (default) | Every other site | Normal releases only |
 
-A site's channel is set on **Optima → Optima tools → Updates → Other tools → Release channel**
+A site's channel is set on **Optima → Optima tools → Updates → Other tools → Get test versions**
 (operators only), stored in the `optima_hub_channel` option. To fix it in
 `wp-config.php` instead (the card then only shows it):
 
@@ -66,8 +66,8 @@ channels (Optima Build 0.7.9.14, Optima Core 1.6.0.10 and every plugin's
 matching bump) ships with the file set to `stable`, so every site gets the
 channel-aware updater as a normal release. After every site runs it:
 
-1. On the agency's own staging site, Optima tools → Updates → Other tools → Release channel →
-   Switch to Test. Site health shows a Release channel row; it must read Test,
+1. On the agency's own staging site, Optima tools → Updates → Other tools → Get test versions →
+   Switch to Test. Site health shows a Get test versions row; it must read Test,
    with no warning.
 2. In a pull request, change `.github/release-channel` to `test` and merge.
    With no version bump in it, that merge releases nothing; every release

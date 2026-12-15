@@ -360,10 +360,13 @@ final class Optima_Hub_Health {
 			);
 		}
 		return array(
+			// The id marks the row a staging copy expects (Optima_Hub_Update_Report::STAGING_OK).
+			'id'    => $public ? 'search' : 'search-hidden',
 			'label' => __( 'Search engines', 'optima-build' ),
 			'value' => $public ? __( 'Allowed', 'optima-build' ) : __( 'Hidden', 'optima-build' ),
 			'state' => $public ? 'good' : 'warn',
 			'note'  => $public ? __( 'Google can find the site.', 'optima-build' ) : __( 'Settings, Reading asks search engines to stay away. Right for staging, wrong for a live site.', 'optima-build' ),
+			'staging_note' => __( 'Hidden from search engines, which is right for a staging copy. The live site lets them in.', 'optima-build' ),
 		);
 	}
 
@@ -505,7 +508,7 @@ final class Optima_Hub_Health {
 		}
 		$aware = class_exists( 'Optima_Plugin_Updater', false ) && defined( 'Optima_Plugin_Updater::CHANNELS' );
 		return array(
-			'label' => __( 'Release channel', 'optima-build' ),
+			'label' => __( 'Get test versions', 'optima-build' ),
 			'value' => __( 'Test', 'optima-build' ),
 			'state' => $aware ? 'good' : 'warn',
 			'note'  => $aware
@@ -944,7 +947,7 @@ final class Optima_Hub_Health {
 			'state' => 'warn',
 			'note'  => __( 'Open Tools, Site Health once to run WordPress\'s own check.', 'optima-build' ),
 		);
-		return $out;
+		return self::settle( $out );
 	}
 
 	/**
@@ -960,6 +963,37 @@ final class Optima_Hub_Health {
 	/** Every check on Site health, all groups (Basics, Security, AI search), for the status line and Updates. */
 	public static function every_check(): array {
 		return array_merge( self::checks(), self::security_checks(), self::ai_checks() );
+	}
+
+	/**
+	 * A staging copy, the way Optima Core's staging guard reads it (it also honors
+	 * OPTIMA_STAGING in wp-config.php); this class's own reading without Core.
+	 */
+	public static function staging_copy(): bool {
+		return class_exists( 'Optima_Core_Staging' ) ? Optima_Core_Staging::is_staging() : self::is_staging();
+	}
+
+	/**
+	 * Rows that need nobody count as fine (Joy, 2026-12-15): on a staging copy,
+	 * search engines and AI tools hidden is what staging should be, and a row
+	 * whose only words are "for the host, nothing to do here" has nothing to do.
+	 * The rule is Optima_Hub_Update_Report::grade(), so Site health, Overview and
+	 * Updates count the same way.
+	 *
+	 * @param array<int,array> $rows
+	 * @return array<int,array>
+	 */
+	public static function settle( array $rows ): array {
+		$staging = self::staging_copy();
+		foreach ( $rows as $i => $row ) {
+			if ( 'good' !== ( $row['state'] ?? '' ) && 'ok' === Optima_Hub_Update_Report::grade( $row, $staging ) ) {
+				$rows[ $i ]['state'] = 'good';
+				if ( $staging && ! empty( $row['staging_note'] ) ) {
+					$rows[ $i ]['note'] = (string) $row['staging_note'];
+				}
+			}
+		}
+		return $rows;
 	}
 
 	/**
@@ -981,7 +1015,14 @@ final class Optima_Hub_Health {
 		$blocked = self::blocked_ai_bots();
 		$public  = '1' === (string) get_option( 'blog_public' );
 		if ( ! $public ) {
-			$out[] = array( 'label' => __( 'AI crawlers', 'optima-build' ), 'value' => __( 'Hidden', 'optima-build' ), 'state' => 'warn', 'note' => __( 'Search engines are switched off in Settings, Reading, so AI tools are kept out too. Right for staging only.', 'optima-build' ) );
+			$out[] = array(
+				'id'           => 'ai-hidden',
+				'label'        => __( 'AI crawlers', 'optima-build' ),
+				'value'        => __( 'Hidden', 'optima-build' ),
+				'state'        => 'warn',
+				'note'         => __( 'Search engines are switched off in Settings, Reading, so AI tools are kept out too. Right for staging only.', 'optima-build' ),
+				'staging_note' => __( 'Hidden from AI tools, which is right for a staging copy. The live site lets them in.', 'optima-build' ),
+			);
 		} elseif ( $file ) {
 			$safe  = '' === Optima_Hub_Robots::blocker();
 			$out[] = array(
@@ -1003,7 +1044,7 @@ final class Optima_Hub_Health {
 		// 2. The plain-text guide.
 		$llms  = ( $aeo && Optima_AEO::settings()['llms'] ) || function_exists( 'optima_llms_txt' ) || file_exists( ABSPATH . 'llms.txt' );
 		$out[] = array(
-			'label' => __( 'Guide for AI tools', 'optima-build' ),
+			'label' => __( 'AI reading guide (llms.txt)', 'optima-build' ),
 			'value' => $llms ? __( 'Published', 'optima-build' ) : __( 'Missing', 'optima-build' ),
 			'state' => $llms ? 'good' : 'warn',
 			'note'  => $llms ? __( 'A plain-text summary of the site is at /llms.txt.', 'optima-build' ) : __( 'There is no /llms.txt for AI tools to read.', 'optima-build' ),
@@ -1036,9 +1077,9 @@ final class Optima_Hub_Health {
 		$scan = self::answer_scan();
 		$hub  = post_type_exists( 'faq' ) ? (int) ( wp_count_posts( 'faq' )->publish ?? 0 ) : 0;
 		if ( null === $scan ) {
-			$out[] = array( 'label' => __( 'Direct answers', 'optima-build' ), 'value' => __( 'Checking', 'optima-build' ), 'state' => 'warn', 'note' => __( 'Looking through the main pages for questions and answers. Refresh in a minute.', 'optima-build' ) );
+			$out[] = array( 'label' => __( 'Pages that answer questions', 'optima-build' ), 'value' => __( 'Checking', 'optima-build' ), 'state' => 'warn', 'note' => __( 'Looking through the main pages for questions and answers. Refresh in a minute.', 'optima-build' ) );
 		} elseif ( ! $scan['checked'] ) {
-			$out[] = array( 'label' => __( 'Direct answers', 'optima-build' ), 'value' => __( 'Could not check', 'optima-build' ), 'state' => 'warn', 'note' => __( 'The site could not load its own pages (a password or firewall on staging does this). It tries again in 30 minutes.', 'optima-build' ) );
+			$out[] = array( 'label' => __( 'Pages that answer questions', 'optima-build' ), 'value' => __( 'Could not check', 'optima-build' ), 'state' => 'warn', 'note' => __( 'The site could not load its own pages (a password or firewall on staging does this). It tries again in 30 minutes.', 'optima-build' ) );
 		} else {
 			$good  = $scan['found'] >= min( 3, $scan['checked'] ) || $hub >= 5;
 			$bits  = array(
@@ -1066,7 +1107,7 @@ final class Optima_Hub_Health {
 				$again = ' ' . sprintf( _n( '%d page changed. The site can\'t load its own pages, so it is checked again the next time someone opens it.', '%d pages changed. The site can\'t load its own pages, so each is checked again the next time someone opens it.', $redo, 'optima-build' ), $redo );
 			}
 			$out[]  = array(
-				'label' => __( 'Direct answers', 'optima-build' ),
+				'label' => __( 'Pages that answer questions', 'optima-build' ),
 				/* translators: 1: pages with answers, 2: pages checked */
 				'value' => sprintf( __( '%1$d of %2$d pages', 'optima-build' ), $scan['found'], $scan['checked'] ),
 				'state' => $good ? 'good' : 'warn',
@@ -1098,7 +1139,7 @@ final class Optima_Hub_Health {
 				'note'  => $share >= 0.8 ? __( 'Recent posts are signed by a person with a bio.', 'optima-build' ) : ( class_exists( 'Optima_Team' ) ? __( 'Give each post a byline from People, with a short bio on the profile.', 'optima-build' ) : __( 'Add a short bio to each author\'s profile (Users, Profile, Biographical Info).', 'optima-build' ) ),
 			) + ( $share >= 0.8 ? array() : ( class_exists( 'Optima_Team' ) ? array( 'link' => admin_url( 'admin.php?page=optima-team' ), 'link_text' => __( 'People', 'optima-build' ) ) : array( 'link' => admin_url( 'users.php' ), 'link_text' => __( 'Users', 'optima-build' ) ) ) );
 		}
-		return $out;
+		return self::settle( $out );
 	}
 
 	/** @return string[] Key AI crawlers that robots.txt sends away from the whole site. */

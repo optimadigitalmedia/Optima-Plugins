@@ -649,7 +649,7 @@ final class Optima_Hub_Admin {
 		if ( $search ) {
 			?>
 			<div class="sh-section-head" id="search">
-				<p class="sh-eyebrow"><?php esc_html_e( 'Search listing', 'optima-build' ); ?></p>
+				<p class="sh-eyebrow"><?php esc_html_e( 'How Google describes the business', 'optima-build' ); ?></p>
 				<h2><?php
 					/* translators: 1: checks passed, 2: total checks */
 					echo esc_html( sprintf( __( '%1$d of %2$d set', 'optima-build' ), $sgood, count( $search ) ) );
@@ -681,13 +681,13 @@ final class Optima_Hub_Admin {
 		return array_values(
 			array_filter(
 				Optima_Core_Admin::checks(),
-				static fn( $c ) => ! in_array( $c['label'], array( 'Business details', 'Search listing (schema)' ), true )
+				static fn( $c ) => ! in_array( $c['label'], array( 'Business details', 'How Google describes the business' ), true )
 			)
 		);
 	}
 
 	/**
-	 * The Copy for Claude button: the whole Site health report as plain text,
+	 * The Copy report button: the whole Site health report as plain text,
 	 * one click. Used on Site health and on Optima tools, Updates.
 	 */
 	public static function copy_button( string $class = 'button' ): void {
@@ -695,7 +695,7 @@ final class Optima_Hub_Admin {
 		++$n;
 		$id = 'sh-copy-' . $n;
 		?>
-		<button type="button" class="<?php echo esc_attr( $class ); ?>" data-sh-copy="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Copy for Claude', 'optima-build' ); ?></button>
+		<button type="button" class="<?php echo esc_attr( $class ); ?>" data-sh-copy="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Copy report', 'optima-build' ); ?></button>
 		<span class="sh-note" id="<?php echo esc_attr( $id ); ?>-note" aria-live="polite"></span>
 		<textarea id="<?php echo esc_attr( $id ); ?>-text" hidden readonly aria-hidden="true"><?php echo esc_textarea( self::report_text() ); ?></textarea>
 		<script>

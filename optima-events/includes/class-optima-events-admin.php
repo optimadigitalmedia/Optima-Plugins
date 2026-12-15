@@ -32,13 +32,18 @@ final class Optima_Events_Admin {
 	}
 
 	/**
-	 * Events is a tool the owner uses every week, so it has its own place in
-	 * the sidebar with the Optima arrow, instead of sitting
-	 * inside the Build menu with the site's settings. Partner sites
-	 * (OPTIMA_HUB_BRAND false) get a plain calendar icon.
+	 * Where the Events screens live. With Optima Build on the site they fold under
+	 * the one Optima menu, in Content (plugin-first rule 9, Joy 2026-12-09); every
+	 * screen keeps its address. Without it, Events keeps its own sidebar item with
+	 * the Optima arrow (a plain calendar icon on a white-label site).
 	 */
 	public static function parent(): string {
-		return self::SLUG;
+		return class_exists( 'Optima_Hub_Admin' ) ? Optima_Hub_Admin::parent() : self::SLUG;
+	}
+
+	/** Are the Events screens inside the Optima menu? */
+	public static function folded(): bool {
+		return self::SLUG !== self::parent();
 	}
 
 	/** The hub, or one of its views ('import', 'settings'). */
@@ -76,27 +81,33 @@ final class Optima_Events_Admin {
 	}
 
 	public static function menu(): void {
-		add_menu_page( __( 'Optima Events', 'optima-events' ), __( 'Events', 'optima-events' ), 'edit_posts', self::SLUG, array( __CLASS__, 'render' ), self::icon(), '3.1' );
-		add_submenu_page( self::SLUG, __( 'Overview', 'optima-events' ), __( 'Overview', 'optima-events' ), 'edit_posts', self::SLUG, array( __CLASS__, 'render' ) );
+		$parent = self::parent();
+		$folded = self::SLUG !== $parent;
+		if ( ! $folded ) {
+			add_menu_page( __( 'Optima Events', 'optima-events' ), __( 'Events', 'optima-events' ), 'edit_posts', self::SLUG, array( __CLASS__, 'render' ), self::icon(), '3.1' );
+		}
+		// Inside the Optima menu the first screen is named after the feature: one Events tab under Content.
+		$first = $folded ? __( 'Events', 'optima-events' ) : __( 'Overview', 'optima-events' );
+		add_submenu_page( $parent, $first, $first, 'edit_posts', self::SLUG, array( __CLASS__, 'render' ) );
 		global $submenu;
-		$lists = array(
-			Optima_Events::EVENT   => __( 'All events', 'optima-events' ),
-			Optima_Events::SESSION => __( 'Sessions', 'optima-events' ),
-			Optima_Events::SPEAKER => __( 'Speakers', 'optima-events' ),
-			Optima_Events_Vendors::TYPE => __( 'Vendors', 'optima-events' ),
-		);
-		foreach ( $lists as $type => $label ) {
+		foreach ( array( Optima_Events::EVENT, Optima_Events::SESSION, Optima_Events::SPEAKER, Optima_Events_Vendors::TYPE ) as $type ) {
 			$list = 'edit.php?post_type=' . $type;
 			remove_menu_page( $list );
 			unset( $submenu[ $list ] ); // Its leftover sub-list would otherwise claim the screen.
-			add_submenu_page( self::SLUG, $label, $label, 'edit_posts', $list );
 		}
-		add_submenu_page( self::SLUG, __( 'Sign-ups', 'optima-events' ), __( 'Sign-ups', 'optima-events' ), 'edit_posts', self::SLUG . '-signups', array( __CLASS__, 'render_signups' ) );
-		add_submenu_page( self::SLUG, __( 'Volunteers', 'optima-events' ), __( 'Volunteers', 'optima-events' ), 'edit_posts', self::SLUG . '-volunteers', array( __CLASS__, 'render_volunteers' ) );
-		add_submenu_page( self::SLUG, __( 'Import', 'optima-events' ), __( 'Import', 'optima-events' ), 'edit_posts', self::SLUG . '-import', array( __CLASS__, 'render_import' ) );
-		add_submenu_page( self::SLUG, __( 'Settings', 'optima-events' ), __( 'Settings', 'optima-events' ), 'edit_posts', self::SLUG . '-settings', array( __CLASS__, 'render_settings' ) );
+		add_submenu_page( $parent, __( 'All events', 'optima-events' ), __( 'All events', 'optima-events' ), 'edit_posts', 'edit.php?post_type=' . Optima_Events::EVENT );
+		add_submenu_page( $parent, __( 'Sessions', 'optima-events' ), __( 'Sessions', 'optima-events' ), 'edit_posts', 'edit.php?post_type=' . Optima_Events::SESSION );
+		add_submenu_page( $parent, __( 'Speakers', 'optima-events' ), __( 'Speakers', 'optima-events' ), 'edit_posts', 'edit.php?post_type=' . Optima_Events::SPEAKER );
+		add_submenu_page( $parent, __( 'Vendors', 'optima-events' ), __( 'Vendors', 'optima-events' ), 'edit_posts', 'edit.php?post_type=' . Optima_Events_Vendors::TYPE );
+		add_submenu_page( $parent, __( 'Sign-ups', 'optima-events' ), __( 'Sign-ups', 'optima-events' ), 'edit_posts', self::SLUG . '-signups', array( __CLASS__, 'render_signups' ) );
+		add_submenu_page( $parent, __( 'Volunteers', 'optima-events' ), __( 'Volunteers', 'optima-events' ), 'edit_posts', self::SLUG . '-volunteers', array( __CLASS__, 'render_volunteers' ) );
+		// Imports file under Optima tools (rule 53); inside the Optima menu each says what it imports.
+		$import   = $folded ? __( 'Import events', 'optima-events' ) : __( 'Import', 'optima-events' );
+		$settings = $folded ? __( 'Event settings', 'optima-events' ) : __( 'Settings', 'optima-events' );
+		add_submenu_page( $parent, $import, $import, 'edit_posts', self::SLUG . '-import', array( __CLASS__, 'render_import' ) );
+		add_submenu_page( $parent, $settings, $settings, 'edit_posts', self::SLUG . '-settings', array( __CLASS__, 'render_settings' ) );
 		// Tickets, members and applications add their screens here, before Import.
-		do_action( 'optima_events_menu', self::SLUG );
+		do_action( 'optima_events_menu', $parent );
 	}
 
 	/** Keep the Events menu open while editing an event, session or speaker. */
@@ -105,7 +116,7 @@ final class Optima_Events_Admin {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $screen && in_array( $screen->post_type, Optima_Events::post_types(), true ) && empty( $_GET['page'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$submenu_file = 'edit.php?post_type=' . $screen->post_type; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-			return self::SLUG;
+			return self::parent();
 		}
 		return $file;
 	}
@@ -424,12 +435,14 @@ final class Optima_Events_Admin {
 		}
 		$view = in_array( $view, array( 'overview', 'import', 'settings', 'signups', 'volunteers' ), true ) ? $view : 'overview';
 
+		// The title is the screen's name in the menu (rule 44).
+		$folded = self::folded();
 		$titles = array(
-			'overview'   => __( 'Overview', 'optima-events' ),
+			'overview'   => $folded ? __( 'Events', 'optima-events' ) : __( 'Overview', 'optima-events' ),
 			'signups'    => __( 'Sign-ups', 'optima-events' ),
 			'volunteers' => __( 'Volunteers', 'optima-events' ),
-			'import'     => __( 'Import', 'optima-events' ),
-			'settings'   => __( 'Settings', 'optima-events' ),
+			'import'     => $folded ? __( 'Import events', 'optima-events' ) : __( 'Import', 'optima-events' ),
+			'settings'   => $folded ? __( 'Event settings', 'optima-events' ) : __( 'Settings', 'optima-events' ),
 		);
 		Optima_Admin_UI::open(
 			$titles[ $view ],

@@ -167,7 +167,7 @@ final class Optima_Team_Admin {
 		}
 		?>
 		<section class="sh-box">
-			<h2 class="sh-title"><?php esc_html_e( 'Sent their details, waiting for your OK', 'optima-team' ); ?></h2>
+			<h2 class="sh-title"><?php esc_html_e( 'Profiles waiting for an OK', 'optima-team' ); ?></h2>
 			<p><?php esc_html_e( 'Nothing changes on the site until it is approved.', 'optima-team' ); ?></p>
 			<?php foreach ( $waiting as $id ) : ?>
 				<div class="sh-box" id="otd-pending-<?php echo (int) $id; ?>">

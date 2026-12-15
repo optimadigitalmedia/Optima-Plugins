@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.1.0 (2026-12-09)
+
+- **Optima login screen** (Joy, 2026-12-09): the official logo on navy with an azure button. A white-label site (OPTIMA_HUB_BRAND false) keeps the plain WordPress login, and sites with Optima Members keep the members login look. No other stock WordPress screen changes.
+- Moved: Spam protection to Site health, Privacy and terms to Content, Change log to the Inbox. Without Optima Build, Search health is now Site health.
+- Renamed: Approved copy is Page copy; Search listing is How Google describes the business.
+- Optima admin kit 1.11.0.0 (Joy, 2026-12-09): each group's screens open with one line on what is in that group; Spam protection and Accessibility sit under Site health, Privacy and terms under Content, Change log and the law approvals in the Inbox; Events sit under Content and Members and Partners under People, with their own small row of screens; Optima tools opens on Updates, with its screens under Keep it updated, Set up and Data; a calmer look (white cards on the light canvas, fewer borders, status as a colored dot and a word).
+- Optima admin kit 1.11.0.0, Messages (Joy, 2026-12-15): the notices printed above an Optima screen (other plugins', Optima Core's staging notice, WordPress's own) sit in one closed "Messages (N)" fold under the title, with a red dot and "1 needs a look" when one is an error. A success notice from what was just done, and anything the screen prints itself, stay in view.
+- Optima admin kit 1.11.0.0, the Recon look (Sean via Joy, 2026-12-15): every Optima screen opens with one white header strip like Recon's (the group as a small mono eyebrow beside the official Optima logo, a bold title and one lede; the client's name, when the versions were last checked and the Find box on the right; the tab row along its foot), replacing the navy band. White cards with a hairline and a soft shadow, mono labels and column heads, and status pills (green good, gold caution, red fix). WordPress stays WordPress: its sidebar, admin bar and stock screens are untouched, and inside Optima screens its fields, checkboxes, selects and button shapes are WordPress's own (only the primary button is azure). The kit no longer loads web fonts; it names them.
+- **Staging notice, one short line** (Joy, 2026-12-15): "Staging copy: emails go only to the web team, and outside services are off." The long reason sits behind a Why fold; on Optima screens the notice sits in the Messages fold.
+
 ## 1.15.0.7 (2026-12-09)
 
 - Fix: an office with no "Phones answered" hours no longer stops the page with a critical error. The office card skipped the check and read an empty value as a list of hours; it now prints no hour lines instead. Found on the FHLG dev homepage.

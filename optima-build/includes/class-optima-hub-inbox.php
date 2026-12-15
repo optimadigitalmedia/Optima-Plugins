@@ -3,11 +3,14 @@
  * Optima -> Inbox: everything waiting on a person, on one screen.
  *
  * Read-only. It lists what the existing screens already keep: change requests
- * that are not done (Request a change), chat questions not yet answered (Chat
- * questions), new reviews and notes from the review page (Review inbox),
- * people who sent their details by link (People, Optima Team). Each
- * row links to the screen that handles it; nothing is stored here. The total
- * shows as one count on the Inbox link in the sidebar.
+ * that are not done (Request a change), chat questions not yet answered
+ * (Unanswered chat questions), new reviews and notes from the review page (New
+ * reviews), profiles waiting for an OK (People, Optima Team), firm approvals
+ * and attorney sign-offs (Optima Law), and site edits not yet folded into the
+ * repo (Change log, Optima Core). Each row links to the screen that handles
+ * it; nothing is stored here. The total is one count, everything in the Inbox
+ * tabs included (Joy, 2026-12-09), on the Inbox link in the sidebar, Overview
+ * and the WordPress Dashboard box.
  *
  * @package Optima_Build
  */
@@ -31,9 +34,8 @@ final class Optima_Hub_Inbox {
 
 	/**
 	 * Change requests that are not done, in the same shape as an Inbox kind.
-	 * They are counted on their own (Overview's Requests list, the Request a
-	 * change tab), not in the Inbox count, so no screen counts one item twice
-	 * (dashboard audit, Overview and Inbox).
+	 * They are part of the one Inbox count (Joy, 2026-12-09: one count for
+	 * everything in the Inbox tabs).
 	 *
 	 * @return array{label:string, who:string, count:int, url:string, link:string, cap:string, rows:array}
 	 */
@@ -119,9 +121,10 @@ final class Optima_Hub_Inbox {
 		return $count ? sprintf( __( '%d waiting', 'optima-build' ), $count ) : '';
 	}
 
-	/** Everything waiting, all kinds together. */
+	/** Everything waiting, all kinds together, change requests included: the one Inbox count. */
 	public static function count(): int {
-		return (int) array_sum( array_column( self::kinds(), 'count' ) );
+		$requests = class_exists( 'Optima_Hub_Requests' ) ? (int) self::requests()['count'] : 0;
+		return (int) array_sum( array_column( self::kinds(), 'count' ) ) + $requests;
 	}
 
 	/**
@@ -159,11 +162,11 @@ final class Optima_Hub_Inbox {
 				);
 			}
 			$kinds['chat'] = array(
-				'label' => __( 'Chat questions', 'optima-build' ),
+				'label' => __( 'Unanswered chat questions', 'optima-build' ),
 				'who'   => 'you',
 				'count' => count( $questions ),
 				'url'   => admin_url( 'edit.php?post_type=' . Optima_Chat::CPT ),
-				'link'  => __( 'Open Chat questions', 'optima-build' ),
+				'link'  => __( 'Open Unanswered chat questions', 'optima-build' ),
 				'cap'   => 'edit_posts',
 				'rows'  => $rows,
 			);
@@ -197,7 +200,7 @@ final class Optima_Hub_Inbox {
 					'who'   => 'you',
 					'count' => count( $posts ),
 					'url'   => $inbox,
-					'link'  => __( 'Open Review inbox', 'optima-build' ),
+					'link'  => __( 'Open New reviews', 'optima-build' ),
 					'cap'   => 'edit_posts',
 					'rows'  => $rows,
 				);
@@ -245,7 +248,7 @@ final class Optima_Hub_Inbox {
 					);
 				}
 				$kinds['team_details'] = array(
-					'label' => __( 'Sent their details', 'optima-build' ),
+					'label' => __( 'Profiles waiting for an OK', 'optima-build' ),
 					'who'   => 'optima',
 					'count' => count( $sent ),
 					'url'   => class_exists( 'Optima_Team_Admin' ) && method_exists( 'Optima_Team_Admin', 'url' ) ? Optima_Team_Admin::url() : admin_url( 'edit.php?post_type=' . ( class_exists( 'Optima_Team' ) ? Optima_Team::POST_TYPE : 'optima_team' ) ),
@@ -258,6 +261,22 @@ final class Optima_Hub_Inbox {
 
 		if ( class_exists( 'Optima_Law_Inbox' ) ) {
 			$kinds = array_merge( $kinds, Optima_Law_Inbox::kinds() );
+		}
+
+		// Site edits by someone who is not an operator, not yet folded into the repo (Optima Core's Change log).
+		if ( class_exists( 'Optima_Changelog' ) && class_exists( 'Optima_Changelog_Admin' ) && Optima_Changelog::enabled() && Optima_Changelog_Admin::allowed() ) {
+			$new = Optima_Changelog::count_new();
+			if ( $new ) {
+				$kinds['changes'] = array(
+					'label' => __( 'Site edits to fold into the repo', 'optima-build' ),
+					'who'   => 'optima',
+					'count' => $new,
+					'url'   => Optima_Changelog_Admin::url(),
+					'link'  => __( 'Open Change log', 'optima-build' ),
+					'cap'   => 'manage_options',
+					'rows'  => array(),
+				);
+			}
 		}
 
 		// Forms the nightly test found not sending, two nights or more in a row.
@@ -339,10 +358,11 @@ final class Optima_Hub_Inbox {
 		if ( ! current_user_can( Optima_Hub_Lock::VIEW ) ) {
 			return;
 		}
-		$kinds = array_filter( self::kinds(), static fn( $k ) => $k['count'] > 0 );
+		$all   = ( class_exists( 'Optima_Hub_Requests' ) ? array( 'requests' => self::requests() ) : array() ) + self::kinds();
+		$kinds = array_filter( $all, static fn( $k ) => $k['count'] > 0 );
 		Optima_Admin_UI::open(
 			__( 'Inbox', 'optima-build' ),
-			__( 'Everything waiting on a person: chat questions, new reviews, notes from the review page, people who sent their details and pages that need a reviewer. Each one opens the screen that handles it. Change requests are on Request a change.', 'optima-build' )
+			__( 'Everything waiting on a person, in one count: change requests, chat questions, new reviews, profiles waiting for an OK, approvals and site edits. Each one opens the screen that handles it.', 'optima-build' )
 		);
 		if ( ! $kinds ) {
 			echo '<section class="sh-box"><p class="sh-value" style="margin:0">' . esc_html__( 'Nothing waiting.', 'optima-build' ) . '</p></section>';
@@ -352,7 +372,7 @@ final class Optima_Hub_Inbox {
 				self::box( $kind, false );
 			}
 			echo '</div>';
-			if ( count( $kinds ) < count( self::kinds() ) ) {
+			if ( count( $kinds ) < count( $all ) ) {
 				echo '<p class="sh-note">' . esc_html__( 'Nothing else waiting.', 'optima-build' ) . '</p>';
 			}
 		}

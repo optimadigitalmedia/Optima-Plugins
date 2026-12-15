@@ -49,12 +49,33 @@ final class Optima_Members_Admin {
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI.
 	}
 
+	/**
+	 * Where the Members screens live. With Optima Build on the site they fold under
+	 * the one Optima menu, in People (plugin-first rule 9, Joy 2026-12-09); every
+	 * screen keeps its address. Without it, Members keeps its own sidebar item.
+	 */
+	public static function parent(): string {
+		return class_exists( 'Optima_Hub_Admin' ) ? Optima_Hub_Admin::parent() : self::SLUG;
+	}
+
+	/** Are the Members screens inside the Optima menu? */
+	public static function folded(): bool {
+		return self::SLUG !== self::parent();
+	}
+
 	public static function menu(): void {
-		add_menu_page( __( 'Optima Members', 'optima-members' ), __( 'Members', 'optima-members' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ), self::icon(), '3.2' );
-		add_submenu_page( self::SLUG, __( 'Overview', 'optima-members' ), __( 'Overview', 'optima-members' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
-		add_submenu_page( self::SLUG, __( 'All members', 'optima-members' ), __( 'All members', 'optima-members' ), self::CAP, self::SLUG . '-members', array( __CLASS__, 'render_members' ) );
-		add_submenu_page( self::SLUG, __( 'Import', 'optima-members' ), __( 'Import', 'optima-members' ), self::CAP, self::SLUG . '-import', array( __CLASS__, 'render_import' ) );
-		add_submenu_page( self::SLUG, __( 'Settings', 'optima-members' ), __( 'Settings', 'optima-members' ), self::CAP, self::SLUG . '-settings', array( __CLASS__, 'render_settings' ) );
+		$parent = self::parent();
+		$folded = self::SLUG !== $parent;
+		if ( ! $folded ) {
+			add_menu_page( __( 'Optima Members', 'optima-members' ), __( 'Members', 'optima-members' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ), self::icon(), '3.2' );
+		}
+		$first    = $folded ? __( 'Members', 'optima-members' ) : __( 'Overview', 'optima-members' );
+		$import   = $folded ? __( 'Import members', 'optima-members' ) : __( 'Import', 'optima-members' );
+		$settings = $folded ? __( 'Member settings', 'optima-members' ) : __( 'Settings', 'optima-members' );
+		add_submenu_page( $parent, $first, $first, self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
+		add_submenu_page( $parent, __( 'All members', 'optima-members' ), __( 'All members', 'optima-members' ), self::CAP, self::SLUG . '-members', array( __CLASS__, 'render_members' ) );
+		add_submenu_page( $parent, $import, $import, self::CAP, self::SLUG . '-import', array( __CLASS__, 'render_import' ) );
+		add_submenu_page( $parent, $settings, $settings, self::CAP, self::SLUG . '-settings', array( __CLASS__, 'render_settings' ) );
 	}
 
 	public static function assets( string $hook ): void {
@@ -373,11 +394,13 @@ final class Optima_Members_Admin {
 			return;
 		}
 		$view = in_array( $view, array( 'overview', 'members', 'import', 'settings' ), true ) ? $view : 'overview';
+		// The title is the screen's name in the menu (rule 44).
+		$folded = self::folded();
 		$titles = array(
-			'overview' => __( 'Overview', 'optima-members' ),
+			'overview' => $folded ? __( 'Members', 'optima-members' ) : __( 'Overview', 'optima-members' ),
 			'members'  => __( 'All members', 'optima-members' ),
-			'import'   => __( 'Import', 'optima-members' ),
-			'settings' => __( 'Settings', 'optima-members' ),
+			'import'   => $folded ? __( 'Import members', 'optima-members' ) : __( 'Import', 'optima-members' ),
+			'settings' => $folded ? __( 'Member settings', 'optima-members' ) : __( 'Settings', 'optima-members' ),
 		);
 		Optima_Admin_UI::open(
 			$titles[ $view ],

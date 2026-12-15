@@ -57,13 +57,43 @@ check_plugins() {
     fl=$(grep -rlE "fonts\.googleapis|fonts\.gstatic" "$dir" --include=*.php 2>/dev/null | grep -v -E "optima-reviews/includes/class-optima-reviews-brand\.php" || true)
     [ -z "$fl" ] && ok "$slug: loads no fonts" || bad "$slug: loads fonts in $fl"
   done
+  check_kit_css "$root"
+}
+
+# WordPress stays WordPress (plugin-first rule 56): the admin kit CSS styles only
+# what sits inside the kit's .sh wrapper or under the optima-screen body class,
+# never WordPress's own fields, checkboxes, selects or button shapes (the primary
+# button's colour is the one exception), and loads no fonts (rule 8).
+check_kit_css() {
+  local css="${1:-.}/tools/admin-kit/optima-admin.css"
+  [ -f "$css" ] || { bad "admin kit CSS: none at $css"; return; }
+  local out
+  out=$(python3 - "$css" <<'PY2'
+import re, sys
+css = re.sub(r'/\*.*?\*/', '', open(sys.argv[1]).read(), flags=re.S)
+scoped = re.compile(r'^(\.sh(?![\w-])|\.wrap\.sh(?![\w-])|body\.(optima-screen|sh-list)(?![\w-]))')
+control = re.compile(r'(^|[\s>+~(,])(input|select|textarea)(?![\w-])|\.button(?![\w-])(?!-primary)|\.button-secondary')
+for sel in re.findall(r'([^{}]+)\{', css):
+    sel = sel.strip()
+    if not sel or sel.startswith('@') or re.match(r'^(from|to|\d+%)$', sel):
+        continue
+    for part in (p.strip() for p in sel.split(',')):
+        if not scoped.match(part):
+            print('unscoped: ' + part)
+        elif control.search(part) and not re.search(r'\.sh-(dir-q|ask|upd-keyform)\b|:not\(\.button\)', part):
+            print('restyles a WordPress control: ' + part)
+if re.search(r'@import|@font-face|fonts\.(googleapis|gstatic)', css):
+    print('loads fonts')
+PY2
+)
+  if [ -z "$out" ]; then ok "admin kit CSS: every selector scoped to .sh or the Optima body class, WordPress controls left alone, no fonts loaded"; else bad "admin kit CSS (rule 56): $(echo "$out" | head -5 | tr '\n' ';')"; fi
 }
 
 # Every Optima admin screen sits in one of the eight groups of the Optima menu
 # (plugin-first rules 9 and 44; dashboard release 1). Reads each add_submenu_page()
 # address from the plugins and checks it against Optima_Admin_UI::SCREENS in the
-# shared admin kit. Screens in a plugin's own top-level menu (Events, Members,
-# Partners) are not in the Optima menu and are skipped.
+# shared admin kit. Events, Members and Partners fold under the Optima menu
+# (Joy, 2026-12-09), so their screens are checked like every other.
 check_screens() {
   local root="${1:-.}"
   local kit="$root/tools/admin-kit/class-optima-admin-ui.php"
@@ -188,7 +218,7 @@ seen = {}
 for path, src in sorted(files.items()):
     for m in re.finditer(r"\badd_submenu_page\s*\(", src):
         args = call_args(src, m.end() - 1)
-        if len(args) < 5 or "SLUG" in args[0]:
+        if len(args) < 5:
             continue
         for slug in resolve(args[4], path, m.start()):
             seen.setdefault(slug, os.path.relpath(path, root))

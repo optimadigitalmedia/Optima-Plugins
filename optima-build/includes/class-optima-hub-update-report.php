@@ -51,26 +51,69 @@ final class Optima_Hub_Update_Report {
 		return array_values( $rows );
 	}
 
+	/** Rows a staging copy expects, by id: search engines and AI tools hidden. */
+	const STAGING_OK = array( 'search-hidden', 'ai-hidden' );
+
+	/**
+	 * One Site health row as fix, look or ok (Joy, 2026-12-15). Red is a fix. A
+	 * row that needs nobody is ok even when it is not green: on a staging copy,
+	 * search engines and AI tools hidden (STAGING_OK), and a row whose only words,
+	 * past "Checked 3 hours ago.", are "For the host, nothing to do here".
+	 *
+	 * @param array{state?:string,id?:string,note?:string,host?:bool} $row
+	 * @param bool $staging True on a staging copy.
+	 * @return string fix, look or ok.
+	 */
+	public static function grade( array $row, bool $staging = false ): string {
+		$state = (string) ( $row['state'] ?? '' );
+		if ( 'good' === $state ) {
+			return 'ok';
+		}
+		if ( 'bad' === $state ) {
+			return 'fix';
+		}
+		if ( $staging && in_array( (string) ( $row['id'] ?? '' ), self::STAGING_OK, true ) ) {
+			return 'ok';
+		}
+		if ( ! empty( $row['host'] ) ) {
+			return 'ok';
+		}
+		$note = trim( (string) preg_replace( '/\bChecked [^.]* ago\./i', '', (string) ( $row['note'] ?? '' ) ) );
+		if ( '' !== $note && preg_match( '/^For the host, nothing to do here\b[^.]*\.?$/i', $note ) ) {
+			return 'ok';
+		}
+		return 'look';
+	}
+
+	/**
+	 * Site health rows sorted into fix, look and ok, in their own order.
+	 *
+	 * @param array<int,array> $rows
+	 * @return array{fix:array,look:array,ok:array}
+	 */
+	public static function groups( array $rows, bool $staging = false ): array {
+		$out = array( 'fix' => array(), 'look' => array(), 'ok' => array() );
+		foreach ( $rows as $row ) {
+			$out[ self::grade( (array) $row, $staging ) ][] = $row;
+		}
+		return $out;
+	}
+
 	/**
 	 * Site health rows counted the way the copied report marks them: [ok], [look], [fix].
 	 *
 	 * @param array<int,array{label:string,state:string}> $rows state is good, warn or bad.
+	 * @param bool $staging True on a staging copy (see grade()).
 	 * @return array{ok:int,look:int,fix:int,fix_names:string[]}
 	 */
-	public static function counts( array $rows ): array {
-		$out = array( 'ok' => 0, 'look' => 0, 'fix' => 0, 'fix_names' => array() );
-		foreach ( $rows as $row ) {
-			$state = (string) ( $row['state'] ?? '' );
-			if ( 'good' === $state ) {
-				++$out['ok'];
-			} elseif ( 'bad' === $state ) {
-				++$out['fix'];
-				$out['fix_names'][] = (string) ( $row['label'] ?? '' );
-			} else {
-				++$out['look'];
-			}
-		}
-		return $out;
+	public static function counts( array $rows, bool $staging = false ): array {
+		$g = self::groups( $rows, $staging );
+		return array(
+			'ok'        => count( $g['ok'] ),
+			'look'      => count( $g['look'] ),
+			'fix'       => count( $g['fix'] ),
+			'fix_names' => array_map( static fn( $r ) => (string) ( $r['label'] ?? '' ), $g['fix'] ),
+		);
 	}
 
 	/**
@@ -115,9 +158,20 @@ final class Optima_Hub_Update_Report {
 	 *     @type int    $changes Pages edited in WordPress since the approved copy.
 	 *     @type array  $checks  From counts().
 	 * }
-	 * @return array<int,array{title:string,line:string,needs:bool,mark:string}> Keyed 1 to 6. mark is good, warn, bad or off.
+	 * @return array<int,array{title:string,line:string,needs:bool,mark:string,word:string}> Keyed 1 to 6. mark is good, warn, bad or off;
+	 *         word is the one-word state a closed step shows (Joy, 2026-12-15): Checked, Up to date, Done or Not used.
 	 */
 	public static function steps( array $f ): array {
+		$out = self::lines( $f );
+		$say = array( 1 => __( 'Checked', 'optima-build' ), 2 => __( 'Up to date', 'optima-build' ), 3 => __( 'Up to date', 'optima-build' ), 4 => __( 'Done', 'optima-build' ), 5 => __( 'Done', 'optima-build' ), 6 => __( 'Done', 'optima-build' ) );
+		foreach ( $out as $n => $step ) {
+			$out[ $n ]['word'] = 'off' === $step['mark'] ? __( 'Not used', 'optima-build' ) : ( $step['needs'] ? '' : $say[ $n ] );
+		}
+		return $out;
+	}
+
+	/** The six steps' titles, lines, needs and marks (steps() adds the one-word state). */
+	private static function lines( array $f ): array {
 		$f      = self::facts( $f );
 		$out    = array();
 		$ago    = $f['ago'];
@@ -165,13 +219,13 @@ final class Optima_Hub_Update_Report {
 			$out[3] = array(
 				'title' => __( 'Theme', 'optima-build' ),
 				/* translators: %s: theme name and version */
-				'line'  => 'config' === $theme['key'] ? sprintf( __( '%s, key in wp-config.php', 'optima-build' ), $name ) : sprintf( __( '%s, key saved', 'optima-build' ), $name ),
+				'line'  => 'config' === $theme['key'] ? sprintf( __( '%s, key in the site\'s config file', 'optima-build' ), $name ) : sprintf( __( '%s, key saved', 'optima-build' ), $name ),
 				'needs' => false,
 				'mark'  => 'good',
 			);
 		}
 
-		// 4. Page copy (Optima Core's Approved copy).
+		// 4. Page copy (Optima Core's Page copy).
 		$copy = $f['copy'];
 		if ( ! $copy['used'] ) {
 			$line = '' !== $copy['note'] ? self::plain( $copy['note'] ) : __( 'no approved copy on this site yet', 'optima-build' );
@@ -187,10 +241,10 @@ final class Optima_Hub_Update_Report {
 		$needs  = $copy['used'] && ( $copy['waiting'] || $copy['problems'] );
 		$out[4] = array( 'title' => __( 'Page copy', 'optima-build' ), 'line' => $line, 'needs' => $needs, 'mark' => ! $copy['used'] ? 'off' : ( $needs ? 'warn' : 'good' ) );
 
-		// 5. Bring changes back: words edited in WordPress go back to the site repo (rule 31).
+		// 5. Save site edits to the repo: words edited in WordPress go back to the site repo (rule 31).
 		$n      = $f['changes'];
 		$out[5] = array(
-			'title' => __( 'Bring changes back', 'optima-build' ),
+			'title' => __( 'Save site edits to the repo', 'optima-build' ),
 			/* translators: %d: pages and posts */
 			'line'  => ! $copy['used'] ? __( 'not used here', 'optima-build' ) : ( $n ? sprintf( _n( '%d edited in WordPress', '%d edited in WordPress', $n, 'optima-build' ), $n ) : __( 'nothing waiting', 'optima-build' ) ),
 			'needs' => $copy['used'] && $n > 0,
@@ -258,27 +312,27 @@ final class Optima_Hub_Update_Report {
 				'state'  => 'warn',
 				/* translators: %d: pages and posts */
 				'head'   => sprintf( _n( '%d page edited in WordPress.', '%d pages edited in WordPress.', $f['changes'], 'optima-build' ), $f['changes'] ),
-				'detail' => __( 'Bring the words back to the site repo in step 5.', 'optima-build' ),
+				'detail' => __( 'Save the edits to the site repo in step 5.', 'optima-build' ),
 				'go'     => 'changes',
 			);
 		}
 		$checks = $f['checks'];
 		if ( $checks['fix'] ) {
+			// One plain line with the thing to fix by name (Joy, 2026-12-15).
 			return array(
 				'state'  => 'bad',
-				/* translators: %d: site checks to fix */
-				'head'   => sprintf( _n( '%d site check needs a fix.', '%d site checks need a fix.', $checks['fix'], 'optima-build' ), $checks['fix'] ),
-				/* translators: %s: names of the checks */
-				'detail' => sprintf( __( 'Fix: %s.', 'optima-build' ), implode( ', ', $checks['fix_names'] ) ),
+				/* translators: 1: site checks to fix, 2: their names */
+				'head'   => sprintf( _n( 'Fix %1$d thing: %2$s', 'Fix %1$d things: %2$s', $checks['fix'], 'optima-build' ), $checks['fix'], implode( ', ', $checks['fix_names'] ) ),
+				'detail' => '',
 				'go'     => 'health',
 			);
 		}
 		if ( $f['other'] ) {
 			/* translators: %s: names of the other tools, e.g. "Email" */
-			return array( 'state' => 'warn', 'head' => __( 'Everything is up to date.', 'optima-build' ), 'detail' => sprintf( __( 'One more thing needs you: %s.', 'optima-build' ), implode( ', ', $f['other'] ) ), 'go' => 'other' );
+			return array( 'state' => 'warn', 'head' => sprintf( __( 'One thing left: %s', 'optima-build' ), implode( ', ', $f['other'] ) ), 'detail' => '', 'go' => 'other' );
 		}
 		/* translators: %s: time since, e.g. "5 minutes" */
-		return array( 'state' => 'good', 'head' => __( 'Everything is up to date.', 'optima-build' ), 'detail' => sprintf( __( 'Checked %s ago.', 'optima-build' ), $f['ago'] ), 'go' => 'check' );
+		return array( 'state' => 'good', 'head' => __( 'All up to date', 'optima-build' ), 'detail' => sprintf( __( 'Checked %s ago.', 'optima-build' ), $f['ago'] ), 'go' => 'check' );
 	}
 
 	/**
@@ -297,7 +351,7 @@ final class Optima_Hub_Update_Report {
 	 *     @type bool   $offline  True when GitHub could not be reached.
 	 *     @type array  $plugins  Rows: slug, name, installed, available, on, status.
 	 *     @type string $copy     Page copy state, one line.
-	 *     @type string $changes  Bring changes back state, one line.
+	 *     @type string $changes  Save site edits to the repo state, one line.
 	 *     @type array  $checks   From counts().
 	 *     @type string $health   The Site health report text, word for word.
 	 * }
@@ -352,7 +406,7 @@ final class Optima_Hub_Update_Report {
 		$lines[] = (string) ( $d['copy'] ?? '' );
 
 		$lines[] = '';
-		$lines[] = '5. BRING CHANGES BACK';
+		$lines[] = '5. SAVE SITE EDITS TO THE REPO';
 		$lines[] = (string) ( $d['changes'] ?? '' );
 
 		$lines[] = '';
@@ -362,7 +416,7 @@ final class Optima_Hub_Update_Report {
 		// Everything above is ours, so it never carries an address or a key.
 		$text = self::scrub( implode( "\n", $lines ) );
 
-		// The Site health copy, unchanged, so it reads the same as Copy for Claude there.
+		// The Site health copy, unchanged, so it reads the same as Copy report there.
 		$health = trim( (string) ( $d['health'] ?? '' ) );
 		if ( '' !== $health ) {
 			$text .= "\n\nSITE HEALTH\n" . $health;

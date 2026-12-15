@@ -1,5 +1,5 @@
 <?php
-// Optima Build Inbox: "Sent their details" from Optima Team. Runs without WordPress:
+// Optima Build Inbox: "Profiles waiting for an OK" from Optima Team (was "Sent their details"). Runs without WordPress:
 //   php tools/tests/build-inbox-team.php
 $fail = 0;
 function ok( $cond, $msg ) { global $fail; echo ( $cond ? 'PASS ' : 'FAIL ' ) . $msg . "\n"; if ( ! $cond ) { $fail++; } }
@@ -27,7 +27,7 @@ $k = Optima_Hub_Inbox::kinds();
 ok( isset( $k['team_details'] ), 'people waiting for an OK show on the Inbox' );
 $t = $k['team_details'];
 ok( array( 'label', 'who', 'count', 'url', 'link', 'cap', 'rows' ) === array_keys( $t ), 'the kind has the keys the Inbox reads, in its order' );
-ok( 'Sent their details' === $t['label'] && 2 === $t['count'] && 'optima' === $t['who'], 'labeled "Sent their details", counted, and waiting on the web team' );
+ok( 'Profiles waiting for an OK' === $t['label'] && 2 === $t['count'] && 'optima' === $t['who'], 'labeled "Profiles waiting for an OK", counted, and waiting on the web team' );
 ok( 'Dana Whitfield' === $t['rows'][0]['title'] && false !== strpos( $t['rows'][0]['note'], 'Sent Nov 20, 2026' ), 'each row names the person and the day they sent it' );
 ok( false !== strpos( $t['rows'][0]['url'], 'post=21' ), 'a row opens that profile' );
 ok( 'Waiting for an OK' === $t['rows'][1]['note'], 'a row without a date still says it waits' );

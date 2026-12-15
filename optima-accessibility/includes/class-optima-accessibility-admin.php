@@ -617,6 +617,12 @@ final class Optima_Accessibility_Admin {
 					<td><input id="sa-days" type="number" min="0" max="30" step="1" class="small-text" name="sa[response_days]" value="<?php echo esc_attr( (string) (int) $s['response_days'] ); ?>"> <?php esc_html_e( 'business days', 'optima-accessibility' ); ?>
 						<p class="description"><?php esc_html_e( 'The time you can really keep to. Leave at 0 to leave the reply time out of the statement.', 'optima-accessibility' ); ?></p></td>
 				</tr>
+			</table>
+			<?php
+			// The rest stays folded until needed (Joy, 2026-12-09: three to five fields in view).
+			Optima_Admin_UI::dev_open( __( 'More settings: other formats, standard, last reviewed', 'optima-accessibility' ) );
+			?>
+			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Other formats', 'optima-accessibility' ); ?></th>
 					<td><label for="sa-formats"><input id="sa-formats" type="checkbox" name="sa[other_formats]" value="1" <?php checked( $s['other_formats'] ); ?>> <?php esc_html_e( 'Say we can send any page in another format', 'optima-accessibility' ); ?></label>
@@ -633,11 +639,17 @@ final class Optima_Accessibility_Admin {
 						<p class="description"><?php esc_html_e( 'Shown at the bottom of the statement as the month and year. Review it at least once a year.', 'optima-accessibility' ); ?></p></td>
 				</tr>
 			</table>
+			<?php Optima_Admin_UI::dev_close(); ?>
 			<?php submit_button( $page ? __( 'Save and update the page', 'optima-accessibility' ) : __( 'Save and create the page', 'optima-accessibility' ) ); ?>
 		</form>
 
 		<?php /* ------------------------------------------------- Footer */ ?>
-		<div class="sh-section-head" id="sa-footer">
+		<?php
+		// Folded like the other extras; open when a footer or menu save just came back here.
+		$back = isset( $_GET['msg'] ) ? sanitize_key( wp_unslash( $_GET['msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		?>
+		<details class="sh-dev" id="sa-footer"<?php echo ( 'footer' === $back || 0 === strpos( $back, 'menu' ) ) ? ' open' : ''; ?>><summary><?php esc_html_e( 'More settings: link to the statement from every page', 'optima-accessibility' ); ?></summary><div class="sh-dev-body">
+		<div class="sh-section-head">
 			<p class="sh-eyebrow"><?php esc_html_e( 'Footer link', 'optima-accessibility' ); ?></p>
 			<h2><?php esc_html_e( 'Link to the statement from every page', 'optima-accessibility' ); ?></h2>
 			<p class="sh-note"><?php esc_html_e( 'Visitors expect it in the footer, next to the privacy policy. Use whichever way fits the theme.', 'optima-accessibility' ); ?></p>
@@ -681,6 +693,7 @@ final class Optima_Accessibility_Admin {
 				</form>
 			</section>
 		</div>
+		</div></details>
 		<?php
 		Optima_Admin_UI::close();
 	}

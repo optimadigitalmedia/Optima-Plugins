@@ -59,8 +59,8 @@ final class Optima_Chat_Admin {
 		$parent = self::parent();
 		$n      = self::unanswered();
 		$bubble = $n ? ' <span class="awaiting-mod">' . (int) $n . '</span>' : '';
-		add_submenu_page( $parent, __( 'Chat questions', 'optima-chat' ), __( 'Chat questions', 'optima-chat' ) . $bubble, 'edit_posts', 'edit.php?post_type=' . Optima_Chat::CPT );
-		add_submenu_page( $parent, __( 'Chat', 'optima-chat' ), __( 'Chat', 'optima-chat' ), 'manage_options', self::SLUG, array( __CLASS__, 'render' ) );
+		add_submenu_page( $parent, __( 'Unanswered chat questions', 'optima-chat' ), __( 'Unanswered chat questions', 'optima-chat' ) . $bubble, 'edit_posts', 'edit.php?post_type=' . Optima_Chat::CPT );
+		add_submenu_page( $parent, __( 'Chat settings', 'optima-chat' ), __( 'Chat settings', 'optima-chat' ), 'manage_options', self::SLUG, array( __CLASS__, 'render' ) );
 	}
 
 	/** Keep the Build section open while reading a question. */
@@ -292,7 +292,7 @@ final class Optima_Chat_Admin {
 		$ai = Optima_Chat::ai_active();
 		$n  = self::unanswered();
 		$law  = Optima_Chat::is_law();
-		Optima_Admin_UI::open( __( 'Chat', 'optima-chat' ), __( 'A chat in the corner of the site. It answers the common questions, books calls and takes change requests, and saves every visitor question to Chat questions.', 'optima-chat' ), __( 'Chat', 'optima-chat' ) );
+		Optima_Admin_UI::open( __( 'Chat settings', 'optima-chat' ), __( 'A chat in the corner of the site. It answers the common questions, books calls and takes change requests, and saves every visitor question to Chat questions.', 'optima-chat' ), __( 'Chat', 'optima-chat' ) );
 		settings_errors( $o );
 		?>
 		<?php if ( $law ) : ?>
@@ -324,7 +324,7 @@ final class Optima_Chat_Admin {
 			<section class="sh-box sh-check is-<?php echo $n ? 'warn' : 'good'; ?>">
 				<p class="sh-label"><?php esc_html_e( 'Waiting for an answer', 'optima-chat' ); ?></p>
 				<p class="sh-value"><span class="sh-dot" aria-hidden="true"></span><?php echo esc_html( (string) $n ); ?></p>
-				<p class="sh-note"><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Optima_Chat::CPT ) ); ?>"><?php esc_html_e( 'Open Chat questions', 'optima-chat' ); ?> &rsaquo;</a></p>
+				<p class="sh-note"><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Optima_Chat::CPT ) ); ?>"><?php esc_html_e( 'Open Unanswered chat questions', 'optima-chat' ); ?> &rsaquo;</a></p>
 			</section>
 		</div>
 
@@ -368,6 +368,10 @@ final class Optima_Chat_Admin {
 					?>
 				</table>
 			</div>
+			<?php
+			// The rest stays folded until needed (Joy, 2026-12-09: three to five fields in view).
+			Optima_Admin_UI::dev_open( __( 'More settings: look, where it sends people, how long kept, AI connection', 'optima-chat' ) );
+			?>
 			<div class="sh-box">
 				<h2 class="sh-title"><?php esc_html_e( 'How it looks', 'optima-chat' ); ?></h2>
 				<table class="form-table" role="presentation">
@@ -461,6 +465,7 @@ final class Optima_Chat_Admin {
 				</table>
 				<?php Optima_Admin_UI::dev_close(); ?>
 			</div>
+			<?php Optima_Admin_UI::dev_close(); ?>
 			<?php submit_button( __( 'Save', 'optima-chat' ) ); ?>
 		</form>
 		<?php

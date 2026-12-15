@@ -65,7 +65,7 @@ optima-core/includes/client-ip.php | public static function header_ignored(): bo
 optima-core/includes/client-ip.php | const CLOUDFLARE_READ | optima-build (Security group: the date the Cloudflare ranges were read)
 optima-core/optima-core.php | includes/client-ip.php | optima-chat, optima-sitecheck, optima-reviews, optima-partners, optima-build (optima_client_ip() is loaded on every site)
 optima-core/includes/cache-purge.php | add_action( 'optima_core_purge_urls', array( __CLASS__, 'queue_urls' ), 10, 2 ) | optima-optimize (rewritten images ask Core to purge Cloudflare by URL)
-optima-team/includes/class-optima-team-link.php | public static function waiting(): array | optima-build (Inbox: Sent their details)
+optima-team/includes/class-optima-team-link.php | public static function waiting(): array | optima-build (Inbox: Profiles waiting for an OK)
 optima-team/includes/class-optima-team-link.php | public static function pending( int $post_id ): array | optima-build (Inbox: the day details were sent)
 optima-forms-guard/optima-forms-guard.php | public static function turnstile_status(): array | optima-core (Spam protection tab: the Turnstile line)
 CONTRACT

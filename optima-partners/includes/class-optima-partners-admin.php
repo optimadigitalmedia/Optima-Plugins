@@ -42,13 +42,32 @@ final class Optima_Partners_Admin {
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI.
 	}
 
+	/**
+	 * Where the Partners screens live. With Optima Build on the site they fold under
+	 * the one Optima menu, in People (plugin-first rule 9, Joy 2026-12-09); every
+	 * screen keeps its address. Without it, Partners keeps its own sidebar item.
+	 */
+	public static function parent(): string {
+		return class_exists( 'Optima_Hub_Admin' ) ? Optima_Hub_Admin::parent() : self::SLUG;
+	}
+
+	/** Are the Partners screens inside the Optima menu? */
+	public static function folded(): bool {
+		return self::SLUG !== self::parent();
+	}
+
 	public static function menu(): void {
-		$list = 'edit.php?post_type=' . Optima_Partners::TYPE;
-		add_menu_page( __( 'Optima Partners', 'optima-partners' ), __( 'Partners', 'optima-partners' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ), self::icon(), '3.3' );
-		add_submenu_page( self::SLUG, __( 'Overview', 'optima-partners' ), __( 'Overview', 'optima-partners' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
-		add_submenu_page( self::SLUG, __( 'All partners', 'optima-partners' ), __( 'All partners', 'optima-partners' ), self::CAP, $list );
-		add_submenu_page( self::SLUG, __( 'Add partner', 'optima-partners' ), __( 'Add partner', 'optima-partners' ), self::CAP, 'post-new.php?post_type=' . Optima_Partners::TYPE );
-		add_submenu_page( self::SLUG, __( 'Settings', 'optima-partners' ), __( 'Settings', 'optima-partners' ), 'manage_options', self::SLUG . '-settings', array( __CLASS__, 'render_settings' ) );
+		$parent = self::parent();
+		$folded = self::SLUG !== $parent;
+		if ( ! $folded ) {
+			add_menu_page( __( 'Optima Partners', 'optima-partners' ), __( 'Partners', 'optima-partners' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ), self::icon(), '3.3' );
+		}
+		$first    = $folded ? __( 'Partners', 'optima-partners' ) : __( 'Overview', 'optima-partners' );
+		$settings = $folded ? __( 'Partner settings', 'optima-partners' ) : __( 'Settings', 'optima-partners' );
+		add_submenu_page( $parent, $first, $first, self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
+		add_submenu_page( $parent, __( 'All partners', 'optima-partners' ), __( 'All partners', 'optima-partners' ), self::CAP, 'edit.php?post_type=' . Optima_Partners::TYPE );
+		add_submenu_page( $parent, __( 'Add partner', 'optima-partners' ), __( 'Add partner', 'optima-partners' ), self::CAP, 'post-new.php?post_type=' . Optima_Partners::TYPE );
+		add_submenu_page( $parent, $settings, $settings, 'manage_options', self::SLUG . '-settings', array( __CLASS__, 'render_settings' ) );
 	}
 
 	/** Partner list and edit screens light up the Partners menu. */
@@ -57,7 +76,7 @@ final class Optima_Partners_Admin {
 		if ( $screen && Optima_Partners::TYPE === $screen->post_type ) {
 			global $submenu_file;
 			$submenu_file = 'post' === $screen->base && 'add' === $screen->action ? 'post-new.php?post_type=' . Optima_Partners::TYPE : 'edit.php?post_type=' . Optima_Partners::TYPE; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-			return self::SLUG;
+			return self::parent();
 		}
 		return $file;
 	}
@@ -184,7 +203,7 @@ final class Optima_Partners_Admin {
 			return;
 		}
 		Optima_Admin_UI::open(
-			__( 'Overview', 'optima-partners' ),
+			self::folded() ? __( 'Partners', 'optima-partners' ) : __( 'Overview', 'optima-partners' ),
 			__( 'Who is running, at what level and where, what ends soon, and how many people clicked through to each one.', 'optima-partners' ),
 			__( 'Partners', 'optima-partners' )
 		);
@@ -281,7 +300,7 @@ final class Optima_Partners_Admin {
 			return;
 		}
 		$s = Optima_Partners::settings();
-		Optima_Admin_UI::open( __( 'Settings', 'optima-partners' ), __( 'Your levels and the places partners can appear.', 'optima-partners' ), __( 'Partners', 'optima-partners' ) );
+		Optima_Admin_UI::open( self::folded() ? __( 'Partner settings', 'optima-partners' ) : __( 'Settings', 'optima-partners' ), __( 'Your levels and the places partners can appear.', 'optima-partners' ), __( 'Partners', 'optima-partners' ) );
 		if ( isset( $_GET['saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'optima-partners' ) . '</p></div>';
 		}

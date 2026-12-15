@@ -56,7 +56,7 @@
  * The "seo" section is the theme's SEO head and JSON-LD as data, for Optima Core
  * (docs/plugin-first.md, section 3a). Unlike the other sections it is a mirror:
  * it is copied whole into the option Optima Core reads, every time the theme
- * file or the theme version changes, and on "Fill from theme again". Editors'
+ * file or the theme version changes, and on "Refill blank fields from setup file". Editors'
  * own SEO box values live elsewhere and are never touched.
  * "photo" values are a path inside the theme (assets/img/team-member.webp) or a full https:// address.
  *
