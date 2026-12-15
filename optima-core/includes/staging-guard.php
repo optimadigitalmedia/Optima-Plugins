@@ -23,7 +23,9 @@
  *   host and its subdomains ("clio.com" covers app.clio.com), and "*" stands for
  *   one or more labels ("hook.*.make.com", "*.run.app").
  *   Each refused host is written to the PHP error log at most once an hour.
- * - a notice at the top of every dashboard screen says so.
+ * - a short notice at the top of every dashboard screen says so ("Staging copy:
+ *   emails go only to the web team, and outside services are off."), with the
+ *   long reason behind a Why fold.
  *
  * A copy counts as staging when WordPress says so (WP_ENVIRONMENT_TYPE staging,
  * development or local) or when its address is a host's staging address (the
@@ -240,6 +242,9 @@ final class Optima_Core_Staging {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'Staging copy.', 'optima-core' ) . '</strong> ' . esc_html__( 'Emails go only to your web team and the site\'s admin email, and newsletter, texting, payment, intake, automation and webhook services are off, so no real client is reached and no real record is made.', 'optima-core' ) . '</p></div>';
+		// One short line (Joy, 2026-12-15); the long reason sits behind Why. On an
+		// Optima screen the admin kit folds this notice under Messages.
+		echo '<div class="notice notice-info optima-staging-note"><p><strong>' . esc_html__( 'Staging copy:', 'optima-core' ) . '</strong> ' . esc_html__( 'emails go only to the web team, and outside services are off.', 'optima-core' ) . '</p>'
+			. '<details><summary>' . esc_html__( 'Why', 'optima-core' ) . '</summary><p>' . esc_html__( 'A staging copy is made from the live site, so it holds real client details. Emails go only to the web team and the site\'s admin email, and newsletter, texting, payment, intake, automation and webhook services are off, so no real client is reached and no real record is made.', 'optima-core' ) . '</p></details></div>';
 	}
 }

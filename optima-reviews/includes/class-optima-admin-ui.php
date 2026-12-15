@@ -194,8 +194,70 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 			if ( ! self::$nav_printed ) {
 				self::nav( $nav );
 			}
-			// WordPress prints admin notices right after the first heading in .wrap.
+			// WordPress moves admin notices right after this line; a success notice lands
+			// here, above the Messages fold, so the result of what was just done shows.
 			echo '<hr class="wp-header-end" style="display:none">';
+			self::messages();
+		}
+
+		/** @var bool The Messages fold already printed. */
+		private static $msgs = false;
+
+		/**
+		 * The Messages fold (kit 1.11.0.0, Joy 2026-12-15): every notice printed above
+		 * an Optima screen (another plugin's, Optima Core's staging notice, WordPress's
+		 * own) goes into one closed "Messages (N)" fold under the title. A success
+		 * notice (what the person just did, for example "Updated") stays in view, and
+		 * so does anything the screen prints itself. An error puts a red dot and
+		 * "1 needs a look" on the fold. The script runs right here, so the notices
+		 * (printed before the screen) are already on the page and never flash; it
+		 * runs once more after WordPress's own script, for a notice added late.
+		 * Without JavaScript the notices stay where WordPress puts them.
+		 */
+		private static function messages(): void {
+			if ( self::$msgs ) {
+				return;
+			}
+			self::$msgs = true;
+			echo '<details class="sh-msgs" id="sh-msgs" hidden><summary>'
+				. '<span class="sh-msgs-title">Messages (<span class="sh-msgs-n">0</span>)</span>'
+				. '<span class="sh-msgs-flag" hidden><span class="sh-msgs-dot" aria-hidden="true"></span><span class="sh-msgs-flag-text"></span></span>'
+				. '</summary><div class="sh-msgs-list"></div></details>';
+			?>
+			<script>
+			( function () {
+				var fold = document.getElementById( 'sh-msgs' );
+				if ( ! fold ) { return; }
+				var list = fold.querySelector( '.sh-msgs-list' );
+				var has  = function ( n, c ) { return n.classList.contains( c ); };
+				var bad  = function ( n ) { return has( n, 'notice-error' ) || has( n, 'error' ); };
+				var stay = function ( n ) { return has( n, 'notice-success' ) || ( has( n, 'updated' ) && ! /notice-(warning|error|info)/.test( n.className ) ); };
+				var count = function () {
+					var all = list.querySelectorAll( ':scope > div' ), errs = 0, i;
+					for ( i = 0; i < all.length; i++ ) { errs += bad( all[ i ] ) ? 1 : 0; }
+					fold.hidden = ! all.length;
+					fold.classList.toggle( 'has-error', errs > 0 );
+					fold.querySelector( '.sh-msgs-n' ).textContent = all.length;
+					fold.querySelector( '.sh-msgs-flag' ).hidden = ! errs;
+					fold.querySelector( '.sh-msgs-flag-text' ).textContent = errs + ( 1 === errs ? ' needs a look' : ' need a look' );
+				};
+				var gather = function () {
+					document.querySelectorAll( '#wpbody-content > div.notice, #wpbody-content > div.updated, #wpbody-content > div.error, #wpbody-content > div.update-nag' ).forEach( function ( n ) {
+						if ( has( n, 'hidden' ) || stay( n ) ) { return; }
+						n.classList.add( 'inline' ); // WordPress's script leaves an inline notice where it is.
+						list.appendChild( n );
+					} );
+					count();
+				};
+				gather();
+				var later = function () { setTimeout( gather, 0 ); };
+				if ( window.jQuery ) { window.jQuery( later ); } else { document.addEventListener( 'DOMContentLoaded', later ); }
+				list.addEventListener( 'click', function ( e ) {
+					if ( e.target.closest && e.target.closest( '.notice-dismiss' ) ) { setTimeout( count, 400 ); }
+				} );
+			} )();
+			</script>
+			<?php
 		}
 
 		/** The group's one-line hint under the lede: what is in this menu item. */
@@ -694,6 +756,7 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				self::group_hint( $group );
 				echo '</div></header>';
 				self::nav( self::$screen_slug );
+				self::messages();
 				echo '</div>';
 				return;
 			}

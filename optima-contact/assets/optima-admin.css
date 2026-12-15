@@ -718,3 +718,18 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-dir-group a:hover { text-decoration: underline; }
 .sh .sh-dir-group[hidden], .sh .sh-dir-group li[hidden], .sh .sh-dir-none[hidden] { display: none; }
 @media (max-width: 782px) { .sh .sh-next-text h2 { font-size: 19px; } .sh .button.button-hero { width: 100%; text-align: center; } }
+
+/* Messages (kit 1.11.0.0, Joy 2026-12-15): every notice printed above an Optima
+   screen sits in one closed fold under the title. A success notice stays out. */
+.sh details.sh-msgs { margin-top: 14px; background: var(--sh-surface); border: 1px solid var(--sh-border); border-radius: 12px; }
+.sh details.sh-msgs[hidden] { display: none; }
+.sh details.sh-msgs > summary { display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 8px 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--sh-text-2); }
+.sh details.sh-msgs > summary:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; border-radius: 12px; }
+.sh .sh-msgs-flag { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--sh-bad); }
+.sh .sh-msgs-flag[hidden] { display: none; }
+.sh .sh-msgs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sh-bad); }
+.sh details.sh-msgs[open] > summary { border-bottom: 1px solid var(--sh-border); }
+.sh .sh-msgs-list { padding: 4px 16px 14px; }
+.sh .sh-msgs-list .notice, .sh .sh-msgs-list div.updated, .sh .sh-msgs-list div.error { margin: 10px 0 0; }
+.sh .sh-msgs-list details { margin: 0 0 8px; }
+.sh .sh-msgs-list details > summary { cursor: pointer; color: var(--sh-accent-text); font-weight: 500; }
