@@ -15,6 +15,9 @@
 - **Updates, dummy-proof** (Joy, 2026-12-15): the card on top is one plain line with one button ("Fix 1 thing: WordPress checks" and See what to fix, which opens where it is fixed; "All up to date" in green when nothing needs doing; Update all alone when several plugins wait). Copy the update report is a small link beside the Steps heading, once. A step that needs nothing is one closed row with one word (Checked, Up to date, Done, Not used); only the step that needs someone opens. Step 6 shows only what to fix; the rest to look at and the ok checks sit in two closed folds.
 - **Site health counts what needs nobody as ok** (Joy, 2026-12-15): on a staging copy (Optima Core's staging check, so OPTIMA_STAGING counts), search engines and AI crawlers hidden are ok, and a row whose only words are "For the host, nothing to do here" is ok. One rule (Optima_Hub_Update_Report::grade()) for Site health, Overview and Updates.
 - Plain words on Updates and Site health: no constant or filter names in Get test versions, Site lock, XML-RPC and File editing; no file pattern in Save site edits to the repo; a theme key set in wp-config.php reads "key in the site's config file".
+## 0.7.11.12 (2026-12-09)
+
+- Fix: the brand font shows again on every site. The design tokens printed the font names with their quotes escaped (`&#039;Gotham&#039;`), which CSS does not read inside a style tag, so every page fell back to the browser's serif font. The values are already cleaned (hex colors, letters-only font names, whole numbers); only `<` and `>` are stripped now. Found on the FHLG dev site.
 
 ## 0.7.11.11 (2026-12-09)
 
