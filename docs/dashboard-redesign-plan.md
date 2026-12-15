@@ -216,6 +216,28 @@ now checks the Events, Members and Partners screens too.
 **Rollback:** "Go back to vX" on each plugin. Nothing moves data; Events,
 Members and Partners keep every screen address.
 
+## Updates, dummy-proof (Joy, 2026-12-15)
+
+**Built** in the same unreleased versions (admin kit 1.11.0.0, Optima Build
+0.7.12.0, Optima Core 1.15.1.0). Why: Joy uses Updates most and found it
+confusing: six notices above the title (two with timestamps, "HTTP 0" and a
+terminal command), a card, a copy button with a paragraph, and Step 6 open with
+31 rows, staging states flagged as problems.
+
+| Area | What changed |
+|---|---|
+| Messages (kit, every Optima screen, rule 49) | Notices printed above a screen (other plugins', Core's staging notice, WordPress's own) go into one closed "Messages (N)" fold under the title; an error adds a red dot and "1 needs a look". Success notices from the action just taken, and the screen's own notices, stay in view. A tiny inline script in `Optima_Admin_UI::messages()`; without JavaScript nothing moves. |
+| Staging notice (Core) | "Staging copy: emails go only to the web team, and outside services are off." The long reason sits behind Why. |
+| Top card | One line, one button: "Fix 1 thing: WordPress checks" with See what to fix (opens where it is fixed), "All up to date" in green, "One thing left: Email", or Update all alone. |
+| Copy the update report | A small link beside the Steps heading, once; it reads "Copied" when done. |
+| Steps (rule 52) | A step that needs nothing is closed with one word (Checked, Up to date, Done, Not used); only the step that needs someone opens. |
+| Step 6 | Only what to fix, open; "13 more to look at" and the ok checks in two closed folds. On a staging copy (Core's staging check), search engines and AI crawlers hidden count as ok, and a row whose only words are "for the host, nothing to do here" is ok: `Optima_Hub_Update_Report::grade()`, applied by `Optima_Hub_Health::settle()` so Site health, Overview and Updates agree. |
+| Plain words | No constant or filter names on Get test versions, Site lock, XML-RPC or File editing; no file pattern on Save site edits to the repo. |
+
+Proof: `tools/tests/build-update-report.php` (grade, groups, staging and live
+counts, the one-word states, the card lines), `tools/tests/core-staging-guard.php`
+(the short notice and its Why fold).
+
 ## Answered 2026-11-05
 
 - Who logs in most: operators. Overview is the operator glance; there is no client view.

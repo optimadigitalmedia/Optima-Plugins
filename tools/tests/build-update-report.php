@@ -142,8 +142,9 @@ foreach ( $want as $n => $line ) {
 	ok( $line === $steps[ $n ]['line'] && ! $steps[ $n ]['needs'] && 'good' === $steps[ $n ]['mark'], "step $n reads \"{$steps[ $n ]['title']}: $line\" with a check mark and needs nobody" );
 }
 $next = $R::next( $calm );
-ok( 'good' === $next['state'] && 'Everything is up to date.' === $next['head'] && 'Checked 3 hours ago.' === $next['detail'] && 'check' === $next['go'], 'the status line on a calm site: "Everything is up to date. Checked 3 hours ago." with Check again' );
-ok( 'Example 2.1.0, key in wp-config.php' === $R::steps( array( 'theme' => array( 'key' => 'config' ) + $calm['theme'] ) + $calm )[3]['line'], 'a key set in wp-config.php says so, never "saved"' );
+ok( 'good' === $next['state'] && 'All up to date' === $next['head'] && 'Checked 3 hours ago.' === $next['detail'] && 'check' === $next['go'], 'the status line on a calm site: "All up to date", checked 3 hours ago, with Check again' );
+ok( "Example 2.1.0, key in the site's config file" === $R::steps( array( 'theme' => array( 'key' => 'config' ) + $calm['theme'] ) + $calm )[3]['line'], 'a key set in the config file says so in plain words, never "saved"' );
+ok( array( 'Checked', 'Up to date', 'Up to date', 'Done', 'Done', 'Done' ) === array_values( array_column( $steps, 'word' ) ), 'a step that needs nobody shows one word: Checked, Up to date or Done (Joy, 2026-12-15)' );
 
 // Each thing that needs someone, in the order the status line names them.
 $waiting = $R::next( array( 'plugins' => $plugins ) + $calm );
@@ -164,11 +165,11 @@ ok( '4 waiting to apply' === $R::steps( array( 'copy' => array( 'used' => true, 
 $back = $R::next( array( 'changes' => 2 ) + $calm );
 ok( '2 pages edited in WordPress.' === $back['head'] && 'changes' === $back['go'], 'pages edited in WordPress point to step 5' );
 $fix = $R::next( array( 'checks' => array( 'ok' => 20, 'look' => 2, 'fix' => 1, 'fix_names' => array( 'Secure connection (HTTPS)' ) ) ) + $calm );
-ok( 'bad' === $fix['state'] && '1 site check needs a fix.' === $fix['head'] && 'Fix: Secure connection (HTTPS).' === $fix['detail'] && 'health' === $fix['go'], 'a check to fix is red and names it' );
+ok( 'bad' === $fix['state'] && 'Fix 1 thing: Secure connection (HTTPS)' === $fix['head'] && '' === $fix['detail'] && 'health' === $fix['go'], 'a check to fix is red and names it in one plain line: "Fix 1 thing: Secure connection (HTTPS)"' );
 $s6 = $R::steps( array( 'checks' => array( 'ok' => 20, 'look' => 2, 'fix' => 1, 'fix_names' => array( 'X' ) ) ) + $calm )[6];
-ok( '20 ok, 2 to look at, 1 to fix' === $s6['line'] && $s6['needs'], 'step 6 adds the fix count, and only a fix opens it' );
+ok( '20 ok, 2 to look at, 1 to fix' === $s6['line'] && $s6['needs'] && '' === $s6['word'], 'step 6 adds the fix count, and only a fix opens it (no one-word state when open)' );
 $other = $R::next( array( 'other' => array( 'Email' ) ) + $calm );
-ok( 'Everything is up to date.' === $other['head'] && 'One more thing needs you: Email.' === $other['detail'] && 'other' === $other['go'], 'an Other tool that needs someone is named after "Everything is up to date."' );
+ok( 'One thing left: Email' === $other['head'] && '' === $other['detail'] && 'other' === $other['go'], 'an Other tool that needs someone is named in one line: "One thing left: Email"' );
 $never = $R::next( array( 'ago' => '' ) + $calm );
 ok( 'Not checked yet.' === $never['head'] && 'check' === $never['go'] && $R::steps( array( 'ago' => '' ) + $calm )[1]['needs'], 'a site never checked says so and offers the check' );
 $offline = $R::next( array( 'offline' => true ) + $calm );
@@ -178,6 +179,26 @@ ok( 'Could not reach GitHub.' === $offline['head'] && 'warn' === $offline['state
 $unused = $R::steps( array( 'copy' => array( 'used' => false, 'note' => 'no approved copy in this theme yet' ) ) + $calm );
 ok( 'no approved copy in this theme yet' === $unused[4]['line'] && 'off' === $unused[4]['mark'] && ! $unused[4]['needs'], 'step 4 says why it is not used, marked off' );
 ok( 'not used here' === $unused[5]['line'] && 'off' === $unused[5]['mark'] && ! $unused[5]['needs'], 'step 5 reads "not used here", marked off' );
+ok( 'Not used' === $unused[4]['word'] && 'Not used' === $unused[5]['word'], 'a step not used here shows "Not used" when closed' );
+
+// Fix, look or ok (Joy, 2026-12-15): what a staging copy expects, and a row with nothing to do, are ok.
+$hidden = array( 'id' => 'search-hidden', 'label' => 'Search engines', 'value' => 'Hidden', 'state' => 'warn', 'note' => 'Right for staging, wrong for a live site.' );
+$ai     = array( 'id' => 'ai-hidden', 'label' => 'AI crawlers', 'value' => 'Hidden', 'state' => 'warn', 'note' => 'Right for staging only.' );
+ok( 'ok' === $R::grade( $hidden, true ) && 'ok' === $R::grade( $ai, true ), 'on a staging copy, search engines and AI crawlers hidden are ok' );
+ok( 'look' === $R::grade( $hidden, false ) && 'look' === $R::grade( $ai, false ), 'on a live site, search engines and AI crawlers hidden are still to look at' );
+ok( 'fix' === $R::grade( array( 'id' => 'search-hidden', 'state' => 'bad' ), true ), 'a red row stays a fix, staging or not' );
+$host_only = array( 'label' => 'WordPress checks', 'value' => 'All clear', 'state' => 'warn', 'note' => 'For the host, nothing to do here: Page cache; Object cache. Checked 3 hours ago.' );
+ok( 'ok' === $R::grade( $host_only ), 'a row whose only words are "For the host, nothing to do here" is ok' );
+$mixed = array( 'label' => 'WordPress checks', 'value' => '1 to look at', 'state' => 'warn', 'note' => 'Inactive plugins. Delete them. For the host, nothing to do here: Page cache. Checked 3 hours ago.' );
+ok( 'look' === $R::grade( $mixed ), 'a row with something to do besides the host line is still to look at' );
+ok( 'ok' === $R::grade( array( 'state' => 'warn', 'host' => true ) ), 'a row marked for the host only is ok' );
+$set = array( array( 'label' => 'HTTPS', 'state' => 'bad' ), $hidden, $ai, $host_only, $mixed, array( 'label' => 'PHP', 'state' => 'good' ) );
+$on_staging = $R::counts( $set, true );
+ok( 1 === $on_staging['fix'] && 1 === $on_staging['look'] && 4 === $on_staging['ok'] && array( 'HTTPS' ) === $on_staging['fix_names'], 'staging counts: 1 to fix, 1 to look at, 4 ok' );
+$on_live = $R::counts( $set, false );
+ok( 1 === $on_live['fix'] && 3 === $on_live['look'] && 2 === $on_live['ok'], 'live counts: the hidden rows are to look at again (1 fix, 3 look, 2 ok)' );
+$g = $R::groups( $set, true );
+ok( array( 'HTTPS' ) === array_column( $g['fix'], 'label' ) && array( 'WordPress checks' ) === array_column( $g['look'], 'label' ) && 4 === count( $g['ok'] ), 'groups() sorts the rows into fix, look and ok, in their own order' );
 
 // Optima words only.
 $all = $text . implode( ' ', array_column( $steps, 'line' ) ) . implode( ' ', $next );
