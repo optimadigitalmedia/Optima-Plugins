@@ -32,6 +32,14 @@ final class Optima_Hub_Features {
 		// Every Optima plugin update lands in Recent changes, however it ran (Update now, WordPress's
 		// own screen, or the background auto-update), so Last update is never out of date.
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'log_upgrade' ), 20, 2 );
+		// The small mono line in every Optima screen's header strip (kit 1.11.0.0, the Recon
+		// look): when the versions were last checked. One stored time, nothing fetched.
+		add_filter( 'optima_admin_head_meta', array( __CLASS__, 'head_meta' ) );
+	}
+
+	/** The header strip's small line: "Last checked 5 minutes ago", or what another plugin set. */
+	public static function head_meta( $meta ): string {
+		return '' !== (string) $meta ? (string) $meta : self::checked_words();
 	}
 
 	/**

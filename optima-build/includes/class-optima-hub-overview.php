@@ -239,7 +239,7 @@ final class Optima_Hub_Overview {
 		<section class="sh-box sh-next is-<?php echo esc_attr( $card['state'] ); ?>" aria-labelledby="sh-next-head">
 			<p class="sh-label"><?php esc_html_e( 'Do this next', 'optima-build' ); ?></p>
 			<div class="sh-next-row">
-				<span class="sh-next-mark" aria-hidden="true"></span>
+				<?php echo Optima_Admin_UI::pill( 'good' === $card['state'] ? 'good' : ( 'bad' === $card['state'] ? 'bad' : 'warn' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in pill(). ?>
 				<div class="sh-next-text">
 					<h2 id="sh-next-head"><?php echo esc_html( $card['head'] ); ?></h2>
 					<?php if ( '' !== $card['detail'] ) : ?>
@@ -253,14 +253,14 @@ final class Optima_Hub_Overview {
 		</section>
 
 		<?php
-		// One small grey line under the card (Joy, 2026-12-09): the status, where it was
-		// checked, and links. Updates is linked here only when the card is not already Updates.
+		// One small grey line under the card (Joy, 2026-12-09): the status and links. When
+		// it was checked sits in the header strip (kit 1.11.0.0). Updates is linked here
+		// only when the card is not already Updates.
 		$updates_url = Optima_Hub_Admin::url( 'updates' );
 		$card_is_up  = '' !== $card['url'] && 0 === strpos( $card['url'], strtok( $updates_url, '#' ) );
 		?>
 		<p class="sh-note sh-glance-small">
 			<?php echo esc_html( $line ); ?>
-			· <?php echo esc_html( Optima_Hub_Features::checked_words() ); ?>
 			· <a href="<?php echo esc_url( $s['url'] ); ?>"><?php esc_html_e( 'Site health', 'optima-build' ); ?> &rsaquo;</a>
 			· <a href="<?php echo esc_url( Optima_Hub_Inbox::url() ); ?>"><?php esc_html_e( 'Inbox', 'optima-build' ); ?> &rsaquo;</a>
 			<?php if ( $operator && ! $card_is_up ) : ?>

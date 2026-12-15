@@ -1,10 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap");
 /* Optima admin kit 1.11.0.0: one look for every Optima screen in the WordPress
    dashboard (Site Build hub, AI search, Reviews, Cards, Core, Optimize, and
    the theme's Build screens). Every plugin ships an identical copy, loaded
    once under the handle "optima-admin"; tools/admin-kit holds the source and
    CI checks the copies match. Light product theme from the Optima features
-   spec (4.3), neutral enough for any client's dashboard. Scoped to .sh. */
+   spec (4.3), neutral enough for any client's dashboard. Every selector is
+   scoped to .sh or the optima-screen body class (plugin-first rule 56); fonts
+   are named, never loaded (rule 8). The look follows Recon (the section at the
+   end of this file). */
 
 .sh {
 	--sh-bg: #F6F8FB;
@@ -29,131 +31,124 @@
 	font-size: 14px;
 }
 .sh *, .sh *::before, .sh *::after { box-sizing: border-box; }
-.sh-head { margin: 12px 0 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-.sh-mark { display: inline-block; width: 14px; height: 18px; background: var(--sh-accent); clip-path: polygon(35% 0,100% 0,100% 65%,76% 41%,17% 100%,0 83%,59% 24%); flex: none; }
-.sh-lockup { display: flex; align-items: center; gap: 16px; }
+.sh .sh-head { margin: 12px 0 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.sh .sh-mark { display: inline-block; width: 14px; height: 18px; background: var(--sh-accent); clip-path: polygon(35% 0,100% 0,100% 65%,76% 41%,17% 100%,0 83%,59% 24%); flex: none; }
+.sh .sh-lockup { display: flex; align-items: center; gap: 16px; }
 .sh .sh-client { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sh-text); }
-.sh-client img { display: block; height: 64px; width: auto; max-width: 200px; object-fit: contain; border-radius: 10px; }
-.sh-client-name { font-size: 17px; font-weight: 600; letter-spacing: -.02em; max-width: 220px; line-height: 1.2; }
-.sh-lockup-x { width: 1px; height: 36px; background: var(--sh-border); }
-.sh-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: var(--sh-text); }
-.sh-foot { display: flex; align-items: center; gap: 10px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--sh-border); color: var(--sh-text-3); font-size: 13px; }
-.sh-foot p { margin: 0; }
-.sh-foot a { color: var(--sh-accent-text); }
+.sh .sh-client img { display: block; height: 64px; width: auto; max-width: 200px; object-fit: contain; border-radius: 10px; }
+.sh .sh-client-name { font-size: 17px; font-weight: 600; letter-spacing: -.02em; max-width: 220px; line-height: 1.2; }
+.sh .sh-lockup-x { width: 1px; height: 36px; background: var(--sh-border); }
+.sh .sh-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: var(--sh-text); }
+.sh .sh-foot { display: flex; align-items: center; gap: 10px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--sh-border); color: var(--sh-text-3); font-size: 13px; }
+.sh .sh-foot p { margin: 0; }
+.sh .sh-foot a { color: var(--sh-accent-text); }
 .sh .sh-head h1 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; margin: 4px 0 0; padding: 0; text-wrap: balance; }
-.sh-eyebrow, .sh-label { font-family: var(--sh-mono); text-transform: uppercase; font-weight: 500; margin: 0; }
-.sh-eyebrow { font-size: 11px; letter-spacing: 1.4px; color: var(--sh-accent-text); }
-.sh-label { display: block; font-size: 11px; letter-spacing: 1.2px; color: var(--sh-text-3); margin-bottom: 10px; }
-.sh-lede { font-size: 15px; color: var(--sh-text-2); max-width: 720px; margin: 12px 0 0; text-wrap: pretty; }
-.sh-note { font-size: 13px; color: var(--sh-text-3); margin: 6px 0 0; text-wrap: pretty; }
+.sh .sh-eyebrow, .sh .sh-label { font-family: var(--sh-mono); text-transform: uppercase; font-weight: 500; margin: 0; }
+.sh .sh-eyebrow { font-size: 11px; letter-spacing: 1.4px; color: var(--sh-accent-text); }
+.sh .sh-label { display: block; font-size: 11px; letter-spacing: 1.2px; color: var(--sh-text-3); margin-bottom: 10px; }
+.sh .sh-lede { font-size: 15px; color: var(--sh-text-2); max-width: 720px; margin: 12px 0 0; text-wrap: pretty; }
+.sh .sh-note { font-size: 13px; color: var(--sh-text-3); margin: 6px 0 0; text-wrap: pretty; }
 
-.sh-tabs a:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; }
+.sh .sh-tabs a:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; }
 
 /* One nav. The WordPress sidebar carries the groups (plugin-first rule 49);
    a screen shows only the open group's screens as one row of tabs. */
-.sh-screen-nav { margin: 14px 20px 6px 2px; }
-.sh-screen-nav .sh-nav { margin-top: 0; }
-.sh-nav { margin: 14px 0 4px; max-width: 100%; }
-.sh-nav-sub::-webkit-scrollbar { display: none; }
-.sh-nav-sub { display: flex; gap: 22px; margin-top: 10px; padding: 0 4px; border-bottom: 1px solid var(--sh-border); overflow-x: auto; scrollbar-width: none; }
+.sh.sh-screen-nav { margin: 14px 20px 6px 2px; }
+.sh.sh-screen-nav .sh-nav { margin-top: 0; }
+.sh .sh-nav { margin: 14px 0 4px; max-width: 100%; }
+.sh .sh-nav-sub::-webkit-scrollbar { display: none; }
+.sh .sh-nav-sub { display: flex; gap: 22px; margin-top: 10px; padding: 0 4px; border-bottom: 1px solid var(--sh-border); overflow-x: auto; scrollbar-width: none; }
 .sh .sh-nav-sub a { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 9px 0 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--sh-text-2); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .sh .sh-nav-sub a:hover { color: var(--sh-text); }
 .sh .sh-nav-sub a.is-active { color: var(--sh-text); border-bottom-color: var(--sh-accent); }
 .sh .sh-nav a:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; box-shadow: none; }
-.sh-nav-hint { font-family: var(--sh-mono); font-size: 10px; letter-spacing: .6px; text-transform: uppercase; padding: 2px 7px; border-radius: 980px; background: var(--sh-surface-2); color: var(--sh-text-3); }
+.sh .sh-nav-hint { font-family: var(--sh-mono); font-size: 10px; letter-spacing: .6px; text-transform: uppercase; padding: 2px 7px; border-radius: 980px; background: var(--sh-surface-2); color: var(--sh-text-3); }
 @media (max-width: 782px) {
-	.sh-nav-sub { flex-wrap: wrap; gap: 0 18px; }
+	.sh .sh-nav-sub { flex-wrap: wrap; gap: 0 18px; }
 	.sh .sh-head h1 { font-size: 22px; }
-	.sh-head { align-items: center; }
+	.sh .sh-head { align-items: center; }
 }
 
-.sh-box { background: var(--sh-surface); border: 1px solid var(--sh-border); border-radius: 16px; padding: 20px 22px; margin-top: 16px; min-width: 0; }
-.sh-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.sh-ops .sh-label { display: inline; margin: 0 8px 0 0; }
-.sh-inline { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.sh .sh-box { background: var(--sh-surface); border: 1px solid var(--sh-border); border-radius: 16px; padding: 20px 22px; margin-top: 16px; min-width: 0; }
+.sh .sh-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.sh .sh-ops .sh-label { display: inline; margin: 0 8px 0 0; }
+.sh .sh-inline { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
 
-.sh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px; align-items: start; }
-.sh-grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
-.sh-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
-.sh-grid > .sh-box { margin-top: 0; }
+.sh .sh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px; align-items: start; }
+.sh .sh-grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+.sh .sh-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.sh .sh-grid > .sh-box { margin-top: 0; }
 
-.sh-card { background: var(--sh-surface); border: 1px solid var(--sh-border); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.sh-card.is-on { border-color: rgba(18, 114, 196, .45); }
-.sh-cardhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sh .sh-card { background: var(--sh-surface); border: 1px solid var(--sh-border); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sh .sh-card.is-on { border-color: rgba(18, 114, 196, .45); }
+.sh .sh-cardhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .sh .sh-card h2 { font-size: 16px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: -.01em; }
-.sh-summary { margin: 0; color: var(--sh-text-2); line-height: 1.5; text-wrap: pretty; }
-.sh-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; font-size: 12px; color: var(--sh-text-3); }
-.sh-tier { color: var(--sh-text-2); }
-.sh-tier.is-included { color: var(--sh-good); font-weight: 600; }
-.sh-ver { font-family: var(--sh-mono); }
-.sh-tag { padding: 1px 8px; border-radius: 980px; background: var(--sh-surface-2); color: var(--sh-text-2); }
-.sh-tag.is-update { background: var(--sh-glow); color: var(--sh-accent-text); }
-.sh-tag.is-current { background: rgba(43, 162, 75, .12); color: var(--sh-good); }
-.sh-tag.is-current::before { content: "\2713\00a0"; }
-.sh-tag.is-held { background: rgba(253, 193, 52, .18); color: var(--sh-warn); }
-.sh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.sh .sh-summary { margin: 0; color: var(--sh-text-2); line-height: 1.5; text-wrap: pretty; }
+.sh .sh-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; font-size: 12px; color: var(--sh-text-3); }
+.sh .sh-tier { color: var(--sh-text-2); }
+.sh .sh-tier.is-included { color: var(--sh-good); font-weight: 600; }
+.sh .sh-ver { font-family: var(--sh-mono); }
+.sh .sh-tag { padding: 1px 8px; border-radius: 980px; background: var(--sh-surface-2); color: var(--sh-text-2); }
+.sh .sh-tag.is-update { background: var(--sh-glow); color: var(--sh-accent-text); }
+.sh .sh-tag.is-current { background: rgba(43, 162, 75, .12); color: var(--sh-good); }
+.sh .sh-tag.is-current::before { content: "\2713\00a0"; }
+.sh .sh-tag.is-held { background: rgba(253, 193, 52, .18); color: var(--sh-warn); }
+.sh .sh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 
-.sh-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 980px; white-space: nowrap; background: var(--sh-surface-2); color: var(--sh-text-2); }
-.sh-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.sh-pill.is-on, .sh-pill.is-done { background: rgba(43, 162, 75, .14); color: var(--sh-good); }
-.sh-pill.is-progress { background: var(--sh-glow); color: var(--sh-accent-text); }
-.sh-pill.is-received { background: rgba(253, 193, 52, .18); color: var(--sh-warn); }
+.sh .sh-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 980px; white-space: nowrap; background: var(--sh-surface-2); color: var(--sh-text-2); }
+.sh .sh-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sh .sh-pill.is-on, .sh .sh-pill.is-done { background: rgba(43, 162, 75, .14); color: var(--sh-good); }
+.sh .sh-pill.is-progress { background: var(--sh-glow); color: var(--sh-accent-text); }
+.sh .sh-pill.is-received { background: rgba(253, 193, 52, .18); color: var(--sh-warn); }
 
-.sh .button { border-radius: 10px; min-height: 34px; padding: 6px 14px; font-weight: 500; }
-.sh .button-primary { background: var(--sh-accent); border-color: var(--sh-accent); }
-.sh .button-primary:hover, .sh .button-primary:focus { background: var(--sh-accent-ink); border-color: var(--sh-accent-ink); }
-.sh .button.sh-quiet { background: transparent; border-color: transparent; color: var(--sh-accent-text); }
-.sh .button.sh-quiet:hover { background: var(--sh-surface-2); }
 
-.sh-table { width: 100%; border-collapse: collapse; }
-.sh-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--sh-border); vertical-align: top; }
-.sh-table td:first-child { font-family: var(--sh-mono); font-size: 12px; color: var(--sh-text-3); white-space: nowrap; }
+.sh .sh-table { width: 100%; border-collapse: collapse; }
+.sh .sh-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--sh-border); vertical-align: top; }
+.sh .sh-table td:first-child { font-family: var(--sh-mono); font-size: 12px; color: var(--sh-text-3); white-space: nowrap; }
 
-.sh-form { display: grid; gap: 6px; }
-.sh-form label { font-weight: 600; margin-top: 8px; }
-.sh-form textarea, .sh-form input[type="url"], .sh-form select { width: 100%; max-width: 100%; border-radius: 8px; border-color: var(--sh-border-strong); }
-.sh-form textarea:focus, .sh-form input:focus, .sh-form select:focus { border-color: var(--sh-accent); box-shadow: 0 0 0 1px var(--sh-accent); }
-.sh-requests { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.sh-requests li { padding-bottom: 12px; border-bottom: 1px solid var(--sh-border); }
-.sh-requests li:last-child { border-bottom: 0; padding-bottom: 0; }
-.sh-requests .sh-inline { margin-top: 8px; }
+.sh .sh-form { display: grid; gap: 6px; }
+.sh .sh-form label { font-weight: 600; margin-top: 8px; }
+.sh .sh-requests { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sh .sh-requests li { padding-bottom: 12px; border-bottom: 1px solid var(--sh-border); }
+.sh .sh-requests li:last-child { border-bottom: 0; padding-bottom: 0; }
+.sh .sh-requests .sh-inline { margin-top: 8px; }
 
-.sh-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
-.sh-list a { color: var(--sh-accent-text); font-weight: 500; text-decoration: none; }
-.sh-check .sh-value { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; margin: 0; }
-.sh-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sh-good); flex: none; }
-.sh-check.is-warn .sh-dot { background: #FDC134; }
-.sh-check.is-bad .sh-dot { background: #E23B2E; }
+.sh .sh-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.sh .sh-list a { color: var(--sh-accent-text); font-weight: 500; text-decoration: none; }
+.sh .sh-check .sh-value { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; margin: 0; }
+.sh .sh-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sh-good); flex: none; }
+.sh .sh-check.is-warn .sh-dot { background: #FDC134; }
+.sh .sh-check.is-bad .sh-dot { background: #E23B2E; }
 
-.sh-section-head { margin-top: 32px; }
+.sh .sh-section-head { margin-top: 32px; }
 .sh .sh-section-head h2 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; margin: 4px 0 0; }
-.sh-section-head .sh-note { max-width: 720px; }
-.sh-meter { height: 8px; max-width: 420px; border-radius: 980px; background: var(--sh-surface-2); overflow: hidden; margin-top: 12px; }
-.sh-meter span { display: block; height: 100%; border-radius: inherit; background: var(--sh-accent); }
-.sh-check .sh-note a { color: var(--sh-accent-text); font-weight: 500; text-decoration: none; }
-.sh-ai-chip { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; }
-.sh-ai-chip a { color: var(--sh-accent-text); font-weight: 500; text-decoration: none; }
-.sh-overview { display: grid; gap: 16px; }
-.sh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 24px; }
-.sh-stat .sh-num { margin: 0; font-family: var(--sh-mono); font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--sh-text); font-variant-numeric: tabular-nums; }
-.sh-stat .sh-num-text { font-family: inherit; font-size: 20px; padding: 5px 0 4px; }
-.sh-stat .sh-note { margin-top: 2px; }
-.sh-stat .sh-note a { color: var(--sh-accent-text); text-decoration: none; font-weight: 500; }
-.sh-overview .sh-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 14px; border-top: 1px solid var(--sh-border); }
-.sh-section-head .sh-eyebrow { margin: 0 0 -4px; }
-.sh-unused ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.sh-unused li { color: var(--sh-text-3); font-size: 13px; }
-.sh-unused li strong { color: var(--sh-text-2); font-weight: 600; margin-right: 6px; }
+.sh .sh-section-head .sh-note { max-width: 720px; }
+.sh .sh-meter { height: 8px; max-width: 420px; border-radius: 980px; background: var(--sh-surface-2); overflow: hidden; margin-top: 12px; }
+.sh .sh-meter span { display: block; height: 100%; border-radius: inherit; background: var(--sh-accent); }
+.sh .sh-check .sh-note a { color: var(--sh-accent-text); font-weight: 500; text-decoration: none; }
+.sh .sh-ai-chip { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; }
+.sh .sh-ai-chip a { color: var(--sh-accent-text); font-weight: 500; text-decoration: none; }
+.sh .sh-overview { display: grid; gap: 16px; }
+.sh .sh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 24px; }
+.sh .sh-stat .sh-num { margin: 0; font-family: var(--sh-mono); font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--sh-text); font-variant-numeric: tabular-nums; }
+.sh .sh-stat .sh-num-text { font-family: inherit; font-size: 20px; padding: 5px 0 4px; }
+.sh .sh-stat .sh-note { margin-top: 2px; }
+.sh .sh-stat .sh-note a { color: var(--sh-accent-text); text-decoration: none; font-weight: 500; }
+.sh .sh-overview .sh-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 14px; border-top: 1px solid var(--sh-border); }
+.sh .sh-section-head .sh-eyebrow { margin: 0 0 -4px; }
+.sh .sh-unused ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sh .sh-unused li { color: var(--sh-text-3); font-size: 13px; }
+.sh .sh-unused li strong { color: var(--sh-text-2); font-weight: 600; margin-right: 6px; }
 
 /* Tabs: big, obvious, each with a live hint. */
-.sh-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 0; background: none; border-radius: 0; margin-top: 14px; width: 100%; max-width: 1180px; }
-.sh-tabs a { display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; border-radius: 14px; background: var(--sh-surface); border: 1px solid var(--sh-border); color: var(--sh-text); text-decoration: none; white-space: normal; transition: border-color .15s ease, box-shadow .15s ease; }
-.sh-tabs a:hover { border-color: rgba(18, 114, 196, .45); box-shadow: 0 2px 10px rgba(0, 0, 0, .05); }
-.sh-tabs a.is-active { background: var(--sh-accent); border-color: var(--sh-accent); color: #fff; box-shadow: 0 4px 14px rgba(18, 114, 196, .28); font-weight: 400; }
-.sh-tab-label { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-.sh-tab-hint { font-family: var(--sh-mono); font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--sh-text-3); }
-.sh-tabs a.is-active .sh-tab-hint { color: rgba(255, 255, 255, .85); }
-@media (max-width: 782px) { .sh-tabs { grid-template-columns: 1fr; } }
+.sh .sh-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 0; background: none; border-radius: 0; margin-top: 14px; width: 100%; max-width: 1180px; }
+.sh .sh-tabs a { display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; border-radius: 14px; background: var(--sh-surface); border: 1px solid var(--sh-border); color: var(--sh-text); text-decoration: none; white-space: normal; transition: border-color .15s ease, box-shadow .15s ease; }
+.sh .sh-tabs a:hover { border-color: rgba(18, 114, 196, .45); box-shadow: 0 2px 10px rgba(0, 0, 0, .05); }
+.sh .sh-tabs a.is-active { background: var(--sh-accent); border-color: var(--sh-accent); color: #fff; box-shadow: 0 4px 14px rgba(18, 114, 196, .28); font-weight: 400; }
+.sh .sh-tab-label { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.sh .sh-tab-hint { font-family: var(--sh-mono); font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--sh-text-3); }
+.sh .sh-tabs a.is-active .sh-tab-hint { color: rgba(255, 255, 255, .85); }
+@media (max-width: 782px) { .sh .sh-tabs { grid-template-columns: 1fr; } }
 
 /* ---- WordPress's own form and table parts, inside any Optima screen ---- */
 .sh .sh-head + .sh-lede { margin-top: 6px; }
@@ -166,28 +161,10 @@
 .sh .form-table td { padding: 12px 0; vertical-align: top; }
 .sh .form-table tr + tr th, .sh .form-table tr + tr td { border-top: 1px solid var(--sh-border); }
 .sh .form-table td p { margin-top: 6px; }
-.sh input[type="text"], .sh input[type="url"], .sh input[type="email"], .sh input[type="tel"], .sh input[type="number"], .sh input[type="password"], .sh input[type="search"], .sh input[type="date"], .sh select, .sh textarea {
-	border: 1px solid var(--sh-border-strong); border-radius: 10px; min-height: 36px; padding: 6px 12px; background: #fff; color: var(--sh-text); box-shadow: none; }
-.sh select { padding-right: 32px; }
-.sh textarea { padding: 10px 12px; line-height: 1.5; }
-.sh input:focus, .sh select:focus, .sh textarea:focus { border-color: var(--sh-accent); box-shadow: 0 0 0 3px var(--sh-glow); outline: none; }
-.sh input[type="checkbox"], .sh input[type="radio"] { accent-color: var(--sh-accent); border-color: var(--sh-border-strong); }
-.sh input[type="checkbox"]:checked { background: var(--sh-accent); border-color: var(--sh-accent); }
-.sh input[type="checkbox"]:checked::before { filter: brightness(0) invert(1); }
-.sh input[type="radio"]:checked::before { background: var(--sh-accent); }
 .sh label { color: var(--sh-text); }
 .sh fieldset label { line-height: 1.6; }
-.sh .button, .sh .button-secondary { border-radius: 980px; min-height: 36px; padding: 6px 16px; font-weight: 500; border-color: rgba(18, 114, 196, .55); color: var(--sh-accent-text); background: #fff; }
-.sh .button:hover, .sh .button-secondary:hover { background: var(--sh-glow); border-color: var(--sh-accent); color: var(--sh-accent-text); }
-.sh .button-primary, .sh input[type="submit"].button-primary { background: var(--sh-accent); border-color: var(--sh-accent); color: #fff; }
-.sh .button-primary:hover, .sh .button-primary:focus { background: var(--sh-accent-ink); border-color: var(--sh-accent-ink); color: #fff; }
-.sh .button-link-delete, .sh .sh-danger { color: var(--sh-bad); }
+.sh .sh-danger:not(.button) { color: var(--sh-bad); }
 .sh .submit { padding: 16px 0 0; margin: 0; }
-.sh .notice, .sh div.updated, .sh div.error { border-radius: 12px; border: 1px solid var(--sh-border); border-left-width: 4px; box-shadow: none; margin: 16px 0 0; padding: 4px 14px; background: var(--sh-surface); }
-.sh .notice-success, .sh div.updated { border-left-color: var(--sh-good); }
-.sh .notice-error, .sh div.error { border-left-color: var(--sh-bad); }
-.sh .notice-warning { border-left-color: #FDC134; }
-.sh .notice-info { border-left-color: var(--sh-accent); }
 .sh .widefat { border: 1px solid var(--sh-border); border-radius: 14px; overflow: hidden; box-shadow: none; border-collapse: separate; border-spacing: 0; background: var(--sh-surface); }
 .sh .widefat thead th, .sh .widefat thead td, .sh .widefat tfoot th { font-family: var(--sh-mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--sh-text-3); background: var(--sh-surface); border-bottom: 1px solid var(--sh-border); padding: 12px 14px; }
 .sh .widefat td, .sh .widefat tbody th { padding: 12px 14px; border-top: 1px solid var(--sh-border); color: var(--sh-text-2); }
@@ -196,12 +173,12 @@
 .sh code, .sh kbd { font-family: var(--sh-mono); font-size: 12px; background: var(--sh-surface-2); padding: 2px 6px; border-radius: 6px; }
 .sh a { color: var(--sh-accent-text); }
 .sh hr { border: 0; border-top: 1px solid var(--sh-border); margin: 24px 0; }
-.sh-steps { counter-reset: shstep; display: grid; gap: 14px; margin-top: 16px; }
-.sh-step { counter-increment: shstep; display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; }
-.sh-step::before { content: counter(shstep, decimal-leading-zero); font-family: var(--sh-mono); font-size: 22px; font-weight: 600; color: var(--sh-accent); line-height: 1.2; }
-.sh-step > * { grid-column: 2; }
-.sh-step.is-done::before { color: var(--sh-good); }
-.sh-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sh .sh-steps { counter-reset: shstep; display: grid; gap: 14px; margin-top: 16px; }
+.sh .sh-step { counter-increment: shstep; display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; }
+.sh .sh-step::before { content: counter(shstep, decimal-leading-zero); font-family: var(--sh-mono); font-size: 22px; font-weight: 600; color: var(--sh-accent); line-height: 1.2; }
+.sh .sh-step > * { grid-column: 2; }
+.sh .sh-step.is-done::before { color: var(--sh-good); }
+.sh .sh-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 @media (max-width: 782px) {
 	.sh { margin-right: 10px; }
 	.sh .form-table th { width: auto; padding-bottom: 0; }
@@ -215,9 +192,9 @@
 .sh > form > h2 + p, .sh > h2 + p, .sh .sh-sections > h2 + p, .sh .sh-sections form > h2 + p { color: var(--sh-text-2); margin: 2px 0 0; max-width: 720px; }
 .sh > form > p.submit, .sh > form > .submit { padding-top: 20px; }
 .sh .nav-tab-wrapper { display: none; }
-a.sh-link-card { text-decoration: none; color: var(--sh-text); transition: border-color .15s ease, box-shadow .15s ease; }
-a.sh-link-card:hover { border-color: rgba(18, 114, 196, .45); box-shadow: 0 2px 10px rgba(0, 0, 0, .05); }
-a.sh-link-card h2 { color: var(--sh-accent-text); }
+.sh a.sh-link-card { text-decoration: none; color: var(--sh-text); transition: border-color .15s ease, box-shadow .15s ease; }
+.sh a.sh-link-card:hover { border-color: rgba(18, 114, 196, .45); box-shadow: 0 2px 10px rgba(0, 0, 0, .05); }
+.sh a.sh-link-card h2 { color: var(--sh-accent-text); }
 
 /* ---- Optima skin (added by the port) ----------------------------------
    The approved Optima dashboard look (Oct 2026): a navy-to-azure hero
@@ -252,27 +229,9 @@ a.sh-link-card h2 { color: var(--sh-accent-text); }
 	color: var(--sh-text);
 	-webkit-font-smoothing: antialiased;
 }
-html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, body:has(.wrap.sh) #wpfooter { background: #F6F8FB; }
 
 /* The Optima arrow, up and to the right. */
 .sh .sh-mark { width: 12px; height: 12px; background: var(--sh-gold); clip-path: var(--sh-mark-path); }
-
-/* ---- Top bar: whose site, find anything, the Optima mark. One slim row. ---- */
-.sh .sh-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 16px 0 0; padding: 0 0 14px; border-bottom: 1px solid var(--sh-border); }
-.sh .sh-top .sh-lockup { gap: 12px; flex-wrap: nowrap; }
-.sh .sh-top .sh-client { gap: 10px; color: var(--sh-navy); }
-.sh .sh-top .sh-client img { height: 36px; width: 36px; object-fit: contain; background: #fff; border-radius: 10px; padding: 3px; border: 1px solid var(--sh-border); }
-.sh .sh-top .sh-client-name { font-family: var(--sh-display); font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--sh-navy); }
-.sh .sh-top .sh-lockup-x { display: none; }
-.sh .sh-top .sh-brand { gap: 8px; margin: 0; font-family: var(--sh-display); font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--sh-navy); }
-.sh .sh-top .sh-brand .sh-mark { background: var(--sh-accent); }
-.sh .sh-find { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 240px; max-width: 380px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--sh-border-strong); border-radius: 12px; background: #fff; color: var(--sh-text-3); font-family: var(--sh-body); font-size: 14px; text-align: left; cursor: pointer; }
-.sh .sh-find:hover { border-color: var(--sh-accent); color: var(--sh-navy); }
-.sh .sh-find:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; }
-.sh .sh-find svg { flex: none; }
-.sh .sh-find span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sh .sh-find kbd { font-family: var(--sh-mono); font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--sh-surface-2); color: var(--sh-text-3); }
-.sh .sh-find[hidden] { display: none; }
 
 /* Title row: eyebrow (brand and group), title, lede. No band behind it. */
 .sh .sh-head { margin: 18px 0 0; align-items: flex-start; gap: 18px; }
@@ -308,7 +267,7 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-meta { font-family: var(--sh-mono); font-size: 12px; color: var(--sh-text-3); gap: 6px 12px; }
 .sh .sh-meta .sh-tier { font-family: var(--sh-body); font-weight: 600; }
 .sh .sh-label { font-family: var(--sh-mono); font-size: 11px; letter-spacing: 1.2px; color: var(--sh-text-3); }
-.sh-section-head { margin-top: 36px; }
+.sh .sh-section-head { margin-top: 36px; }
 .sh .sh-section-head .sh-eyebrow { font-family: var(--sh-display); font-size: 22px; font-weight: 800; letter-spacing: -.01em; text-transform: none; color: var(--sh-navy); }
 .sh .sh-section-head h2 { font-size: 22px; font-weight: 800; }
 .sh .sh-section-head .sh-eyebrow + h2 { margin-top: 2px; }
@@ -344,26 +303,6 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-meter { height: 6px; background: #EEF2F7; }
 .sh .sh-meter span { background: var(--sh-accent); }
 
-/* ---- Controls ---- */
-.sh .button, .sh .button-secondary, .sh .button-primary, .sh input[type="submit"].button-primary {
-	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-	min-height: 40px; padding: 8px 16px; border-radius: 12px;
-	font-family: var(--sh-display); font-size: 13px; font-weight: 700; line-height: 1.2;
-	background: #fff; border: 1px solid var(--sh-border-strong); color: var(--sh-text-2);
-	box-shadow: none; transition: background .15s ease, border-color .15s ease, color .15s ease;
-}
-.sh .button:hover, .sh .button-secondary:hover { background: #F6F8FB; border-color: #B4C1D3; color: var(--sh-navy); }
-.sh .button-primary, .sh input[type="submit"].button-primary { background: var(--sh-accent); border-color: var(--sh-accent); color: #fff; }
-.sh .button-primary:hover, .sh .button-primary:focus, .sh input[type="submit"].button-primary:hover { background: var(--sh-accent-ink); border-color: var(--sh-accent-ink); color: #fff; }
-.sh .button.sh-quiet { border-color: transparent; background: transparent; color: var(--sh-accent-text); }
-.sh .button.sh-quiet:hover { background: #EEF2F7; color: var(--sh-accent-ink); }
-.sh .button:focus-visible, .sh .button-primary:focus-visible { outline: 2px solid var(--sh-accent-text); outline-offset: 2px; box-shadow: none; }
-.sh .button:active { transform: scale(.98); }
-.sh select, .sh input[type="text"], .sh input[type="url"], .sh input[type="email"], .sh input[type="password"], .sh input[type="number"], .sh input[type="search"], .sh textarea {
-	min-height: 40px; border-radius: 12px; border: 1px solid var(--sh-border); background: #F6F8FB; color: var(--sh-navy); font-family: var(--sh-body); font-size: 14px;
-}
-.sh select { padding: 6px 32px 6px 12px; }
-.sh input:focus, .sh select:focus, .sh textarea:focus { border-color: var(--sh-accent); box-shadow: 0 0 0 1px var(--sh-accent); outline: 0; background: #fff; }
 .sh code, .sh kbd { font-family: var(--sh-mono); font-size: 12.5px; background: #EEF2F7; border-radius: 6px; padding: 2px 6px; color: var(--sh-navy); }
 .sh .sh-ver, .sh .sh-step::before, .sh .sh-table td:first-child { font-family: var(--sh-mono); }
 
@@ -371,7 +310,6 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .widefat { overflow: hidden; }
 .sh .widefat thead th, .sh .widefat thead td, .sh .widefat tfoot th { font-family: var(--sh-mono); font-size: 11px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--sh-text-3); }
 .sh .form-table th { font-family: var(--sh-display); font-weight: 700; color: var(--sh-navy); }
-.sh .notice, .sh div.updated, .sh div.error { border-radius: 12px; box-shadow: var(--sh-shadow); }
 
 /* Sign-off. */
 .sh .sh-foot { border-top-color: var(--sh-border); color: var(--sh-text-3); }
@@ -418,8 +356,6 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 
 /* Phones: the top bar stacks and the tabs scroll sideways instead of wrapping. */
 @media (max-width: 782px) {
-	.sh .sh-top { margin-top: 12px; }
-	.sh .sh-find { flex-basis: 100%; max-width: none; }
 	.sh .sh-head h1 { font-size: 26px; }
 	.sh .sh-overview .sh-stat { padding: 16px; }
 	.sh .sh-stat .sh-num { font-size: 28px; }
@@ -428,23 +364,22 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.sh .sh-card, .sh .button { transition: none; }
+	.sh .sh-card { transition: none; }
 	.sh .sh-card:hover { transform: none; }
 }
 
 /* ---- Overview and Inbox ---- */
-.sh-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.sh-status .sh-value { font-size: 17px; font-weight: 600; margin: 0; color: var(--sh-text); }
-.sh-status .sh-note { margin: 0; }
-.sh-status.is-warn .sh-dot { background: var(--sh-warn); }
-.sh-status.is-bad .sh-dot { background: var(--sh-bad); }
-.sh-waiting { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.sh-waiting li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--sh-border); }
-.sh-waiting li:last-child { border-bottom: 0; padding-bottom: 0; }
-.sh-waiting .sh-note { margin: 2px 0 0; }
-.sh-waiting .sh-pill { flex: none; }
-.sh-ask textarea { width: 100%; }
-.sh-ask .button { margin-top: 10px; }
+.sh .sh-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sh .sh-status .sh-value { font-size: 17px; font-weight: 600; margin: 0; color: var(--sh-text); }
+.sh .sh-status .sh-note { margin: 0; }
+.sh .sh-status.is-warn .sh-dot { background: var(--sh-warn); }
+.sh .sh-status.is-bad .sh-dot { background: var(--sh-bad); }
+.sh .sh-waiting { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sh .sh-waiting li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--sh-border); }
+.sh .sh-waiting li:last-child { border-bottom: 0; padding-bottom: 0; }
+.sh .sh-waiting .sh-note { margin: 2px 0 0; }
+.sh .sh-waiting .sh-pill { flex: none; }
+.sh .sh-ask textarea { width: 100%; }
 
 /* ---- Overview, the glance (release 2) ---- */
 .sh .sh-glance-line .sh-value { font-family: var(--sh-display); font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--sh-navy); }
@@ -466,21 +401,18 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-glance-facts a strong { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
 .sh .sh-glance-facts a:hover strong { color: var(--sh-accent-text); }
 
-/* ---- Release 3 (kit 1.8.0.0): one look on every screen ----------------- */
 
-/* Optima list screens (Profiles, Case results, Reviews, Chat questions,
+
+/* ---- Release 3 (kit 1.8.0.0): one look on every screen ----------------- *//* Optima list screens (Profiles, Case results, Reviews, Chat questions,
    Testimonials, FAQs) wear the kit head; WordPress's own title is hidden and
    its Add button sits under the tab row. */
 body.sh-list #wpbody-content > .wrap:not(.sh) { max-width: 1200px; }
 body.sh-list #wpbody-content > .wrap:not(.sh) > h1.wp-heading-inline { display: none; }
-body.sh-list #wpbody-content > .wrap:not(.sh) > .page-title-action { margin: 14px 0 4px; top: 0; border-radius: 12px; border: 1px solid #1272C4; background: #1272C4; color: #fff; font-weight: 600; padding: 6px 14px; }
-body.sh-list #wpbody-content > .wrap:not(.sh) > .page-title-action:hover { background: #0D5490; border-color: #0D5490; color: #fff; }
 body.sh-list #wpbody-content > .wrap:not(.sh) .wp-list-table { border: 1px solid #DDE4EE; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(18, 22, 58, .04); }
 body.sh-list #wpbody-content > .wrap:not(.sh) .wp-list-table a { color: #0F63AB; }
 body.sh-list #wpbody-content > .wrap:not(.sh) .subsubsub a { color: #0F63AB; }
 body.sh-list #wpbody-content > .wrap:not(.sh) .subsubsub a .count { color: #4D5768; }
 body.sh-list .wrap.sh.sh-listhead { margin-bottom: 0; }
-html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpfooter { background: #F6F8FB; }
 
 /* One grid rule: as many columns as there are cards, no empty column. */
 .sh .sh-grid { align-items: start; }
@@ -497,15 +429,10 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
 .sh .sh-glance-line .sh-value { font-family: var(--sh-body); font-size: 16px; font-weight: 600; letter-spacing: 0; }
 
 /* One focus ring everywhere: 3px azure. */
-.sh a:focus-visible, .sh button:focus-visible, .sh summary:focus-visible, .sh .button:focus-visible, .sh a.sh-link-card:focus-visible, .sh input[type="checkbox"]:focus-visible, .sh input[type="radio"]:focus-visible {
+.sh a:focus-visible, .sh summary:focus-visible, .sh a.sh-link-card:focus-visible, .sh .sh-find:focus-visible {
 	outline: 3px solid #1272C4; outline-offset: 2px; box-shadow: none;
 }
 
-/* Brand colour on checkboxes and radios, not WordPress blue; 24px targets. */
-.sh input[type="checkbox"], .sh input[type="radio"] { accent-color: #1272C4; }
-.sh input[type="checkbox"]:checked::before { filter: hue-rotate(-12deg) saturate(.9); }
-.sh label > input[type="checkbox"], .sh label > input[type="radio"] { min-width: 18px; min-height: 18px; }
-.sh .sh-target { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; }
 
 /* One form layout: label left, field right, inside one card; no box inside a box. */
 .sh .sh-box .form-table, .sh .sh-box .sh-box, .sh .sh-sections .sh-box .form-table { border: 0; box-shadow: none; border-radius: 0; padding: 0; margin: 0; background: transparent; }
@@ -517,7 +444,6 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
 
 /* The save bar: at the foot of the form, the same everywhere. */
 .sh .submit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.sh p.submit .button-primary { min-width: 96px; }
 
 /* A fact typed on another tab, shown read-only with a link there (rule 45). */
 .sh .sh-fact { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--sh-border); }
@@ -593,9 +519,6 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
 }
 .sh .srk .button-primary { color: #fff; }
 
-/* A switch-like checkbox with a 24px target (WCAG 2.2 target size). */
-.sh .sh-target > input[type="checkbox"], .sh .sh-target > input[type="radio"] { width: 24px; height: 24px; min-width: 24px; margin: 0; }
-.sh .sh-target > input[type="checkbox"]::before { width: 100%; height: 100%; margin: 0; }
 
 /* A section head with an eyebrow over its heading: the eyebrow is a small mono label, not a second heading. */
 .sh .sh-section-head .sh-eyebrow:has(+ h2) { font-family: var(--sh-mono); font-size: 11px; font-weight: 500; letter-spacing: 1.4px; text-transform: uppercase; color: var(--sh-accent-text); margin: 0 0 2px; }
@@ -607,7 +530,6 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
    The list sits in the wrap's left padding, so a screen's own markup is untouched.
    Below 960px it folds back into one scrolling row under the top bar. ---- */
 .wrap.sh.has-side { position: relative; padding-left: 252px; min-height: 560px; }
-.wrap.sh.has-side > .sh-top { margin-left: -252px; }
 .sh .sh-side { position: absolute; left: 0; width: 224px; margin: 22px 0 0; display: flex; flex-direction: column; gap: 4px; }
 .sh .sh-side .sh-eyebrow { margin: 4px 0 10px 2px; text-transform: uppercase; }
 .sh .sh-side a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 12px; color: var(--sh-text-2); font-family: var(--sh-display); font-size: 14px; font-weight: 600; line-height: 1.3; text-decoration: none; }
@@ -618,32 +540,10 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
 .sh .sh-side a.is-active .sh-nav-hint { background: var(--sh-glow); color: var(--sh-accent-text); }
 @media (max-width: 960px) {
 	.wrap.sh.has-side { padding-left: 0; min-height: 0; }
-	.wrap.sh.has-side > .sh-top { margin-left: 0; }
 	.sh .sh-side { position: static; width: auto; margin: 14px 0 0; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 	.sh .sh-side::-webkit-scrollbar { display: none; }
 	.sh .sh-side .sh-eyebrow { display: none; }
 	.sh .sh-side a { flex: none; min-height: 40px; padding: 8px 12px; white-space: nowrap; }
-}
-
-/* ---- Optima brand band (kit 1.10.0.0, Joy 2026-12-09) -----------------
-   The top bar wears Optima's brand, not the upstream look: a navy band with a
-   gold rule, the official Optima logo (design-system/assets/
-   optima-logo-white-text.svg, unchanged) on the right, the client's logo and
-   name on the left. Functions ported from upstream keep their look out of
-   here. Only when the site is branded (OPTIMA_HUB_BRAND); a white-label site
-   keeps the plain bar. */
-.sh .sh-top.is-optima { margin: 16px 0 0; padding: 12px 18px; border: 0; border-bottom: 3px solid var(--sh-gold); border-radius: 14px 14px 4px 4px; background: linear-gradient(100deg, var(--sh-navy-900) 0%, var(--sh-navy) 55%, var(--sh-indigo) 100%); box-shadow: var(--sh-shadow); }
-.sh .sh-top.is-optima .sh-client, .sh .sh-top.is-optima .sh-client-name { color: #fff; }
-.sh .sh-top.is-optima .sh-client img { border-color: transparent; }
-.sh .sh-top.is-optima .sh-client:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: 3px; border-radius: 10px; }
-.sh .sh-top.is-optima .sh-find { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .82); }
-.sh .sh-top.is-optima .sh-find:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .5); color: #fff; }
-.sh .sh-top.is-optima .sh-find:focus-visible { outline-color: var(--sh-gold); }
-.sh .sh-top.is-optima .sh-find kbd { background: rgba(255, 255, 255, .14); color: #fff; }
-.sh .sh-top.is-optima .sh-brand { flex: none; width: 104px; height: 33px; margin: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='29 41 950 301' width='950' height='301'%3E%3Cdefs%3E%3ClinearGradient id='odlg-i' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232E3192'/%3E%3Cstop offset='1' stop-color='%23262262'/%3E%3C/linearGradient%3E%3ClinearGradient id='odlg-y' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23FBB040'/%3E%3Cstop offset='1' stop-color='%23FFDE16'/%3E%3C/linearGradient%3E%3ClinearGradient id='odlg-g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23056839'/%3E%3Cstop offset='1' stop-color='%2339B54A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%230F75BC' d='M170.8 43.5 162.0 44.0 157.0 45.0 154.8 45.0 152.5 45.8 145.2 47.0 142.5 48.0 141.2 48.0 138.8 49.0 137.8 49.0 135.5 50.0 133.5 50.2 132.2 51.0 131.2 51.0 130.2 51.8 128.5 52.0 126.8 53.0 126.0 53.0 121.8 55.0 121.0 55.0 117.2 57.0 116.5 57.0 115.2 58.0 114.5 58.0 113.2 59.0 112.5 59.0 111.2 60.0 110.5 60.0 109.2 61.0 104.8 63.2 104.0 64.0 103.0 64.2 99.5 66.8 98.2 67.2 96.5 68.8 95.2 69.2 89.5 73.8 88.8 74.0 78.5 82.8 70.2 91.0 62.0 100.8 55.0 110.5 49.0 120.5 44.0 130.5 44.0 131.2 43.0 132.8 42.8 134.0 42.0 135.0 42.0 135.8 41.0 137.5 41.0 138.5 40.2 139.5 40.0 141.0 38.0 145.8 38.0 147.0 37.0 149.0 37.0 150.2 36.0 152.5 36.0 153.8 35.2 155.5 35.0 157.8 34.0 160.8 34.0 162.2 33.0 165.8 33.0 168.0 32.5 169.2 31.5 177.0 31.5 179.5 31.2 179.8 31.2 183.2 31.5 183.5 73.2 183.5 73.8 182.0 74.0 177.2 74.5 176.0 74.8 172.8 75.5 170.5 76.0 166.8 76.5 166.0 76.8 164.0 77.8 161.5 78.0 159.8 78.8 158.5 79.0 156.8 79.5 156.2 80.8 152.2 82.8 148.2 82.8 147.5 83.8 146.2 83.8 145.5 85.0 143.0 85.8 142.2 85.8 141.5 86.8 140.2 86.8 139.8 89.0 136.0 93.8 129.0 100.5 120.8 108.5 112.8 114.8 107.5 124.5 100.8 125.0 100.8 125.8 100.0 129.8 97.8 130.8 97.5 131.5 96.8 132.2 96.8 133.5 95.8 134.2 95.8 135.8 94.8 137.0 94.5 140.5 92.8 142.0 92.5 142.5 92.0 144.0 91.8 146.0 90.8 147.0 90.8 149.0 89.8 150.2 89.8 152.5 88.8 153.8 88.8 155.5 88.0 158.0 87.8 161.8 86.8 163.8 86.8 165.2 86.2 171.2 85.5 171.2 44.0Z'/%3E%3Cpath fill='url(%23odlg-i)' d='M31.2 201.2 31.2 204.5 32.0 209.0 32.0 211.8 33.0 216.0 33.0 218.0 34.0 221.8 34.0 223.2 35.0 226.2 35.0 227.8 36.0 230.2 36.0 231.5 38.0 237.2 38.2 239.0 38.8 239.5 39.2 241.8 41.0 245.8 41.0 246.5 42.0 248.2 42.0 249.0 49.2 264.0 50.0 264.8 51.2 267.5 52.0 268.2 52.0 268.8 55.8 274.2 56.2 275.5 66.0 288.2 70.0 292.8 79.0 301.8 89.8 310.8 99.8 317.8 100.2 317.8 104.5 320.8 105.2 320.8 106.0 321.5 113.8 325.8 115.0 326.0 116.0 326.8 122.8 329.8 124.0 330.0 124.5 330.5 126.0 330.8 127.8 331.8 129.2 332.0 129.8 332.5 131.5 332.8 132.8 333.5 134.5 333.8 136.8 334.8 137.8 334.8 138.5 335.2 142.2 336.0 144.0 336.8 146.2 337.0 148.2 337.8 150.0 337.8 152.0 338.5 155.2 338.8 159.8 339.8 162.2 339.8 169.8 340.8 171.2 340.5 171.2 298.8 170.8 298.2 166.5 298.0 162.0 297.0 160.0 297.0 157.0 296.0 155.5 296.0 152.8 295.0 150.5 294.8 149.2 294.0 148.0 294.0 146.0 293.0 145.0 293.0 143.8 292.2 142.2 292.0 138.2 290.0 137.5 290.0 129.2 286.0 128.0 285.0 127.0 284.8 126.2 284.0 125.2 283.8 119.5 280.0 112.8 275.0 105.2 268.2 98.5 261.0 91.8 252.2 88.5 246.8 87.8 246.0 87.8 245.5 87.0 244.8 86.8 243.8 83.0 237.0 80.5 230.5 79.8 229.5 79.8 228.5 79.0 227.2 78.8 225.5 78.0 224.2 77.8 222.5 77.0 221.0 76.8 219.0 75.8 216.2 75.8 214.8 75.0 212.8 74.8 209.8 73.8 205.0 73.8 201.8 73.0 200.8 31.8 200.8Z'/%3E%3Cpath fill='%230F75BC' d='M328.5 201.2 327.8 200.8 286.5 200.8 286.0 201.2 285.0 210.2 284.0 213.8 284.0 215.2 283.0 218.2 283.0 219.5 282.0 221.8 282.0 223.0 281.0 225.0 281.0 226.0 280.0 228.0 278.8 232.0 277.0 235.5 277.0 236.2 276.0 237.5 276.0 238.2 275.0 239.5 275.0 240.2 274.0 241.5 274.0 242.2 273.2 243.0 273.0 244.0 272.2 244.8 270.8 247.8 266.8 253.8 262.8 259.0 257.5 265.0 248.0 274.0 240.5 279.8 239.2 280.2 237.5 281.8 233.0 284.2 232.2 285.0 231.5 285.0 230.8 285.8 222.2 290.0 221.5 290.0 217.2 292.0 215.8 292.2 215.2 292.8 213.5 293.0 212.2 293.8 209.5 294.2 205.2 295.8 194.8 297.8 189.0 298.2 188.5 298.8 188.5 340.5 190.0 340.8 197.5 339.8 200.0 339.8 203.0 339.0 207.5 338.5 209.8 337.8 211.2 337.8 218.2 335.8 219.5 335.8 221.8 334.8 223.0 334.8 225.0 333.8 226.0 333.8 228.0 332.8 229.0 332.8 233.0 331.0 234.5 330.8 238.5 328.8 239.2 328.8 253.2 321.8 254.0 321.0 257.0 319.5 257.8 318.8 258.2 318.8 265.0 314.2 270.8 309.8 271.5 309.5 277.2 304.8 283.8 298.8 292.5 289.5 302.8 276.2 310.8 263.2 310.8 262.5 311.5 261.8 314.8 255.2 314.8 254.5 315.8 253.2 315.8 252.5 316.8 251.0 316.8 250.2 318.8 246.0 319.0 244.5 319.8 243.5 319.8 242.5 320.5 241.2 320.8 239.8 321.8 237.5 321.8 236.5 322.5 235.2 322.8 233.2 323.8 230.8 323.8 229.5 324.8 227.0 324.8 225.5 325.5 223.5 327.5 212.0Z'/%3E%3Cpath fill='url(%23odlg-g)' d='M328.2 43.2 189.0 43.5 188.5 44.0 188.5 84.8 189.0 85.2 251.5 85.2 252.0 86.2 163.2 175.0 163.2 175.5 192.5 204.8 193.0 204.8 285.5 112.2 286.2 112.2 286.5 112.5 286.5 183.0 287.0 183.5 328.2 183.5 328.5 183.2 328.5 43.5Z'/%3E%3Cpath fill='%23FFFFFF' fill-rule='evenodd' d='M769.5 223.8 769.0 224.2 769.0 299.5 769.2 299.8 794.8 299.8 795.2 299.5 795.2 224.2 794.5 223.8ZM637.2 223.8 636.8 224.2 636.8 299.2 637.2 299.8 662.5 299.8 663.0 299.2 663.0 224.2 662.5 223.8ZM865.0 233.5 860.0 240.5 860.0 241.2 859.0 242.5 859.0 243.2 857.0 247.2 857.0 248.2 856.0 250.8 856.0 252.0 855.2 254.5 854.8 263.2 855.0 263.5 855.0 267.2 856.0 271.5 856.0 273.0 856.8 274.5 857.0 276.2 857.8 277.5 858.0 279.0 859.0 280.5 859.0 281.2 863.2 288.0 868.8 293.8 874.5 297.8 875.2 297.8 876.5 298.8 877.2 298.8 881.8 300.8 889.0 302.0 899.0 301.8 900.8 301.0 904.2 300.2 906.8 299.0 908.0 298.8 911.5 296.8 914.5 294.5 917.0 291.8 918.0 292.2 918.0 299.5 918.2 299.8 943.5 299.8 944.0 299.2 944.0 224.2 943.5 223.8 918.2 223.8 917.8 224.2 918.0 229.2 917.8 230.0 917.2 230.2 914.8 228.2 910.0 225.2 907.2 224.0 905.8 223.8 905.2 223.2 902.5 222.8 901.8 222.2 896.5 221.5 889.2 221.5 887.0 222.0 885.0 222.0 883.2 222.8 880.5 223.2 880.0 223.8 878.5 224.0 875.2 225.5 869.8 229.0ZM897.5 244.0 903.5 244.0 904.5 244.5 906.5 244.8 910.8 247.0 914.2 250.2 915.8 252.2 917.0 254.8 918.0 258.0 918.2 260.2 918.0 265.8 917.0 269.0 915.8 271.5 911.8 276.0 908.5 278.0 903.8 279.5 901.8 279.8 897.2 279.5 896.0 279.0 894.8 279.0 890.5 277.0 886.2 273.0 883.8 268.5 883.8 267.5 883.0 266.0 882.8 264.2 883.0 258.0 883.5 257.2 883.8 255.2 885.8 251.5 890.5 246.8 894.5 244.8 895.5 244.8ZM700.5 222.0 697.5 223.0 696.5 223.0 694.5 224.0 693.5 224.0 689.5 226.0 684.8 229.2 679.0 235.0 677.2 237.2 674.0 243.0 672.0 248.0 671.8 250.0 671.0 251.8 670.0 259.5 670.0 264.0 671.0 272.0 672.0 274.5 672.0 275.8 673.0 277.5 673.0 278.5 675.5 283.5 677.8 287.0 679.8 289.5 683.8 293.5 689.8 297.8 697.0 300.8 704.2 302.0 717.0 301.8 719.8 301.2 720.8 300.8 722.2 300.8 723.5 300.0 725.2 299.8 729.2 297.8 732.5 295.0 733.0 295.5 733.0 300.8 732.0 306.5 730.0 310.2 727.5 313.0 724.8 315.0 720.5 317.0 719.2 317.0 717.0 317.8 711.0 317.8 705.5 316.8 699.2 313.8 693.2 308.0 692.0 309.0 689.2 310.0 677.5 316.0 674.8 317.0 672.5 318.2 672.5 319.5 674.2 323.0 677.0 327.0 681.5 331.5 685.8 334.5 692.8 337.8 693.8 337.8 696.0 338.8 697.2 338.8 699.2 339.5 710.8 340.8 717.2 340.8 717.5 340.5 723.0 340.2 724.8 339.8 727.0 339.8 728.8 339.0 731.0 338.8 733.2 337.8 734.2 337.8 738.5 335.8 739.2 335.8 744.2 332.8 748.0 329.8 751.8 325.8 754.8 321.2 757.8 314.0 757.8 312.8 758.8 309.2 759.0 303.8 759.2 303.5 759.2 224.2 758.5 223.8 733.5 223.8 733.0 224.2 733.0 229.8 732.2 230.2 728.2 227.0 724.8 225.0 717.0 222.2 711.8 221.5 704.2 221.5 702.2 222.0ZM709.8 244.8 710.8 244.8 712.8 244.0 718.8 244.0 719.8 244.5 721.8 244.8 724.5 246.0 727.0 247.8 731.0 252.2 733.0 257.0 733.5 260.0 733.5 263.5 732.5 268.2 731.0 271.5 729.2 273.8 727.0 276.0 724.0 278.0 722.5 278.2 721.2 279.0 716.8 279.8 710.0 279.0 708.2 278.0 707.5 278.0 703.2 275.0 700.8 272.0 700.8 271.5 699.8 270.2 699.5 269.0 698.8 267.8 698.0 264.0 698.0 259.8 698.8 256.0 699.8 254.2 699.8 253.5 701.8 250.5 705.5 247.0ZM813.0 195.2 812.5 195.8 812.5 223.0 811.8 223.8 802.2 223.8 801.5 224.2 801.5 243.5 802.0 243.8 811.8 243.8 812.5 244.2 812.5 277.8 813.0 279.8 813.0 282.0 815.0 288.2 818.0 293.5 822.0 297.5 825.8 299.8 827.0 300.0 828.2 300.8 830.2 301.0 831.0 301.5 835.0 302.0 845.0 301.8 848.0 300.8 850.2 300.5 851.5 299.8 852.5 299.8 853.8 299.0 855.2 298.8 856.5 297.8 857.5 297.5 857.5 296.2 856.8 294.8 856.8 293.8 856.2 293.0 855.8 290.5 854.8 288.2 854.8 287.2 853.8 285.0 853.8 284.0 852.8 281.8 852.8 280.8 851.8 278.5 851.5 276.5 851.0 276.2 847.8 278.0 845.5 278.5 843.8 278.5 842.2 278.0 840.0 275.8 838.8 272.0 838.8 244.2 839.2 243.8 854.5 243.8 854.8 243.5 854.8 224.2 854.2 223.8 840.0 223.8 839.8 224.0 838.8 223.2 838.8 195.5 838.0 195.0 837.8 195.2ZM533.2 177.5 533.0 178.0 533.0 299.5 533.2 299.8 574.2 299.8 576.8 299.5 579.8 298.8 581.5 298.8 584.5 297.8 585.8 297.8 588.0 296.8 589.0 296.8 593.5 294.8 594.2 294.8 598.8 292.5 599.5 291.8 600.2 291.8 605.2 288.5 610.0 284.8 615.5 279.2 618.8 275.2 621.8 270.8 621.8 270.2 623.8 267.2 623.8 266.5 624.8 265.2 624.8 264.5 625.8 263.0 625.8 262.0 626.8 260.2 626.8 259.2 627.5 258.0 627.8 256.2 628.8 253.5 628.8 252.2 629.8 248.2 630.0 243.2 630.2 243.0 630.2 234.0 629.8 231.2 629.8 228.8 628.5 222.8 628.0 222.0 627.8 220.0 627.2 219.2 626.8 217.0 622.8 208.2 621.8 207.0 621.8 206.5 619.2 202.8 615.2 197.8 608.5 191.2 604.5 188.2 599.2 185.0 593.0 182.0 592.2 182.0 590.5 181.0 588.8 180.8 587.5 180.0 586.2 180.0 584.8 179.2 581.2 178.8 579.0 178.0 576.5 178.0 574.0 177.5ZM561.8 202.2 567.0 202.2 572.0 202.8 575.0 203.8 576.0 203.8 578.0 204.8 579.0 204.8 580.5 205.8 581.2 205.8 587.2 209.8 592.0 214.5 596.0 220.5 596.0 221.2 597.0 222.5 597.0 223.2 598.0 225.0 598.0 226.0 599.0 228.2 600.0 233.8 600.2 239.5 600.0 239.8 599.8 245.2 599.2 246.2 599.0 248.8 597.0 254.5 593.2 261.0 588.0 266.8 585.2 269.0 582.8 270.2 582.0 271.0 577.5 273.0 576.5 273.0 575.0 273.8 570.0 274.8 561.5 275.0 560.8 274.0 561.0 273.8 561.0 203.0ZM778.5 177.0 775.8 178.0 773.2 179.5 771.0 181.5 769.0 184.2 768.0 186.2 767.0 189.8 767.2 196.0 767.8 196.8 768.0 198.2 770.0 201.8 773.0 204.8 774.5 205.8 779.8 207.8 785.2 207.8 787.2 207.2 791.0 205.5 793.0 204.0 794.8 202.2 796.8 199.2 797.0 197.8 797.8 196.5 798.2 192.8 797.8 188.0 795.8 183.5 791.5 179.2 786.8 177.0 785.0 176.8ZM646.0 177.0 641.5 179.0 637.0 183.5 635.2 187.2 634.8 189.5 634.5 192.8 635.0 196.5 636.0 198.5 636.0 199.2 638.0 202.2 640.2 204.5 641.8 205.5 645.5 207.2 647.5 207.8 653.0 207.8 656.2 206.8 659.8 204.8 662.8 201.8 663.8 200.2 665.8 195.0 665.5 188.5 664.8 187.0 664.8 186.2 662.8 182.8 661.0 180.8 658.8 179.0 655.2 177.2 652.8 176.8ZM952.2 172.2 951.8 172.8 951.8 299.2 952.2 299.8 977.5 299.8 978.0 299.2 978.0 172.8 977.5 172.2ZM632.2 92.0 631.8 92.5 631.8 167.5 632.2 168.2 657.5 168.2 658.0 167.5 658.0 92.5 657.5 92.0ZM814.8 102.8 810.0 109.8 808.0 114.2 807.8 116.0 807.0 117.2 807.0 118.5 806.0 121.5 805.2 128.0 805.5 135.5 806.0 137.0 806.2 140.2 807.0 142.0 807.0 143.2 810.2 151.0 814.2 157.0 819.8 162.5 824.0 165.5 828.5 167.8 829.2 167.8 830.5 168.5 832.2 168.8 834.8 169.8 836.8 169.8 838.0 170.2 840.5 170.2 840.8 170.5 847.8 170.2 849.5 169.8 851.0 169.8 853.5 168.8 855.2 168.5 858.5 166.8 859.2 166.8 860.0 166.0 862.5 164.8 867.5 160.5 868.5 160.8 868.5 167.8 869.0 168.2 894.0 168.2 894.5 167.8 894.5 93.0 894.8 92.8 894.2 92.0 868.5 92.0 868.0 92.8 868.2 93.0 868.2 98.0 867.2 98.5 864.8 96.2 861.2 94.0 853.8 91.0 852.5 91.0 848.8 90.0 845.0 90.0 844.8 89.8 838.0 90.0 834.2 91.0 833.0 91.0 825.0 94.2 819.5 98.0ZM846.2 112.8 847.8 112.8 849.2 112.2 852.8 112.2 855.8 112.8 859.5 114.2 864.0 117.8 866.2 120.8 868.0 124.5 868.8 128.2 868.8 132.0 868.0 134.8 868.0 136.0 866.0 140.2 862.0 144.5 858.2 146.8 853.8 148.0 846.8 147.8 845.2 147.0 844.2 147.0 841.2 145.5 837.0 141.8 834.8 138.2 834.8 137.5 834.0 136.2 833.8 133.8 833.2 132.5 833.2 128.0 833.8 126.8 833.8 125.2 835.8 120.5 837.8 118.0 841.5 114.8ZM670.5 92.2 670.5 167.8 671.0 168.2 696.5 168.2 696.8 167.8 696.8 122.0 697.0 120.5 697.8 119.0 697.8 118.2 699.5 115.2 701.8 113.0 704.0 111.8 706.5 111.0 712.0 111.0 713.5 111.8 714.5 111.8 716.8 113.0 719.0 115.0 720.2 116.8 722.0 121.0 722.2 123.0 722.2 167.8 722.8 168.2 748.0 168.2 748.5 167.8 748.5 123.2 748.8 120.8 749.8 117.5 751.5 115.0 755.5 111.8 756.5 111.8 758.2 111.0 763.5 111.0 765.2 111.8 766.2 111.8 768.2 112.8 772.0 116.5 773.8 120.8 774.2 125.0 774.2 167.8 774.8 168.2 800.0 168.2 800.5 167.8 800.5 115.8 799.8 111.8 799.8 110.0 798.5 106.0 796.5 102.0 795.2 100.2 792.0 96.8 788.2 94.0 781.0 91.0 779.8 91.0 778.8 90.5 776.0 90.0 770.0 89.8 765.5 90.2 763.8 91.0 762.5 91.0 758.0 93.0 754.2 95.2 749.8 99.0 746.0 103.0 745.2 103.0 743.5 100.2 741.5 98.0 736.8 94.2 732.2 92.0 731.2 92.0 729.2 91.0 726.8 90.8 726.0 90.2 718.0 89.8 717.8 90.0 714.8 90.0 711.8 91.0 710.8 91.0 704.5 94.0 700.2 97.0 697.5 99.8 696.8 99.2 696.8 92.2 696.5 92.0 671.0 92.0ZM555.2 95.0 554.5 95.0 553.8 94.2 549.0 92.0 548.0 92.0 545.8 91.0 544.5 91.0 542.2 90.2 537.0 90.0 536.8 89.8 530.8 90.0 527.2 91.0 526.0 91.0 520.8 93.0 515.2 96.2 511.2 100.0 510.8 100.0 510.2 99.5 510.2 92.2 509.8 92.0 484.5 92.0 484.0 92.8 484.2 93.0 484.2 205.8 484.0 206.0 484.5 206.8 510.5 206.8 510.8 206.5 510.8 162.2 511.2 161.8 516.5 165.8 520.5 167.8 521.2 167.8 523.2 168.8 525.2 169.0 526.8 169.8 528.8 169.8 532.8 170.5 538.0 170.5 542.0 169.8 544.0 169.8 546.5 168.8 548.2 168.5 549.5 167.8 550.2 167.8 554.2 165.8 558.0 163.2 562.5 159.2 567.8 152.2 570.8 146.0 572.8 139.0 572.8 137.0 573.2 135.5 573.2 133.0 573.5 132.8 573.5 127.8 572.5 120.0 572.0 119.2 571.8 117.0 570.8 115.0 570.5 113.5 566.8 106.2 564.8 103.5 560.8 99.2ZM522.8 112.8 526.0 112.2 529.8 112.2 532.8 112.8 537.5 114.8 539.8 116.5 542.2 119.2 545.0 124.8 545.0 126.2 545.5 128.0 545.5 132.0 545.0 133.8 545.0 135.2 543.5 138.8 541.8 141.5 539.2 144.0 536.8 145.8 534.2 147.0 533.2 147.0 531.8 147.8 525.0 148.0 522.2 147.0 521.2 147.0 518.8 145.8 514.5 142.2 511.8 138.2 511.8 137.5 510.8 135.8 510.8 134.5 510.0 132.0 510.0 128.2 510.8 125.5 510.8 124.2 511.8 122.5 511.8 121.8 513.8 118.8 516.8 115.8ZM584.2 63.8 583.5 64.2 583.5 91.5 582.8 92.0 573.0 92.0 572.5 92.2 572.5 111.5 573.2 112.0 582.8 112.0 583.5 112.8 583.5 146.0 584.2 151.2 585.0 153.0 585.0 154.0 586.0 156.0 586.0 156.8 588.0 160.5 592.2 165.2 594.2 166.8 598.2 168.8 601.5 169.8 606.8 170.5 612.0 170.5 618.8 169.5 619.5 169.0 621.5 168.8 623.8 167.8 624.5 167.8 626.2 166.8 627.0 166.8 628.2 166.0 628.8 165.0 627.8 163.2 627.8 162.0 626.8 160.0 626.8 158.8 625.8 156.8 625.8 155.5 624.8 153.5 624.8 152.2 623.8 150.2 623.8 149.0 622.8 147.0 622.5 145.2 621.8 144.8 619.5 146.0 618.8 146.0 617.2 146.8 613.5 146.5 611.2 144.5 610.2 142.2 609.8 140.0 609.8 112.5 610.8 111.8 611.0 112.0 625.2 112.0 625.8 111.5 625.8 92.2 625.5 92.0 610.2 92.0 609.8 91.5 609.8 64.2 609.2 63.8ZM641.5 45.2 637.2 47.0 634.8 48.8 633.0 50.5 631.0 53.5 631.0 54.2 630.0 56.2 630.0 57.8 629.5 59.2 630.0 65.0 632.5 70.0 635.8 73.2 637.8 74.5 640.8 75.8 644.0 76.2 646.5 76.2 648.0 75.8 649.5 75.8 651.5 74.8 652.2 74.8 655.5 72.5 658.8 68.5 659.8 66.5 660.8 63.0 660.5 57.0 659.8 55.5 659.8 54.5 658.8 53.2 658.8 52.5 657.0 50.2 653.2 47.0 652.5 47.0 651.2 46.0 650.2 46.0 648.8 45.2 647.2 45.0ZM413.0 43.5 412.8 43.8 407.5 44.0 403.5 45.0 402.2 45.0 399.5 46.0 397.8 46.2 396.5 47.0 395.5 47.0 393.8 48.0 390.5 49.0 389.2 50.0 388.5 50.0 387.8 50.8 385.0 52.0 379.5 55.8 375.2 59.2 369.2 65.5 366.0 69.8 362.0 76.2 359.0 82.8 358.8 84.2 358.0 85.2 358.0 86.2 357.0 88.5 357.0 89.8 356.0 92.5 356.0 94.0 355.0 98.0 354.8 105.5 354.5 105.8 354.8 112.8 356.0 122.0 356.8 123.8 357.0 126.0 358.0 128.2 358.0 129.2 360.0 133.8 360.0 134.5 362.5 139.5 363.8 141.2 364.0 142.2 366.0 145.2 370.0 150.2 375.5 155.8 383.5 161.8 384.5 162.0 389.2 164.8 394.0 166.8 394.8 166.8 397.0 167.8 398.0 167.8 399.5 168.5 402.0 168.8 405.5 169.8 413.0 170.5 419.8 170.5 427.0 169.8 430.5 168.8 431.8 168.8 434.2 167.8 436.2 167.5 436.8 167.0 439.0 166.5 442.5 164.8 443.2 164.8 444.5 163.8 445.2 163.8 446.0 163.0 447.0 162.8 449.8 160.8 450.2 160.8 456.8 155.8 462.5 150.0 465.8 146.0 468.8 141.5 471.8 136.0 472.0 134.8 473.8 131.2 474.0 129.8 474.5 129.2 476.8 121.0 476.8 119.0 477.2 117.8 477.8 114.2 478.0 103.5 477.8 103.2 477.5 97.8 476.8 95.0 476.5 92.0 476.0 91.2 475.8 89.0 474.8 86.8 474.8 85.8 472.8 81.2 472.8 80.5 469.8 74.5 466.0 68.8 461.8 63.5 457.2 59.0 451.2 54.2 446.5 51.2 445.5 51.0 444.2 50.0 443.5 50.0 442.2 49.0 441.5 49.0 435.2 46.2 425.2 44.0 420.0 43.8 419.8 43.5ZM410.5 70.8 413.0 70.5 422.2 70.8 429.0 72.8 434.5 76.0 438.8 80.0 442.0 84.2 445.0 90.2 445.0 91.2 445.8 92.5 447.0 97.2 447.0 99.0 447.8 102.2 447.5 113.8 447.0 114.8 447.0 117.0 446.2 118.8 446.0 121.0 444.0 125.5 444.0 126.2 443.0 127.5 443.0 128.2 439.2 133.5 433.5 138.8 432.5 139.0 431.8 139.8 429.2 141.0 423.0 143.0 418.0 143.5 409.8 143.0 403.2 141.0 398.0 138.0 392.8 133.0 390.8 130.2 387.8 124.5 385.8 118.0 384.8 110.8 384.8 103.0 386.0 95.5 388.8 87.8 392.5 81.8 398.2 76.0 403.8 72.8Z'/%3E%3C/svg%3E") no-repeat right center / contain; }
-@media (max-width: 782px) {
-	.sh .sh-top.is-optima { padding: 10px 12px; }
-	.sh .sh-top.is-optima .sh-brand { width: 82px; height: 26px; }
 }
 
 /* ---- Calm (kit 1.11.0.0; Sean's wish via Joy, 2026-12-09) -------------------
@@ -653,18 +553,12 @@ html:has(body.sh-list), body.sh-list, body.sh-list #wpcontent, body.sh-list #wpf
    red only for a real failure, navy text. Only Optima's own screens wear this;
    WordPress's own screens (Posts, Pages, Media, Plugins) are left as they are. */
 .sh { --sh-canvas: #F4F7FB; --sh-done: #2BA24B; --sh-alert: #B32419; }
-html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, body:has(.wrap.sh) #wpfooter { background: #F4F7FB; }
-.sh .sh-box, .sh .sh-card, .sh > form > .form-table, .sh > .form-table, .sh .sh-sections .form-table, .sh .widefat { border-color: transparent; box-shadow: 0 1px 2px rgba(27, 33, 80, .04), 0 6px 20px rgba(27, 33, 80, .05); }
+.sh .sh-box, .sh .sh-card, .sh > form > .form-table, .sh > .form-table, .sh .sh-sections .form-table, .sh .widefat { border-color: var(--sh-border); box-shadow: var(--sh-shadow); }
 .sh .sh-box { padding: 24px 26px; margin-top: 20px; }
 .sh .sh-grid { gap: 18px; margin-top: 20px; }
 .sh .sh-card:hover { transform: none; }
-.sh .sh-pill, .sh .sh-pill.is-on, .sh .sh-pill.is-done, .sh .sh-pill.is-progress, .sh .sh-pill.is-received, .sh .sh-pill.is-needs, .sh .sh-pill.is-bad { background: transparent; padding: 0; color: var(--sh-text-2); }
-.sh .sh-pill::before { width: 8px; height: 8px; background: var(--sh-accent); }
-.sh .sh-pill.is-on::before, .sh .sh-pill.is-done::before { background: var(--sh-done); }
-.sh .sh-pill.is-bad::before { background: var(--sh-alert); }
-.sh .sh-pill.is-bad { color: var(--sh-alert); }
 .sh .sh-dot { background: var(--sh-done); }
-.sh .sh-check.is-warn .sh-dot, .sh .is-warn > .sh-dot, .sh .is-needs .sh-dot { background: var(--sh-accent); }
+.sh .sh-check.is-warn .sh-dot, .sh .is-warn > .sh-dot, .sh .is-needs .sh-dot { background: var(--sh-gold-600); }
 .sh .sh-check.is-bad .sh-dot, .sh .is-bad > .sh-dot { background: var(--sh-alert); }
 .sh .sh-tag.is-held { background: var(--sh-glow); color: var(--sh-accent-text); }
 
@@ -693,7 +587,6 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-next-text { flex: 1 1 320px; min-width: 0; }
 .sh .sh-next-text h2 { margin: 0; font-family: var(--sh-display); font-size: 22px; font-weight: 700; line-height: 1.25; color: var(--sh-navy); }
 .sh .sh-next-text p { margin: 4px 0 0; font-size: 15px; color: var(--sh-text-2); }
-.sh .button.button-hero { min-height: 48px; padding: 10px 24px; font-size: 15px; font-weight: 600; line-height: 1.6; }
 .sh .sh-glance-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
 .sh .sh-glance-say { flex: 1 1 320px; min-width: 0; }
 .sh .sh-glance-say .sh-value { margin: 0; font-size: 16px; color: var(--sh-navy); }
@@ -708,7 +601,7 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-checklist a { font-weight: 600; text-decoration: none; }
 .sh .sh-unlinked { margin-top: 12px; }
 .sh .sh-unlinked a { margin: 0 6px; font-weight: 600; text-decoration: none; }
-.sh .sh-dir-q { width: 100%; max-width: 520px; min-height: 44px; margin-top: 14px; font-size: 15px; }
+.sh .sh-dir-q { width: 100%; max-width: 520px; margin-top: 14px; }
 .sh .sh-dir-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 22px 28px; margin-top: 20px; }
 .sh .sh-dir-group h3 { margin: 0; font-family: var(--sh-display); font-size: 15px; font-weight: 700; color: var(--sh-navy); }
 .sh .sh-dir-group .sh-note { margin: 2px 0 8px; }
@@ -717,7 +610,7 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-dir-group a { text-decoration: none; font-weight: 500; }
 .sh .sh-dir-group a:hover { text-decoration: underline; }
 .sh .sh-dir-group[hidden], .sh .sh-dir-group li[hidden], .sh .sh-dir-none[hidden] { display: none; }
-@media (max-width: 782px) { .sh .sh-next-text h2 { font-size: 19px; } .sh .button.button-hero { width: 100%; text-align: center; } }
+@media (max-width: 782px) { .sh .sh-next-text h2 { font-size: 19px; } }
 
 /* Messages (kit 1.11.0.0, Joy 2026-12-15): every notice printed above an Optima
    screen sits in one closed fold under the title. A success notice stays out. */
@@ -733,3 +626,118 @@ html:has(.wrap.sh), body.wp-admin:has(.wrap.sh), body:has(.wrap.sh) #wpcontent, 
 .sh .sh-msgs-list .notice, .sh .sh-msgs-list div.updated, .sh .sh-msgs-list div.error { margin: 10px 0 0; }
 .sh .sh-msgs-list details { margin: 0 0 8px; }
 .sh .sh-msgs-list details > summary { cursor: pointer; color: var(--sh-accent-text); font-weight: 500; }
+
+/* ---- The Recon look (kit 1.11.0.0; Sean via Joy, 2026-12-15) ----------------
+   Optima screens read like Recon, the reporting dashboard in the Optima design
+   system: a white page header strip with a hairline under it (the group as a
+   small mono eyebrow, a bold display title, one lede; on the right whose site
+   it is, one small mono line and the Find box), white 16px cards with soft
+   navy-tinted shadows and hairlines on the #F4F7FB canvas, mono uppercase
+   labels and column heads, and status pills: green good, gold caution (gold
+   only as a fill under dark text), red fix. Fonts are named, never loaded.
+   WordPress stays WordPress (plugin-first rule 56): every selector here sits
+   under .sh or the optima-screen body class, and WordPress's own fields,
+   checkboxes, selects and button shapes are left as WordPress draws them; only
+   the primary button takes Optima azure. */
+.sh {
+	--sh-bg: #F4F7FB;
+	--sh-surface-2: #EEF2F7;
+	--sh-border: #DDE4EE;
+	--sh-gold-600: #EAA916;
+	--sh-shadow: 0 1px 2px rgba(27, 33, 80, .05), 0 2px 6px rgba(27, 33, 80, .06);
+	--sh-shadow-up: 0 2px 6px rgba(27, 33, 80, .08), 0 8px 24px rgba(27, 33, 80, .10);
+	max-width: none;
+}
+body.optima-screen, body.optima-screen #wpcontent, body.optima-screen #wpfooter { background: #F4F7FB; }
+
+/* The header strip: full width of the content area, white, one hairline under it. */
+.sh .sh-strip { margin: -10px -24px 0 -22px; padding: 22px 24px 0 22px; background: #fff; border-bottom: 1px solid var(--sh-border); }
+.wrap.sh.has-side > .sh-strip { margin-left: -274px; padding-left: 22px; }
+.sh .sh-strip .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 32px; flex-wrap: wrap; margin: 0; padding: 0 0 22px; }
+.sh .sh-strip .sh-head-main { flex: 1 1 420px; min-width: 0; display: block; }
+.sh .sh-strip .sh-eyebrow { display: flex; align-items: center; gap: 0; margin: 0; font-family: var(--sh-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; color: var(--sh-accent); }
+.sh .sh-strip .sh-brand { flex: none; display: block; width: 62px; height: 20px; margin: 0 12px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='29 41 950 301' width='950' height='301'%3E%3Cdefs%3E%3ClinearGradient id='odlg-i' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232E3192'/%3E%3Cstop offset='1' stop-color='%23262262'/%3E%3C/linearGradient%3E%3ClinearGradient id='odlg-y' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23FBB040'/%3E%3Cstop offset='1' stop-color='%23FFDE16'/%3E%3C/linearGradient%3E%3ClinearGradient id='odlg-g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23056839'/%3E%3Cstop offset='1' stop-color='%2339B54A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%230F75BC' d='M170.8 43.5 162.0 44.0 157.0 45.0 154.8 45.0 152.5 45.8 145.2 47.0 142.5 48.0 141.2 48.0 138.8 49.0 137.8 49.0 135.5 50.0 133.5 50.2 132.2 51.0 131.2 51.0 130.2 51.8 128.5 52.0 126.8 53.0 126.0 53.0 121.8 55.0 121.0 55.0 117.2 57.0 116.5 57.0 115.2 58.0 114.5 58.0 113.2 59.0 112.5 59.0 111.2 60.0 110.5 60.0 109.2 61.0 104.8 63.2 104.0 64.0 103.0 64.2 99.5 66.8 98.2 67.2 96.5 68.8 95.2 69.2 89.5 73.8 88.8 74.0 78.5 82.8 70.2 91.0 62.0 100.8 55.0 110.5 49.0 120.5 44.0 130.5 44.0 131.2 43.0 132.8 42.8 134.0 42.0 135.0 42.0 135.8 41.0 137.5 41.0 138.5 40.2 139.5 40.0 141.0 38.0 145.8 38.0 147.0 37.0 149.0 37.0 150.2 36.0 152.5 36.0 153.8 35.2 155.5 35.0 157.8 34.0 160.8 34.0 162.2 33.0 165.8 33.0 168.0 32.5 169.2 31.5 177.0 31.5 179.5 31.2 179.8 31.2 183.2 31.5 183.5 73.2 183.5 73.8 182.0 74.0 177.2 74.5 176.0 74.8 172.8 75.5 170.5 76.0 166.8 76.5 166.0 76.8 164.0 77.8 161.5 78.0 159.8 78.8 158.5 79.0 156.8 79.5 156.2 80.8 152.2 82.8 148.2 82.8 147.5 83.8 146.2 83.8 145.5 85.0 143.0 85.8 142.2 85.8 141.5 86.8 140.2 86.8 139.8 89.0 136.0 93.8 129.0 100.5 120.8 108.5 112.8 114.8 107.5 124.5 100.8 125.0 100.8 125.8 100.0 129.8 97.8 130.8 97.5 131.5 96.8 132.2 96.8 133.5 95.8 134.2 95.8 135.8 94.8 137.0 94.5 140.5 92.8 142.0 92.5 142.5 92.0 144.0 91.8 146.0 90.8 147.0 90.8 149.0 89.8 150.2 89.8 152.5 88.8 153.8 88.8 155.5 88.0 158.0 87.8 161.8 86.8 163.8 86.8 165.2 86.2 171.2 85.5 171.2 44.0Z'/%3E%3Cpath fill='url(%23odlg-i)' d='M31.2 201.2 31.2 204.5 32.0 209.0 32.0 211.8 33.0 216.0 33.0 218.0 34.0 221.8 34.0 223.2 35.0 226.2 35.0 227.8 36.0 230.2 36.0 231.5 38.0 237.2 38.2 239.0 38.8 239.5 39.2 241.8 41.0 245.8 41.0 246.5 42.0 248.2 42.0 249.0 49.2 264.0 50.0 264.8 51.2 267.5 52.0 268.2 52.0 268.8 55.8 274.2 56.2 275.5 66.0 288.2 70.0 292.8 79.0 301.8 89.8 310.8 99.8 317.8 100.2 317.8 104.5 320.8 105.2 320.8 106.0 321.5 113.8 325.8 115.0 326.0 116.0 326.8 122.8 329.8 124.0 330.0 124.5 330.5 126.0 330.8 127.8 331.8 129.2 332.0 129.8 332.5 131.5 332.8 132.8 333.5 134.5 333.8 136.8 334.8 137.8 334.8 138.5 335.2 142.2 336.0 144.0 336.8 146.2 337.0 148.2 337.8 150.0 337.8 152.0 338.5 155.2 338.8 159.8 339.8 162.2 339.8 169.8 340.8 171.2 340.5 171.2 298.8 170.8 298.2 166.5 298.0 162.0 297.0 160.0 297.0 157.0 296.0 155.5 296.0 152.8 295.0 150.5 294.8 149.2 294.0 148.0 294.0 146.0 293.0 145.0 293.0 143.8 292.2 142.2 292.0 138.2 290.0 137.5 290.0 129.2 286.0 128.0 285.0 127.0 284.8 126.2 284.0 125.2 283.8 119.5 280.0 112.8 275.0 105.2 268.2 98.5 261.0 91.8 252.2 88.5 246.8 87.8 246.0 87.8 245.5 87.0 244.8 86.8 243.8 83.0 237.0 80.5 230.5 79.8 229.5 79.8 228.5 79.0 227.2 78.8 225.5 78.0 224.2 77.8 222.5 77.0 221.0 76.8 219.0 75.8 216.2 75.8 214.8 75.0 212.8 74.8 209.8 73.8 205.0 73.8 201.8 73.0 200.8 31.8 200.8Z'/%3E%3Cpath fill='%230F75BC' d='M328.5 201.2 327.8 200.8 286.5 200.8 286.0 201.2 285.0 210.2 284.0 213.8 284.0 215.2 283.0 218.2 283.0 219.5 282.0 221.8 282.0 223.0 281.0 225.0 281.0 226.0 280.0 228.0 278.8 232.0 277.0 235.5 277.0 236.2 276.0 237.5 276.0 238.2 275.0 239.5 275.0 240.2 274.0 241.5 274.0 242.2 273.2 243.0 273.0 244.0 272.2 244.8 270.8 247.8 266.8 253.8 262.8 259.0 257.5 265.0 248.0 274.0 240.5 279.8 239.2 280.2 237.5 281.8 233.0 284.2 232.2 285.0 231.5 285.0 230.8 285.8 222.2 290.0 221.5 290.0 217.2 292.0 215.8 292.2 215.2 292.8 213.5 293.0 212.2 293.8 209.5 294.2 205.2 295.8 194.8 297.8 189.0 298.2 188.5 298.8 188.5 340.5 190.0 340.8 197.5 339.8 200.0 339.8 203.0 339.0 207.5 338.5 209.8 337.8 211.2 337.8 218.2 335.8 219.5 335.8 221.8 334.8 223.0 334.8 225.0 333.8 226.0 333.8 228.0 332.8 229.0 332.8 233.0 331.0 234.5 330.8 238.5 328.8 239.2 328.8 253.2 321.8 254.0 321.0 257.0 319.5 257.8 318.8 258.2 318.8 265.0 314.2 270.8 309.8 271.5 309.5 277.2 304.8 283.8 298.8 292.5 289.5 302.8 276.2 310.8 263.2 310.8 262.5 311.5 261.8 314.8 255.2 314.8 254.5 315.8 253.2 315.8 252.5 316.8 251.0 316.8 250.2 318.8 246.0 319.0 244.5 319.8 243.5 319.8 242.5 320.5 241.2 320.8 239.8 321.8 237.5 321.8 236.5 322.5 235.2 322.8 233.2 323.8 230.8 323.8 229.5 324.8 227.0 324.8 225.5 325.5 223.5 327.5 212.0Z'/%3E%3Cpath fill='url(%23odlg-g)' d='M328.2 43.2 189.0 43.5 188.5 44.0 188.5 84.8 189.0 85.2 251.5 85.2 252.0 86.2 163.2 175.0 163.2 175.5 192.5 204.8 193.0 204.8 285.5 112.2 286.2 112.2 286.5 112.5 286.5 183.0 287.0 183.5 328.2 183.5 328.5 183.2 328.5 43.5Z'/%3E%3Cpath fill='%23000000' fill-rule='evenodd' d='M769.5 223.8 769.0 224.2 769.0 299.5 769.2 299.8 794.8 299.8 795.2 299.5 795.2 224.2 794.5 223.8ZM637.2 223.8 636.8 224.2 636.8 299.2 637.2 299.8 662.5 299.8 663.0 299.2 663.0 224.2 662.5 223.8ZM865.0 233.5 860.0 240.5 860.0 241.2 859.0 242.5 859.0 243.2 857.0 247.2 857.0 248.2 856.0 250.8 856.0 252.0 855.2 254.5 854.8 263.2 855.0 263.5 855.0 267.2 856.0 271.5 856.0 273.0 856.8 274.5 857.0 276.2 857.8 277.5 858.0 279.0 859.0 280.5 859.0 281.2 863.2 288.0 868.8 293.8 874.5 297.8 875.2 297.8 876.5 298.8 877.2 298.8 881.8 300.8 889.0 302.0 899.0 301.8 900.8 301.0 904.2 300.2 906.8 299.0 908.0 298.8 911.5 296.8 914.5 294.5 917.0 291.8 918.0 292.2 918.0 299.5 918.2 299.8 943.5 299.8 944.0 299.2 944.0 224.2 943.5 223.8 918.2 223.8 917.8 224.2 918.0 229.2 917.8 230.0 917.2 230.2 914.8 228.2 910.0 225.2 907.2 224.0 905.8 223.8 905.2 223.2 902.5 222.8 901.8 222.2 896.5 221.5 889.2 221.5 887.0 222.0 885.0 222.0 883.2 222.8 880.5 223.2 880.0 223.8 878.5 224.0 875.2 225.5 869.8 229.0ZM897.5 244.0 903.5 244.0 904.5 244.5 906.5 244.8 910.8 247.0 914.2 250.2 915.8 252.2 917.0 254.8 918.0 258.0 918.2 260.2 918.0 265.8 917.0 269.0 915.8 271.5 911.8 276.0 908.5 278.0 903.8 279.5 901.8 279.8 897.2 279.5 896.0 279.0 894.8 279.0 890.5 277.0 886.2 273.0 883.8 268.5 883.8 267.5 883.0 266.0 882.8 264.2 883.0 258.0 883.5 257.2 883.8 255.2 885.8 251.5 890.5 246.8 894.5 244.8 895.5 244.8ZM700.5 222.0 697.5 223.0 696.5 223.0 694.5 224.0 693.5 224.0 689.5 226.0 684.8 229.2 679.0 235.0 677.2 237.2 674.0 243.0 672.0 248.0 671.8 250.0 671.0 251.8 670.0 259.5 670.0 264.0 671.0 272.0 672.0 274.5 672.0 275.8 673.0 277.5 673.0 278.5 675.5 283.5 677.8 287.0 679.8 289.5 683.8 293.5 689.8 297.8 697.0 300.8 704.2 302.0 717.0 301.8 719.8 301.2 720.8 300.8 722.2 300.8 723.5 300.0 725.2 299.8 729.2 297.8 732.5 295.0 733.0 295.5 733.0 300.8 732.0 306.5 730.0 310.2 727.5 313.0 724.8 315.0 720.5 317.0 719.2 317.0 717.0 317.8 711.0 317.8 705.5 316.8 699.2 313.8 693.2 308.0 692.0 309.0 689.2 310.0 677.5 316.0 674.8 317.0 672.5 318.2 672.5 319.5 674.2 323.0 677.0 327.0 681.5 331.5 685.8 334.5 692.8 337.8 693.8 337.8 696.0 338.8 697.2 338.8 699.2 339.5 710.8 340.8 717.2 340.8 717.5 340.5 723.0 340.2 724.8 339.8 727.0 339.8 728.8 339.0 731.0 338.8 733.2 337.8 734.2 337.8 738.5 335.8 739.2 335.8 744.2 332.8 748.0 329.8 751.8 325.8 754.8 321.2 757.8 314.0 757.8 312.8 758.8 309.2 759.0 303.8 759.2 303.5 759.2 224.2 758.5 223.8 733.5 223.8 733.0 224.2 733.0 229.8 732.2 230.2 728.2 227.0 724.8 225.0 717.0 222.2 711.8 221.5 704.2 221.5 702.2 222.0ZM709.8 244.8 710.8 244.8 712.8 244.0 718.8 244.0 719.8 244.5 721.8 244.8 724.5 246.0 727.0 247.8 731.0 252.2 733.0 257.0 733.5 260.0 733.5 263.5 732.5 268.2 731.0 271.5 729.2 273.8 727.0 276.0 724.0 278.0 722.5 278.2 721.2 279.0 716.8 279.8 710.0 279.0 708.2 278.0 707.5 278.0 703.2 275.0 700.8 272.0 700.8 271.5 699.8 270.2 699.5 269.0 698.8 267.8 698.0 264.0 698.0 259.8 698.8 256.0 699.8 254.2 699.8 253.5 701.8 250.5 705.5 247.0ZM813.0 195.2 812.5 195.8 812.5 223.0 811.8 223.8 802.2 223.8 801.5 224.2 801.5 243.5 802.0 243.8 811.8 243.8 812.5 244.2 812.5 277.8 813.0 279.8 813.0 282.0 815.0 288.2 818.0 293.5 822.0 297.5 825.8 299.8 827.0 300.0 828.2 300.8 830.2 301.0 831.0 301.5 835.0 302.0 845.0 301.8 848.0 300.8 850.2 300.5 851.5 299.8 852.5 299.8 853.8 299.0 855.2 298.8 856.5 297.8 857.5 297.5 857.5 296.2 856.8 294.8 856.8 293.8 856.2 293.0 855.8 290.5 854.8 288.2 854.8 287.2 853.8 285.0 853.8 284.0 852.8 281.8 852.8 280.8 851.8 278.5 851.5 276.5 851.0 276.2 847.8 278.0 845.5 278.5 843.8 278.5 842.2 278.0 840.0 275.8 838.8 272.0 838.8 244.2 839.2 243.8 854.5 243.8 854.8 243.5 854.8 224.2 854.2 223.8 840.0 223.8 839.8 224.0 838.8 223.2 838.8 195.5 838.0 195.0 837.8 195.2ZM533.2 177.5 533.0 178.0 533.0 299.5 533.2 299.8 574.2 299.8 576.8 299.5 579.8 298.8 581.5 298.8 584.5 297.8 585.8 297.8 588.0 296.8 589.0 296.8 593.5 294.8 594.2 294.8 598.8 292.5 599.5 291.8 600.2 291.8 605.2 288.5 610.0 284.8 615.5 279.2 618.8 275.2 621.8 270.8 621.8 270.2 623.8 267.2 623.8 266.5 624.8 265.2 624.8 264.5 625.8 263.0 625.8 262.0 626.8 260.2 626.8 259.2 627.5 258.0 627.8 256.2 628.8 253.5 628.8 252.2 629.8 248.2 630.0 243.2 630.2 243.0 630.2 234.0 629.8 231.2 629.8 228.8 628.5 222.8 628.0 222.0 627.8 220.0 627.2 219.2 626.8 217.0 622.8 208.2 621.8 207.0 621.8 206.5 619.2 202.8 615.2 197.8 608.5 191.2 604.5 188.2 599.2 185.0 593.0 182.0 592.2 182.0 590.5 181.0 588.8 180.8 587.5 180.0 586.2 180.0 584.8 179.2 581.2 178.8 579.0 178.0 576.5 178.0 574.0 177.5ZM561.8 202.2 567.0 202.2 572.0 202.8 575.0 203.8 576.0 203.8 578.0 204.8 579.0 204.8 580.5 205.8 581.2 205.8 587.2 209.8 592.0 214.5 596.0 220.5 596.0 221.2 597.0 222.5 597.0 223.2 598.0 225.0 598.0 226.0 599.0 228.2 600.0 233.8 600.2 239.5 600.0 239.8 599.8 245.2 599.2 246.2 599.0 248.8 597.0 254.5 593.2 261.0 588.0 266.8 585.2 269.0 582.8 270.2 582.0 271.0 577.5 273.0 576.5 273.0 575.0 273.8 570.0 274.8 561.5 275.0 560.8 274.0 561.0 273.8 561.0 203.0ZM778.5 177.0 775.8 178.0 773.2 179.5 771.0 181.5 769.0 184.2 768.0 186.2 767.0 189.8 767.2 196.0 767.8 196.8 768.0 198.2 770.0 201.8 773.0 204.8 774.5 205.8 779.8 207.8 785.2 207.8 787.2 207.2 791.0 205.5 793.0 204.0 794.8 202.2 796.8 199.2 797.0 197.8 797.8 196.5 798.2 192.8 797.8 188.0 795.8 183.5 791.5 179.2 786.8 177.0 785.0 176.8ZM646.0 177.0 641.5 179.0 637.0 183.5 635.2 187.2 634.8 189.5 634.5 192.8 635.0 196.5 636.0 198.5 636.0 199.2 638.0 202.2 640.2 204.5 641.8 205.5 645.5 207.2 647.5 207.8 653.0 207.8 656.2 206.8 659.8 204.8 662.8 201.8 663.8 200.2 665.8 195.0 665.5 188.5 664.8 187.0 664.8 186.2 662.8 182.8 661.0 180.8 658.8 179.0 655.2 177.2 652.8 176.8ZM952.2 172.2 951.8 172.8 951.8 299.2 952.2 299.8 977.5 299.8 978.0 299.2 978.0 172.8 977.5 172.2ZM632.2 92.0 631.8 92.5 631.8 167.5 632.2 168.2 657.5 168.2 658.0 167.5 658.0 92.5 657.5 92.0ZM814.8 102.8 810.0 109.8 808.0 114.2 807.8 116.0 807.0 117.2 807.0 118.5 806.0 121.5 805.2 128.0 805.5 135.5 806.0 137.0 806.2 140.2 807.0 142.0 807.0 143.2 810.2 151.0 814.2 157.0 819.8 162.5 824.0 165.5 828.5 167.8 829.2 167.8 830.5 168.5 832.2 168.8 834.8 169.8 836.8 169.8 838.0 170.2 840.5 170.2 840.8 170.5 847.8 170.2 849.5 169.8 851.0 169.8 853.5 168.8 855.2 168.5 858.5 166.8 859.2 166.8 860.0 166.0 862.5 164.8 867.5 160.5 868.5 160.8 868.5 167.8 869.0 168.2 894.0 168.2 894.5 167.8 894.5 93.0 894.8 92.8 894.2 92.0 868.5 92.0 868.0 92.8 868.2 93.0 868.2 98.0 867.2 98.5 864.8 96.2 861.2 94.0 853.8 91.0 852.5 91.0 848.8 90.0 845.0 90.0 844.8 89.8 838.0 90.0 834.2 91.0 833.0 91.0 825.0 94.2 819.5 98.0ZM846.2 112.8 847.8 112.8 849.2 112.2 852.8 112.2 855.8 112.8 859.5 114.2 864.0 117.8 866.2 120.8 868.0 124.5 868.8 128.2 868.8 132.0 868.0 134.8 868.0 136.0 866.0 140.2 862.0 144.5 858.2 146.8 853.8 148.0 846.8 147.8 845.2 147.0 844.2 147.0 841.2 145.5 837.0 141.8 834.8 138.2 834.8 137.5 834.0 136.2 833.8 133.8 833.2 132.5 833.2 128.0 833.8 126.8 833.8 125.2 835.8 120.5 837.8 118.0 841.5 114.8ZM670.5 92.2 670.5 167.8 671.0 168.2 696.5 168.2 696.8 167.8 696.8 122.0 697.0 120.5 697.8 119.0 697.8 118.2 699.5 115.2 701.8 113.0 704.0 111.8 706.5 111.0 712.0 111.0 713.5 111.8 714.5 111.8 716.8 113.0 719.0 115.0 720.2 116.8 722.0 121.0 722.2 123.0 722.2 167.8 722.8 168.2 748.0 168.2 748.5 167.8 748.5 123.2 748.8 120.8 749.8 117.5 751.5 115.0 755.5 111.8 756.5 111.8 758.2 111.0 763.5 111.0 765.2 111.8 766.2 111.8 768.2 112.8 772.0 116.5 773.8 120.8 774.2 125.0 774.2 167.8 774.8 168.2 800.0 168.2 800.5 167.8 800.5 115.8 799.8 111.8 799.8 110.0 798.5 106.0 796.5 102.0 795.2 100.2 792.0 96.8 788.2 94.0 781.0 91.0 779.8 91.0 778.8 90.5 776.0 90.0 770.0 89.8 765.5 90.2 763.8 91.0 762.5 91.0 758.0 93.0 754.2 95.2 749.8 99.0 746.0 103.0 745.2 103.0 743.5 100.2 741.5 98.0 736.8 94.2 732.2 92.0 731.2 92.0 729.2 91.0 726.8 90.8 726.0 90.2 718.0 89.8 717.8 90.0 714.8 90.0 711.8 91.0 710.8 91.0 704.5 94.0 700.2 97.0 697.5 99.8 696.8 99.2 696.8 92.2 696.5 92.0 671.0 92.0ZM555.2 95.0 554.5 95.0 553.8 94.2 549.0 92.0 548.0 92.0 545.8 91.0 544.5 91.0 542.2 90.2 537.0 90.0 536.8 89.8 530.8 90.0 527.2 91.0 526.0 91.0 520.8 93.0 515.2 96.2 511.2 100.0 510.8 100.0 510.2 99.5 510.2 92.2 509.8 92.0 484.5 92.0 484.0 92.8 484.2 93.0 484.2 205.8 484.0 206.0 484.5 206.8 510.5 206.8 510.8 206.5 510.8 162.2 511.2 161.8 516.5 165.8 520.5 167.8 521.2 167.8 523.2 168.8 525.2 169.0 526.8 169.8 528.8 169.8 532.8 170.5 538.0 170.5 542.0 169.8 544.0 169.8 546.5 168.8 548.2 168.5 549.5 167.8 550.2 167.8 554.2 165.8 558.0 163.2 562.5 159.2 567.8 152.2 570.8 146.0 572.8 139.0 572.8 137.0 573.2 135.5 573.2 133.0 573.5 132.8 573.5 127.8 572.5 120.0 572.0 119.2 571.8 117.0 570.8 115.0 570.5 113.5 566.8 106.2 564.8 103.5 560.8 99.2ZM522.8 112.8 526.0 112.2 529.8 112.2 532.8 112.8 537.5 114.8 539.8 116.5 542.2 119.2 545.0 124.8 545.0 126.2 545.5 128.0 545.5 132.0 545.0 133.8 545.0 135.2 543.5 138.8 541.8 141.5 539.2 144.0 536.8 145.8 534.2 147.0 533.2 147.0 531.8 147.8 525.0 148.0 522.2 147.0 521.2 147.0 518.8 145.8 514.5 142.2 511.8 138.2 511.8 137.5 510.8 135.8 510.8 134.5 510.0 132.0 510.0 128.2 510.8 125.5 510.8 124.2 511.8 122.5 511.8 121.8 513.8 118.8 516.8 115.8ZM584.2 63.8 583.5 64.2 583.5 91.5 582.8 92.0 573.0 92.0 572.5 92.2 572.5 111.5 573.2 112.0 582.8 112.0 583.5 112.8 583.5 146.0 584.2 151.2 585.0 153.0 585.0 154.0 586.0 156.0 586.0 156.8 588.0 160.5 592.2 165.2 594.2 166.8 598.2 168.8 601.5 169.8 606.8 170.5 612.0 170.5 618.8 169.5 619.5 169.0 621.5 168.8 623.8 167.8 624.5 167.8 626.2 166.8 627.0 166.8 628.2 166.0 628.8 165.0 627.8 163.2 627.8 162.0 626.8 160.0 626.8 158.8 625.8 156.8 625.8 155.5 624.8 153.5 624.8 152.2 623.8 150.2 623.8 149.0 622.8 147.0 622.5 145.2 621.8 144.8 619.5 146.0 618.8 146.0 617.2 146.8 613.5 146.5 611.2 144.5 610.2 142.2 609.8 140.0 609.8 112.5 610.8 111.8 611.0 112.0 625.2 112.0 625.8 111.5 625.8 92.2 625.5 92.0 610.2 92.0 609.8 91.5 609.8 64.2 609.2 63.8ZM641.5 45.2 637.2 47.0 634.8 48.8 633.0 50.5 631.0 53.5 631.0 54.2 630.0 56.2 630.0 57.8 629.5 59.2 630.0 65.0 632.5 70.0 635.8 73.2 637.8 74.5 640.8 75.8 644.0 76.2 646.5 76.2 648.0 75.8 649.5 75.8 651.5 74.8 652.2 74.8 655.5 72.5 658.8 68.5 659.8 66.5 660.8 63.0 660.5 57.0 659.8 55.5 659.8 54.5 658.8 53.2 658.8 52.5 657.0 50.2 653.2 47.0 652.5 47.0 651.2 46.0 650.2 46.0 648.8 45.2 647.2 45.0ZM413.0 43.5 412.8 43.8 407.5 44.0 403.5 45.0 402.2 45.0 399.5 46.0 397.8 46.2 396.5 47.0 395.5 47.0 393.8 48.0 390.5 49.0 389.2 50.0 388.5 50.0 387.8 50.8 385.0 52.0 379.5 55.8 375.2 59.2 369.2 65.5 366.0 69.8 362.0 76.2 359.0 82.8 358.8 84.2 358.0 85.2 358.0 86.2 357.0 88.5 357.0 89.8 356.0 92.5 356.0 94.0 355.0 98.0 354.8 105.5 354.5 105.8 354.8 112.8 356.0 122.0 356.8 123.8 357.0 126.0 358.0 128.2 358.0 129.2 360.0 133.8 360.0 134.5 362.5 139.5 363.8 141.2 364.0 142.2 366.0 145.2 370.0 150.2 375.5 155.8 383.5 161.8 384.5 162.0 389.2 164.8 394.0 166.8 394.8 166.8 397.0 167.8 398.0 167.8 399.5 168.5 402.0 168.8 405.5 169.8 413.0 170.5 419.8 170.5 427.0 169.8 430.5 168.8 431.8 168.8 434.2 167.8 436.2 167.5 436.8 167.0 439.0 166.5 442.5 164.8 443.2 164.8 444.5 163.8 445.2 163.8 446.0 163.0 447.0 162.8 449.8 160.8 450.2 160.8 456.8 155.8 462.5 150.0 465.8 146.0 468.8 141.5 471.8 136.0 472.0 134.8 473.8 131.2 474.0 129.8 474.5 129.2 476.8 121.0 476.8 119.0 477.2 117.8 477.8 114.2 478.0 103.5 477.8 103.2 477.5 97.8 476.8 95.0 476.5 92.0 476.0 91.2 475.8 89.0 474.8 86.8 474.8 85.8 472.8 81.2 472.8 80.5 469.8 74.5 466.0 68.8 461.8 63.5 457.2 59.0 451.2 54.2 446.5 51.2 445.5 51.0 444.2 50.0 443.5 50.0 442.2 49.0 441.5 49.0 435.2 46.2 425.2 44.0 420.0 43.8 419.8 43.5ZM410.5 70.8 413.0 70.5 422.2 70.8 429.0 72.8 434.5 76.0 438.8 80.0 442.0 84.2 445.0 90.2 445.0 91.2 445.8 92.5 447.0 97.2 447.0 99.0 447.8 102.2 447.5 113.8 447.0 114.8 447.0 117.0 446.2 118.8 446.0 121.0 444.0 125.5 444.0 126.2 443.0 127.5 443.0 128.2 439.2 133.5 433.5 138.8 432.5 139.0 431.8 139.8 429.2 141.0 423.0 143.0 418.0 143.5 409.8 143.0 403.2 141.0 398.0 138.0 392.8 133.0 390.8 130.2 387.8 124.5 385.8 118.0 384.8 110.8 384.8 103.0 386.0 95.5 388.8 87.8 392.5 81.8 398.2 76.0 403.8 72.8Z'/%3E%3C/svg%3E") no-repeat left center / contain; }
+.sh .sh-strip .sh-brand + span { padding-left: 12px; border-left: 1px solid var(--sh-border); }
+.sh .sh-strip .sh-head h1 { margin: 6px 0 3px; padding: 0; font-family: var(--sh-display); font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--sh-navy); }
+.sh .sh-strip .sh-lede { margin: 0; max-width: 72ch; font-size: 14.5px; line-height: 1.5; color: var(--sh-text-2); }
+.sh .sh-strip .sh-group-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--sh-text-3); }
+.sh .sh-strip .sh-group-hint strong { font-weight: 600; color: var(--sh-text-2); }
+.sh .sh-head-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; padding-top: 2px; max-width: 100%; text-align: right; }
+.sh .sh-head-side .sh-lockup { display: flex; }
+.sh .sh-head-side .sh-client { display: inline-flex; align-items: center; gap: 8px; color: var(--sh-navy); text-decoration: none; }
+.sh .sh-head-side .sh-client img { display: block; height: 24px; width: auto; max-width: 96px; object-fit: contain; border-radius: 6px; }
+.sh .sh-head-side .sh-client-name { max-width: 280px; font-family: var(--sh-body); font-size: 13.5px; font-weight: 700; letter-spacing: 0; line-height: 1.3; color: var(--sh-navy); }
+.sh .sh-head-side .sh-client:hover .sh-client-name { color: var(--sh-accent-text); }
+.sh .sh-head-meta { margin: 0; font-family: var(--sh-mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--sh-text-3); }
+.sh .sh-find { display: inline-flex; align-items: center; gap: 8px; width: 300px; max-width: 100%; min-height: 34px; margin-top: 8px; padding: 5px 8px 5px 13px; border: 1px solid var(--sh-border); border-radius: 999px; background: var(--sh-surface-2); color: var(--sh-text-2); font-family: var(--sh-body); font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.sh .sh-find:hover { border-color: var(--sh-accent); color: var(--sh-navy); }
+.sh .sh-find svg { flex: none; }
+.sh .sh-find span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh .sh-find kbd { padding: 1px 6px; border-radius: 6px; background: #fff; font-family: var(--sh-mono); font-size: 10.5px; color: var(--sh-text-3); }
+.sh .sh-find[hidden] { display: none; }
+/* The tab row sits along the strip's foot, its underline on the hairline. */
+.sh .sh-strip .sh-nav { margin: -6px 0 0; }
+.sh .sh-strip .sh-nav-sub { height: auto; gap: 26px; margin: 0; padding: 0; border-bottom: 0; align-items: flex-end; }
+.sh .sh-strip .sh-nav-sub a { margin-bottom: -1px; padding: 8px 0 11px; font-family: var(--sh-body); font-size: 13.5px; font-weight: 600; color: var(--sh-text-3); }
+.sh .sh-strip .sh-nav-sub a.is-active { color: var(--sh-navy); font-weight: 700; border-bottom-color: var(--sh-accent); }
+.sh .sh-strip .sh-nav-family .sh-nav-sub a { padding: 6px 0 9px; font-size: 12.5px; font-weight: 500; }
+.sh .sh-strip .sh-nav + .sh-nav-family { margin-top: 0; border-top: 1px solid var(--sh-surface-2); }
+.sh details.sh-msgs { margin-top: 22px; border-radius: 16px; border-color: var(--sh-border); box-shadow: var(--sh-shadow); }
+
+/* Cards: white, 16px corners, a hairline and a soft navy-tinted shadow. */
+.sh .sh-box > h2, .sh .sh-box > h3, .sh h2.sh-title { font-family: var(--sh-display); font-size: 17px; font-weight: 700; color: var(--sh-navy); }
+.sh .sh-box > h2 + .sh-note, .sh .sh-box > h2 + p { margin-top: 2px; font-size: 13.5px; color: var(--sh-text-3); }
+.sh .sh-card:hover { box-shadow: var(--sh-shadow-up); }
+.sh a.sh-link-card:hover { border-color: rgba(18, 114, 196, .45); box-shadow: var(--sh-shadow-up); }
+
+/* Labels and column heads: mono, uppercase, small. */
+.sh .sh-label, .sh .sh-section-head .sh-label { font-family: var(--sh-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sh-text-3); }
+.sh .widefat thead th, .sh .widefat thead td, .sh .widefat tfoot th { font-family: var(--sh-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--sh-text-3); }
+
+/* Status pills: green good, gold caution (fill only, dark text), red fix, grey off. */
+.sh .sh-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--sh-surface-2); color: var(--sh-text-2); font-family: var(--sh-body); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.sh .sh-pill::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sh .sh-pill.is-good, .sh .sh-pill.is-on, .sh .sh-pill.is-done { background: rgba(43, 162, 75, .14); color: #0B6B3A; }
+.sh .sh-pill.is-good::before, .sh .sh-pill.is-on::before, .sh .sh-pill.is-done::before { background: #2BA24B; }
+.sh .sh-pill.is-warn, .sh .sh-pill.is-needs, .sh .sh-pill.is-received { background: #FDC134; color: #1B2150; }
+.sh .sh-pill.is-warn::before, .sh .sh-pill.is-needs::before, .sh .sh-pill.is-received::before { background: #1B2150; }
+.sh .sh-pill.is-bad { background: rgba(226, 59, 46, .12); color: #B32419; }
+.sh .sh-pill.is-bad::before { background: #E23B2E; }
+.sh .sh-pill.is-progress, .sh .sh-pill.is-ready { background: rgba(18, 114, 196, .10); color: #0F63AB; }
+.sh .sh-pill.is-off, .sh .sh-pill.is-log { background: var(--sh-surface-2); color: #4D5768; }
+.sh .sh-pill.is-off::before, .sh .sh-pill.is-log::before { background: #8D97AA; }
+
+/* Optima tools' list, like Recon's menu on the light canvas: mono section heads,
+   the open screen a filled azure pill with white text. */
+.wrap.sh.has-side { padding-left: 252px; }
+.sh .sh-side { width: 220px; margin: 24px 0 0; gap: 2px; }
+.sh .sh-side .sh-side-head { margin: 18px 12px 6px; font-family: var(--sh-mono); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sh-text-3); }
+.sh .sh-side .sh-side-head:first-child { margin-top: 2px; }
+.sh .sh-side a { min-height: 38px; padding: 8px 12px; border-radius: 8px; font-family: var(--sh-body); font-size: 13.5px; font-weight: 500; color: var(--sh-text-2); box-shadow: none; }
+.sh .sh-side a:hover { background: rgba(18, 114, 196, .07); color: var(--sh-navy); }
+.sh .sh-side a.is-active { background: var(--sh-accent); color: #fff; font-weight: 700; box-shadow: none; }
+.sh .sh-side .sh-nav-hint { padding: 1px 8px; border-radius: 999px; background: var(--sh-surface-2); font-family: var(--sh-body); font-size: 11.5px; font-weight: 600; color: var(--sh-text-3); }
+.sh .sh-side a.is-active .sh-nav-hint { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* Overview: the Do this next card leads with its pill. */
+.sh .sh-next .sh-label { color: var(--sh-accent); }
+.sh .sh-next-row .sh-pill { flex: none; align-self: flex-start; margin-top: 4px; }
+.sh .sh-glance-small { margin: 12px 2px 0; font-size: 13px; }
+.sh .sh-glance-doors .sh-link-card p { font-family: var(--sh-mono); font-size: 11px; }
+
+/* WordPress's own primary button takes Optima azure; its shape stays WordPress's. */
+.sh .button-primary { background: var(--sh-accent); border-color: var(--sh-accent); color: #fff; }
+.sh .button-primary:hover, .sh .button-primary:focus { background: var(--sh-accent-ink); border-color: var(--sh-accent-ink); color: #fff; }
+
+@media (max-width: 960px) {
+	.wrap.sh.has-side { padding-left: 0; }
+	.wrap.sh.has-side > .sh-strip { margin-left: -22px; }
+	.sh .sh-side { width: auto; margin: 16px 0 0; }
+	.sh .sh-side a { min-height: 36px; }
+}
+@media (max-width: 782px) {
+	.sh .sh-strip, .wrap.sh.has-side > .sh-strip { margin: -10px -10px 0 -10px; padding: 18px 12px 0; }
+	.sh .sh-strip .sh-head h1 { font-size: 24px; }
+	.sh .sh-head-side { align-items: flex-start; text-align: left; width: 100%; }
+	.sh .sh-find { width: 100%; }
+}

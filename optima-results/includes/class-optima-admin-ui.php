@@ -12,10 +12,15 @@
  *   ... screen content in .sh-box sections ...
  *   Optima_Admin_UI::close();
  *
- * open() prints a slim top bar (the client's logo and name, a Find box that
- * opens the WordPress Command Palette, the Optima mark), the title with its
- * group as the eyebrow, the lede, and one row of tabs: the open group's
- * screens, read live from WordPress's own menu. The WordPress sidebar is the
+ * open() prints the page header strip (kit 1.11.0.0, the Recon look, Sean via
+ * Joy 2026-12-15): on the left the group as a small mono eyebrow, the title and
+ * one lede; on the right the client's logo and name, one small mono line (the
+ * optima_admin_head_meta filter, e.g. "Last checked 5 minutes ago") and the
+ * Find box that opens the WordPress Command Palette; along its foot one row
+ * of tabs: the open group's screens, read live from WordPress's own menu.
+ * WordPress stays WordPress (plugin-first rule 56): the kit styles only what
+ * sits inside .sh or under the optima-screen body class, and never WordPress's
+ * own fields, checkboxes, selects or button shapes. The WordPress sidebar is the
  * only group navigation (plugin-first rule 49; release 2); no screen repeats
  * the eight groups (Overview, People, Your business, Content, Search and AI,
  * Site health, Inbox, Optima tools). Optima tools is for operators only: its
@@ -144,12 +149,12 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 		}
 
 		/**
-		 * Open a screen: top bar (whose site, Find, the mark), eyebrow, title,
-		 * short description, and the open group's tabs.
+		 * Open a screen: the header strip (eyebrow, title, lede; whose site, one
+		 * small line, Find) with the open group's tabs along its foot.
 		 *
 		 * @param string $title   Screen name, e.g. "AI search".
 		 * @param string $lede    One or two sentences on what the screen is for.
-		 * @param string $section Eyebrow after the brand, defaults to the title.
+		 * @param string $section Eyebrow, for a screen outside the Optima menu; inside it the group's name.
 		 * @param string $nav     Sidebar slug to highlight, for a screen not in the sidebar itself.
 		 */
 		public static function open( string $title, string $lede = '', string $section = '', string $nav = '' ): void {
@@ -167,37 +172,86 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				self::nav( $nav, true );
 				$side = (string) ob_get_clean();
 			}
-			echo '<div class="wrap sh' . ( '' !== $side ? ' has-side' : '' ) . '">';
-			// A branded site's top bar is Optima's navy band with the Optima logo (kit 1.10.0.0).
-			echo '<div class="sh-top' . ( self::branded() ? ' is-optima' : '' ) . '">';
-			self::lockup();
-			self::finder();
-			if ( self::branded() ) {
-				echo '<p class="sh-brand" role="img" aria-label="Optima"></p>';
-			}
-			echo '</div>';
-			echo $side; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- printed by nav(), escaped there.
-			echo '<header class="sh-head"><div>';
-			// A group's home screen (Overview, People, Site health, Inbox) has the group's
-			// own name as its title, so an eyebrow there would only repeat it. The left
-			// list already names its group, so a screen with one needs no eyebrow either.
+			echo '<div class="wrap sh' . ( '' !== $side ? ' has-side' : '' ) . ( self::branded() ? ' is-optima' : '' ) . '">';
+			// The eyebrow names the screen's group, the word the sidebar shows. A group's
+			// home screen (Overview, People, Site health, Inbox) is titled with the group's
+			// own name, so there the eyebrow names the dashboard instead.
 			$eyebrow = '' !== $section ? $section : $title;
-			if ( 0 !== strcasecmp( $eyebrow, $title ) && '' === $side ) {
-				echo '<p class="sh-eyebrow">' . esc_html( $brand . ' · ' . $eyebrow ) . '</p>';
+			if ( 0 === strcasecmp( $eyebrow, $title ) ) {
+				$eyebrow = $brand;
 			}
+			self::strip( $eyebrow, $title, $lede, $group, '' === $side ? $nav : null );
+			echo $side; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- printed by nav(), escaped there.
+			// WordPress moves admin notices right after this line; a success notice lands
+			// here, above the Messages fold, so the result of what was just done shows.
+			echo '<hr class="wp-header-end" style="display:none">';
+			self::messages();
+		}
+
+		/**
+		 * The page header strip (kit 1.11.0.0, the Recon look; Sean via Joy,
+		 * 2026-12-15). One white band with a hairline under it: left, the eyebrow
+		 * (with the official Optima logo, small, on a branded site), the title, one
+		 * lede and the group's one-line hint; right, whose site this is, one small
+		 * mono line and the Find box; along its foot the group's tab row. It
+		 * replaces the navy band of kit 1.10.0.0.
+		 *
+		 * @param string      $eyebrow The group's name (or the dashboard's, on a group's home screen).
+		 * @param string      $title   Screen title.
+		 * @param string      $lede    One line on what the screen is for.
+		 * @param string      $group   Group key, for the hint.
+		 * @param string|null $nav     Sidebar slug for the tab row; null prints no tab row.
+		 */
+		private static function strip( string $eyebrow, string $title, string $lede, string $group, ?string $nav ): void {
+			echo '<div class="sh-strip">';
+			echo '<header class="sh-head">';
+			echo '<div class="sh-head-main">';
+			echo '<p class="sh-eyebrow">';
+			if ( self::branded() ) {
+				echo '<span class="sh-brand" role="img" aria-label="Optima"></span>';
+			}
+			// Beside the logo, the word "Optima" would only repeat it.
+			if ( ! self::branded() || 'Optima' !== $eyebrow ) {
+				echo '<span>' . esc_html( $eyebrow ) . '</span>';
+			}
+			echo '</p>';
 			echo '<h1>' . esc_html( $title ) . '</h1>';
 			if ( '' !== $lede ) {
 				echo '<p class="sh-lede">' . esc_html( $lede ) . '</p>';
 			}
 			self::group_hint( $group );
-			echo '</div></header>';
-			if ( ! self::$nav_printed ) {
+			echo '</div>';
+			echo '<div class="sh-head-side">';
+			self::lockup();
+			$meta = trim( (string) apply_filters( 'optima_admin_head_meta', '' ) );
+			if ( '' !== $meta ) {
+				echo '<p class="sh-head-meta">' . esc_html( $meta ) . '</p>';
+			}
+			self::finder();
+			echo '</div>';
+			echo '</header>';
+			if ( null !== $nav && ! self::$nav_printed ) {
 				self::nav( $nav );
 			}
-			// WordPress moves admin notices right after this line; a success notice lands
-			// here, above the Messages fold, so the result of what was just done shows.
-			echo '<hr class="wp-header-end" style="display:none">';
-			self::messages();
+			echo '</div>';
+		}
+
+		/**
+		 * A status pill: green for good, gold for caution (gold fill, dark text, for
+		 * contrast), red for a fix, grey for off. The word defaults to the state's.
+		 *
+		 * @param string $state good, warn, bad or off.
+		 * @param string $word  The pill's word; '' for the state's own.
+		 */
+		public static function pill( string $state, string $word = '' ): string {
+			$words = array(
+				'good' => 'All good',
+				'warn' => 'Needs you',
+				'bad'  => 'Fix',
+				'off'  => 'Off',
+			);
+			$state = isset( $words[ $state ] ) ? $state : 'off';
+			return '<span class="sh-pill is-' . esc_attr( $state ) . '">' . esc_html( '' !== $word ? $word : $words[ $state ] ) . '</span>';
 		}
 
 		/** @var bool The Messages fold already printed. */
@@ -739,23 +793,12 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 				// WordPress's own title is hidden by the kit CSS; its Add button stays.
 				$head  = self::LISTS[ self::$screen_slug ];
 				$group = self::group( self::$screen_slug, '' );
-				echo '<div class="wrap sh sh-listhead">';
-				echo '<div class="sh-top' . ( self::branded() ? ' is-optima' : '' ) . '">';
-				self::lockup();
-				self::finder();
-				if ( self::branded() ) {
-					echo '<p class="sh-brand" role="img" aria-label="Optima"></p>';
+				echo '<div class="wrap sh sh-listhead' . ( self::branded() ? ' is-optima' : '' ) . '">';
+				$eyebrow = self::label( $group );
+				if ( '' === $eyebrow || 0 === strcasecmp( $eyebrow, $head[0] ) ) {
+					$eyebrow = self::branded() ? 'Optima' : 'Site Build';
 				}
-				echo '</div>';
-				echo '<header class="sh-head"><div>';
-				if ( 0 !== strcasecmp( self::label( $group ), $head[0] ) ) {
-					echo '<p class="sh-eyebrow">' . esc_html( ( self::branded() ? 'Optima' : 'Site Build' ) . ' · ' . self::label( $group ) ) . '</p>';
-				}
-				echo '<h1>' . esc_html( $head[0] ) . '</h1>';
-				echo '<p class="sh-lede">' . esc_html( $head[1] ) . '</p>';
-				self::group_hint( $group );
-				echo '</div></header>';
-				self::nav( self::$screen_slug );
+				self::strip( $eyebrow, $head[0], $head[1], $group, self::$screen_slug );
 				self::messages();
 				echo '</div>';
 				return;
@@ -771,8 +814,17 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 			return 'edit.php' === $pagenow && isset( self::LISTS[ self::$screen_slug ] );
 		}
 
-		/** Body class for an Optima list screen, so the kit CSS hides WordPress's own title. */
+		/**
+		 * Body classes. optima-screen marks every screen inside the Optima menu (a kit
+		 * screen, or a WordPress screen the kit adds its tab row to), so the canvas
+		 * colour reaches only those (plugin-first rule 56); optima-brand marks a
+		 * branded site; sh-list an Optima list screen, so the kit CSS hides
+		 * WordPress's own title.
+		 */
 		public static function body_class( $classes ) {
+			if ( self::$kit || '' !== self::$screen_slug ) {
+				$classes .= ' optima-screen' . ( self::branded() ? ' optima-brand' : '' );
+			}
 			return ( '' !== self::$screen_slug && self::is_list() ) ? $classes . ' sh-list' : $classes;
 		}
 
@@ -971,9 +1023,9 @@ if ( ! class_exists( 'Optima_Admin_UI', false ) ) :
 			$name = '' !== self::label( $open ) ? self::label( $open ) : ( self::branded() ? 'Optima' : 'Site Build' );
 			if ( count( $groups[ $open ] ?? array() ) >= 2 ) {
 				if ( $side && 'build' === $open && in_array( $parent, self::MENUS, true ) ) {
-					// Optima tools: the group's name, then its screens down the left in small headings.
+					// Optima tools: its screens down the left under small headings, like Recon's
+					// menu; the header strip's eyebrow already names the group.
 					echo '<nav class="sh-nav sh-side" aria-label="' . esc_attr( $name ) . '">';
-					echo '<p class="sh-eyebrow">' . esc_html( $name ) . '</p>';
 					$heading = '';
 					foreach ( $groups[ $open ] as $e ) {
 						$part = self::BUILD_SECTIONS[ $e['slug'] ] ?? ( '' !== $heading ? $heading : 'More' );

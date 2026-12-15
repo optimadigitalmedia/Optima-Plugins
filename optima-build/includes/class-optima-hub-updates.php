@@ -96,10 +96,9 @@ final class Optima_Hub_Updates {
 			foreach ( $rest as $n ) {
 				$st = $steps[ $n ];
 				echo '<li class="sh-upd-sum is-' . esc_attr( $st['mark'] ) . '"><details id="' . esc_attr( self::ANCHORS[ $n ] ) . '"><summary>'
-					. '<span class="sh-upd-mark" aria-hidden="true"></span>'
 					/* translators: 1: step number, 2: step name */
 					. '<span class="sh-upd-sum-text"><strong>' . esc_html( sprintf( __( '%1$d. %2$s', 'optima-build' ), $n, $st['title'] ) ) . '</strong></span>'
-					. '<span class="sh-upd-word">' . esc_html( $st['word'] ) . '</span>'
+					. Optima_Admin_UI::pill( $st['mark'], $st['word'] )
 					. '<span class="sh-upd-sum-go" aria-hidden="true">&rsaquo;</span></summary>'
 					. '<div class="sh-upd-step">' . $body[ $n ] . '</div></details></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each section's HTML is escaped where it is built.
 			}
@@ -324,8 +323,15 @@ final class Optima_Hub_Updates {
 			/* translators: %s: tool name, e.g. "Email" */
 			$go = self::link( sprintf( __( 'Go to %s', 'optima-build' ), $needy[0]['title'] ), '#' . $needy[0]['id'] );
 		}
+		// The state as a pill (kit 1.11.0.0, the Recon look): green all good, gold needs you, red fix.
+		$word = array(
+			'good' => __( 'All good', 'optima-build' ),
+			'warn' => __( 'Needs you', 'optima-build' ),
+			'bad'  => __( 'Fix', 'optima-build' ),
+			'off'  => __( 'Not checked', 'optima-build' ),
+		);
 		echo '<section class="sh-box sh-upd-status is-' . esc_attr( $next['state'] ) . '" aria-live="polite">'
-			. '<span class="sh-upd-dot" aria-hidden="true"></span>'
+			. Optima_Admin_UI::pill( $next['state'], $word[ $next['state'] ] ?? '' )
 			. '<p class="sh-upd-line-text"><strong>' . esc_html( $next['head'] ) . '</strong>'
 			. ( '' !== $next['detail'] ? ' <span>' . esc_html( $next['detail'] ) . '</span>' : '' ) . '</p>'
 			. ( '' !== $go ? '<div class="sh-upd-go">' . $go . '</div>' : '' ) // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
@@ -739,64 +745,54 @@ final class Optima_Hub_Updates {
 	private static function styles(): void {
 		?>
 		<style>
-		.sh-upd > .sh-box{margin-top:16px}
-		.sh-upd-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
-		.sh-upd-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--sh-good)}
-		.sh-upd-status.is-warn .sh-upd-dot{background:var(--sh-warn)}
-		.sh-upd-status.is-bad .sh-upd-dot{background:var(--sh-bad)}
-		.sh-upd-status.is-off .sh-upd-dot{background:var(--sh-text-3)}
-		.sh-upd-status.is-good{background:color-mix(in srgb,var(--sh-good) 7%,var(--sh-surface));border-color:color-mix(in srgb,var(--sh-good) 25%,transparent)}
-		.sh-upd-status.is-bad{border-color:color-mix(in srgb,var(--sh-bad) 30%,transparent)}
-		.sh-upd-line-text{flex:1 1 300px;margin:0;font-size:16px;color:var(--sh-text-2)}
-		.sh-upd-line-text strong{font-family:var(--sh-display);font-weight:700;color:var(--sh-navy)}
-		.sh-upd-go,.sh-upd .sh-btns,.sh-upd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-		.sh-upd-go form,.sh-upd .sh-btns form,.sh-upd-row form{margin:0}
-		.sh-upd .sh-btns{margin-top:12px}
-		.sh-upd-row{gap:8px 12px}
-		.sh-upd-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 0}
-		.sh .sh-upd .sh-upd-bar .sh-upd-h{margin:0}
-		.sh .sh-upd button.sh-upd-copy{padding:0;font-size:13px;font-weight:500;color:var(--sh-accent-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-		.sh-upd-bar + .sh-box{margin-top:10px}
-		.sh-upd-fold>summary{cursor:pointer;font-family:var(--sh-display);font-size:17px;font-weight:700;color:var(--sh-navy)}
-		.sh-upd-fold>summary::marker{color:var(--sh-accent-text)}
-		.sh-upd-fold>summary .sh-note{margin-left:10px;font-family:var(--sh-body);font-size:13px;font-weight:400}
-		.sh-upd-step{padding-top:12px}
-		.sh-upd-step>p:first-child{margin-top:0}
+		.sh .sh-upd > .sh-box{margin-top:16px}
+		.sh .sh-upd-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:20px 24px}
+		.sh .sh-upd-status .sh-pill{flex:none}
+		.sh .sh-upd-line-text{flex:1 1 300px;margin:0;font-size:14.5px;color:var(--sh-text-2)}
+		.sh .sh-upd-line-text strong{font-family:var(--sh-display);font-size:17px;font-weight:700;color:var(--sh-navy)}
+		.sh .sh-upd-go,.sh .sh-upd .sh-btns,.sh .sh-upd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+		.sh .sh-upd-go form,.sh .sh-upd .sh-btns form,.sh .sh-upd-row form{margin:0}
+		.sh .sh-upd .sh-btns{margin-top:12px}
+		.sh .sh-upd-row{gap:8px 12px}
+		.sh .sh-upd-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:28px 2px 0}
+		.sh .sh-upd .sh-upd-bar .sh-upd-h{margin:0;font-family:var(--sh-mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sh-text-3)}
+		.sh .sh-upd button.sh-upd-copy{font-size:13px;font-weight:600;color:var(--sh-accent-text);text-decoration:none}
+		.sh .sh-upd button.sh-upd-copy:hover{text-decoration:underline}
+		.sh .sh-upd-bar + .sh-box{margin-top:10px}
+		.sh .sh-upd-fold>summary{cursor:pointer;font-family:var(--sh-display);font-size:17px;font-weight:700;color:var(--sh-navy)}
+		.sh .sh-upd-fold>summary::marker{color:var(--sh-accent-text)}
+		.sh .sh-upd-fold>summary .sh-note{margin-left:10px;font-family:var(--sh-body);font-size:13px;font-weight:400}
+		.sh .sh-upd-step{padding-top:12px}
+		.sh .sh-upd-step>p:first-child{margin-top:0}
 		.sh .sh-upd .sh-upd-h{margin:0 0 6px;font-family:var(--sh-display);font-size:19px;font-weight:700;color:var(--sh-navy)}
-		.sh-upd-list{list-style:none;margin:0;padding:0}
-		.sh-upd-sum{margin:0;border-top:1px solid var(--sh-border)}
-		.sh-upd-sum:first-child{border-top:0}
-		.sh-upd-sum summary{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 8px;margin:0 -8px;list-style:none;cursor:pointer;color:var(--sh-text-2);font-size:15px;border-radius:12px}
-		.sh-upd-sum summary::-webkit-details-marker{display:none}
-		.sh-upd-sum summary:hover{background:var(--sh-surface-2)}
-		.sh-upd-sum summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
-		.sh-upd-sum strong{color:var(--sh-navy);font-weight:700}
-		.sh-upd-sum-text{flex:1;min-width:0}
-		.sh-upd-word{flex:none;font-size:13px;font-weight:500;color:var(--sh-good)}
-		.sh-upd-sum.is-off .sh-upd-word{color:var(--sh-text-3)}
-		.sh-upd-more{margin-top:10px;border-top:1px solid var(--sh-border);padding-top:8px}
-		.sh-upd-more>summary{cursor:pointer;padding:4px 0;font-weight:600;color:var(--sh-text-2)}
-		.sh-upd-more[open]>summary{margin-bottom:8px}
-		.sh-upd-more>summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
-		.sh-upd-sum-go{color:var(--sh-accent-text);font-size:22px;line-height:1;transition:transform .15s ease}
-		.sh-upd-sum details[open] .sh-upd-sum-go{transform:rotate(90deg)}
-		.sh-upd-sum .sh-upd-step{padding:4px 0 18px 42px}
-		.sh-upd-sum summary{min-height:48px}
-		.sh-upd-mark{flex:none;position:relative;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--sh-good) 14%,transparent)}
-		.sh-upd-mark::after{content:"";position:absolute;left:10px;top:6px;width:6px;height:11px;border:solid var(--sh-good);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-		.sh-upd-sum.is-off .sh-upd-mark{background:var(--sh-surface-2)}
-		.sh-upd-sum.is-off .sh-upd-mark::after{left:9px;top:13px;width:10px;height:0;border-width:0 0 2px;border-color:var(--sh-text-3);transform:none}
-		.sh-upd-tool{margin-top:16px;padding-top:16px;border-top:1px solid var(--sh-border)}
-		.sh-upd-tool:first-of-type{margin-top:12px}
-		.sh-upd-tool h3{margin:0;font-family:var(--sh-display);font-size:15px;font-weight:700;color:var(--sh-navy)}
-		.sh-upd-tool p{margin:4px 0 0;color:var(--sh-text-2)}
-		.sh-upd-tool .sh-btns{margin-top:10px}
-		.sh-upd-key{margin-top:14px;padding-top:10px;border-top:1px solid var(--sh-border)}
-		.sh-upd-key summary{cursor:pointer;font-weight:600}
-		.sh-upd-keyform label{flex-basis:100%}
-		.sh-upd-keyform input[type=password]{flex:1 1 16em;min-width:0;max-width:100%}
-		@media (max-width:782px){.sh-upd-sum .sh-upd-step{padding-left:0}}
-		@media (prefers-reduced-motion:reduce){.sh-upd-sum-go{transition:none}}
+		.sh .sh-upd-sums{padding-top:8px;padding-bottom:8px}
+		.sh .sh-upd-list{list-style:none;margin:0;padding:0}
+		.sh .sh-upd-sum{margin:0;border-top:1px solid var(--sh-border)}
+		.sh .sh-upd-sum:first-child{border-top:0}
+		.sh .sh-upd-sum summary{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 10px;margin:0 -10px;list-style:none;cursor:pointer;color:var(--sh-text-2);font-size:14.5px;border-radius:10px}
+		.sh .sh-upd-sum summary::-webkit-details-marker{display:none}
+		.sh .sh-upd-sum summary:hover{background:var(--sh-surface-2)}
+		.sh .sh-upd-sum summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
+		.sh .sh-upd-sum strong{color:var(--sh-navy);font-weight:600}
+		.sh .sh-upd-sum-text{flex:1;min-width:0}
+		.sh .sh-upd-sum .sh-pill{flex:none}
+		.sh .sh-upd-more{margin-top:10px;border-top:1px solid var(--sh-border);padding-top:8px}
+		.sh .sh-upd-more>summary{cursor:pointer;padding:4px 0;font-weight:600;color:var(--sh-text-2)}
+		.sh .sh-upd-more[open]>summary{margin-bottom:8px}
+		.sh .sh-upd-more>summary:focus-visible{outline:2px solid var(--sh-accent-text);outline-offset:2px}
+		.sh .sh-upd-sum-go{color:var(--sh-text-3);font-size:20px;line-height:1;transition:transform .15s ease}
+		.sh .sh-upd-sum details[open] .sh-upd-sum-go{transform:rotate(90deg)}
+		.sh .sh-upd-sum .sh-upd-step{padding:4px 0 18px}
+		.sh .sh-upd-tool{margin-top:16px;padding-top:16px;border-top:1px solid var(--sh-border)}
+		.sh .sh-upd-tool:first-of-type{margin-top:12px}
+		.sh .sh-upd-tool h3{margin:0;font-family:var(--sh-display);font-size:15px;font-weight:700;color:var(--sh-navy)}
+		.sh .sh-upd-tool p{margin:4px 0 0;color:var(--sh-text-2)}
+		.sh .sh-upd-tool .sh-btns{margin-top:10px}
+		.sh .sh-upd-key{margin-top:14px;padding-top:10px;border-top:1px solid var(--sh-border)}
+		.sh .sh-upd-key summary{cursor:pointer;font-weight:600}
+		.sh .sh-upd-keyform label{flex-basis:100%}
+		.sh .sh-upd-keyform input[type=password]{flex:1 1 16em;min-width:0;max-width:100%}
+		@media (prefers-reduced-motion:reduce){.sh .sh-upd-sum-go{transition:none}}
 		</style>
 		<?php
 	}
